@@ -66,6 +66,17 @@
     window.location.href = path;
     return true;
   }
+  // The decision in AG is independent of the calculated progress bar.
+  function promotionAdmission(value) {
+    const status = String(value ?? '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, '');
+    if (status === 'допущен' || status === 'допущенкповышению') {
+      return {state: 'approved', label: 'Допущен к повышению', short: 'Допущен'};
+    }
+    if (status === 'недопущен' || status === 'недопущенкповышению') {
+      return {state: 'denied', label: 'Не допущен к повышению', short: 'Не допущен'};
+    }
+    return {state: 'unknown', label: 'Допуск к повышению не указан', short: 'Не указан'};
+  }
   // Store only bounded interface choices, scoped per viewer. Never API data.
   function stateKey(page) {
     const id = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
@@ -92,5 +103,5 @@
     pending.clear();
   });
   window.addEventListener('pageshow', () => { leaving = false; });
-  window.AdminStats = Object.freeze({request, showError, navigate, readState, writeState});
+  window.AdminStats = Object.freeze({request, showError, navigate, readState, writeState, promotionAdmission});
 })();

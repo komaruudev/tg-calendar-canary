@@ -7,7 +7,7 @@
     <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="admin-app-bridge.js?v=20261119-2"></script>
-    <script src="admin-stats-runtime.js?v=20261026-1"></script>
+    <script src="admin-stats-runtime.js?v=20261215-1"></script>
     <link rel="stylesheet" href="admin-stats.css?v=20261026-1">
     <script src="webapp-watermark.js" defer></script>
     <!-- Chart.js для графика -->
@@ -514,6 +514,118 @@
             transition: width 0.5s ease-in-out;
         }
 
+        .promo-admission {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-sub);
+        }
+        .promo-admission svg { flex: none; }
+        .promo-admission[data-state="approved"] { color: var(--ac-positive); }
+        .promo-admission[data-state="denied"] { color: var(--accent-color); }
+        .promo-admission[data-state="approved"] .promo-minus,
+        .promo-admission:not([data-state="approved"]) .promo-check { display: none; }
+
+        .complaint-card { margin-bottom: 16px; padding: 0; }
+        .complaint-card [hidden] { display: none !important; }
+        .complaint-card button {
+            appearance: none;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .complaint-card .complaint-toggle {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            border-radius: inherit;
+            padding: 15px 14px;
+            font-variant-numeric: tabular-nums;
+        }
+        .complaint-toggle:disabled { cursor: default; opacity: 1; }
+        .complaint-toggle:disabled svg { display: none; }
+        .complaint-toggle:not(:disabled):active { background: #ffffff08; }
+        .complaint-heading { flex: 1; font-size: 15px; font-weight: 650; }
+        #complaints-summary {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-sub);
+        }
+        #complaints-percent { font-size: 19px; letter-spacing: -.025em; }
+        .complaint-toggle svg { color: var(--text-sub); flex: none; }
+        .complaint-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+        #complaints-panel { padding: 0 14px 8px; }
+        #complaints-filters {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+            padding: 3px;
+            border-radius: 14px;
+            background: var(--ac-input);
+        }
+        #complaints-filters button, #complaints-more {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-radius: 11px;
+        }
+        #complaints-filters [aria-pressed="true"], #complaints-more {
+            background: #ffffff0f;
+            color: var(--text-main);
+        }
+        #complaints-more { width: 100%; margin-bottom: 6px; }
+        #complaints-title { font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+        #complaints-list { list-style: none; padding: 0; margin: 0; }
+        #complaints-list li { border-top: 1px solid var(--ac-line); padding: 14px 0 6px; }
+        .complaint-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+        .complaint-repeat {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: #ffbf78;
+            background: #ffac421a;
+            border-radius: 7px;
+            padding: 3px 7px;
+        }
+        .complaint-reason {
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 6px 0 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .complaint-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+            color: var(--accent-color);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.complaint-link::after { content: '↗'; font-size: 16px; }
+        a.complaint-link:hover { text-decoration: underline; }
+        span.complaint-link { color: var(--text-sub); font-weight: 400; }
         .blocked-badge {
             display: inline-block;
             background: rgba(245, 158, 11, 0.15);
@@ -633,6 +745,14 @@
             <div class="progress-bar-bg">
                 <div class="progress-bar-fill" id="promo-fill"></div>
             </div>
+            <div class="promo-admission" id="promo-admission" data-state="unknown">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="8" />
+                    <path class="promo-check" d="m6.5 10 2.4 2.5 4.8-5"/>
+                    <path class="promo-minus" d="M7 10h6"/>
+                </svg>
+                <span id="promo-admission-label">Допуск к повышению не указан</span>
+            </div>
             <div id="promo-blocked" style="display: none;" class="blocked-badge"></div>
         </div>
 
@@ -654,14 +774,24 @@
             <div id="tests-levels" class="card-label" style="margin-top: 8px; margin-bottom: 0; line-height: 1.45;"></div>
         </div>
 
-        <div class="card" style="margin-bottom: 16px;" data-ui-block="complaints">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <span class="card-label" style="margin-bottom: 0;">История обращений</span>
-                <span id="complaints-percent" style="font-weight: bold; color: var(--text-sub);">Нет данных</span>
+        <section class="card complaint-card" data-ui-block="complaints">
+            <button type="button" class="complaint-toggle" id="complaints-toggle" aria-controls="complaints-panel" aria-expanded="false" disabled>
+                <span class="complaint-heading">Повторные жалобы
+                    <span id="complaints-summary">Одобренных жалоб нет</span>
+                </span>
+                <strong id="complaints-percent"></strong>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+            </button>
+            <div id="complaints-panel" hidden>
+                <div id="complaints-filters" role="group" aria-label="Какие жалобы показать" hidden>
+                    <button type="button" id="complaints-all" aria-pressed="true">Все</button>
+                    <button type="button" id="complaints-repeated" aria-pressed="false">Повторные</button>
+                </div>
+                <h3 id="complaints-title">Причины одобрения</h3>
+                <ol id="complaints-list" aria-labelledby="complaints-title"></ol>
+                <button type="button" id="complaints-more" hidden>Показать ещё</button>
             </div>
-            <div id="complaints-summary" class="card-value" style="margin-top: 10px; font-size: 16px;">Обращений через бота пока нет</div>
-            <div id="complaints-caption" class="card-label" style="margin-top: 8px; margin-bottom: 0; line-height: 1.45;">Здесь будет отображаться история учтённых обращений.</div>
-        </div>
+        </section>
 
         <!-- Основная статистика -->
         <div class="grid-2">
@@ -808,6 +938,9 @@
                 renderComplaintRepeat(d.complaint_repeat);
 
                 // Рендерим прогресс повышения и предупреждения
+                const admission = AdminStats.promotionAdmission(d.admission);
+                document.getElementById('promo-admission').dataset.state = admission.state;
+                document.getElementById('promo-admission-label').textContent = admission.label;
                 if (d.promotion) {
                     const prog = d.promotion.progress || 0;
                     document.getElementById('promo-percent').innerText = prog + "%";
@@ -1028,22 +1161,94 @@
                 .join("  •  ");
         }
 
-        function renderComplaintRepeat(complaintRepeat) {
-            const percentElement = document.getElementById('complaints-percent');
-            const summaryElement = document.getElementById('complaints-summary');
-            const captionElement = document.getElementById('complaints-caption');
-            if (!complaintRepeat?.has_data) {
-                percentElement.innerText = "Нет данных";
-                percentElement.style.color = "var(--text-sub)";
-                summaryElement.innerText = "Обращений через бота пока нет";
-                captionElement.innerText = "Показатель появится после первого учтённого обращения.";
-                return;
+        function complaintForumLink(raw) {
+            try {
+                const url = new URL(raw);
+                if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+                    url.host !== 'forum.blackrussia.online' || !/^\/(threads|posts)\/[^/]/.test(url.pathname)) {
+                    return '';
+                }
+                url.protocol = 'https:';
+                return url.href;
+            } catch {
+                return '';
             }
+        }
 
-            percentElement.innerText = `${complaintRepeat.percent}% повторяемости`;
-            percentElement.style.color = "var(--accent-color)";
-            summaryElement.innerText = `${complaintRepeat.similar_complaints} из ${complaintRepeat.total_complaints} обращений связаны с повторяющимися ситуациями`;
-            captionElement.innerText = "Это доля учтённых обращений, в которых затрагивалась ситуация, уже встречавшаяся ранее.";
+        function complaintRow(item) {
+            const row = document.createElement('li');
+            const meta = document.createElement('div');
+            meta.className = 'complaint-meta';
+            const timestamp = String(item.timestamp || 'Дата не указана');
+            meta.textContent = timestamp.replace(/^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2})(?::\d{2})?$/, '$1 · $2');
+            if (item.is_similar) {
+                const badge = document.createElement('span');
+                badge.className = 'complaint-repeat';
+                badge.textContent = 'Повторная';
+                meta.append(badge);
+            }
+            const reason = document.createElement('p');
+            reason.className = 'complaint-reason';
+            reason.textContent = item.reason || 'Причина не указана';
+            const url = complaintForumLink(item.complaint_url);
+            const link = document.createElement(url ? 'a' : 'span');
+            link.className = 'complaint-link';
+            link.textContent = url ? 'Открыть на форуме' : 'Без ссылки на форум';
+            if (url) {
+                link.href = url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.onclick = event => {
+                    if (typeof tg.openLink !== 'function' || event.ctrlKey || event.metaKey) return;
+                    try {
+                        tg.openLink(url);
+                        event.preventDefault();
+                    } catch { /* В старых клиентах остаётся обычная ссылка. */ }
+                };
+            }
+            row.append(meta, reason, link);
+            return row;
+        }
+
+        function renderComplaintRepeat(stats) {
+            const get = name => document.getElementById('complaints-' + name);
+            const toggle = get('toggle'), panel = get('panel'), list = get('list');
+            const all = get('all'), repeated = get('repeated'), more = get('more');
+            const cases = Array.isArray(stats?.complaints) ? stats.complaints : [];
+            const total = stats?.total_complaints || 0, count = stats?.similar_complaints || 0;
+            get('summary').textContent = total ? `${count} из ${total}` : 'Одобренных жалоб нет';
+            get('percent').textContent = total ? String(stats.percent).replace('.', ',') + '%' : '';
+            toggle.disabled = !cases.length;
+            toggle.setAttribute('aria-expanded', 'false');
+            panel.hidden = true;
+            list.replaceChildren();
+            get('filters').hidden = !count || count === total;
+            all.textContent = 'Все · ' + total;
+            repeated.textContent = 'Повторные · ' + count;
+            let selected = cases, shown = 0;
+            function showMore() {
+                const batch = selected.slice(shown, shown + 5);
+                list.append(...batch.map(complaintRow));
+                shown += batch.length;
+                more.hidden = shown >= selected.length;
+            }
+            function select(onlyRepeated) {
+                all.setAttribute('aria-pressed', String(!onlyRepeated));
+                repeated.setAttribute('aria-pressed', String(onlyRepeated));
+                selected = onlyRepeated ? cases.filter(item => item.is_similar) : cases;
+                get('title').textContent = selected.length === 1 ? 'Причина одобрения' : 'Причины одобрения';
+                shown = 0;
+                list.replaceChildren();
+                showMore();
+            }
+            toggle.onclick = () => {
+                panel.hidden = !panel.hidden;
+                toggle.setAttribute('aria-expanded', String(!panel.hidden));
+                if (!panel.hidden && !shown) select(false);
+            };
+            all.onclick = () => select(false);
+            repeated.onclick = () => select(true);
+            more.onclick = showMore;
         }
 
         function renderChart(dailyData) {

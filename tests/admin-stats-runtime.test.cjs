@@ -13,6 +13,16 @@ function harness(fetch, {signed=true, embedded=false}={}) {
   return {api:window.AdminStats,events,stored,window,createElement};
 }
 const ok=data=>({ok:true,status:200,json:async()=>({status:'success',data})});
+test('admission comes only from the actual sheet decision, not a progress value',()=>{
+  const {promotionAdmission}=harness().api;
+  assert.equal(promotionAdmission(' Допущен ').label, 'Допущен к повышению');
+  for (const value of ['Не допущен', 'НЕДОПУЩЕН', 'Не\nдопущен к повышению']) {
+    assert.equal(promotionAdmission(value).state, 'denied');
+  }
+  for (const value of [undefined, '', '0', '100%', '#N/A', '<img src=x>']) {
+    assert.equal(promotionAdmission(value).state, 'unknown');
+  }
+});
 test('simultaneous reads share one request, but a subsequent explicit refresh is fresh',async()=>{
   let calls=0,options;
   const h=harness(async(u,o)=>{calls++;options=o;return ok({total:3})});
