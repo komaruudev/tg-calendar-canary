@@ -3,237 +3,126 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-
-const html = fs.readFileSync(path.join(__dirname, '../norm-check.html'), 'utf8');
-const source = html.slice(html.indexOf('    const whole='), html.indexOf('    function nextUnchecked('));
-
-function fixture() {
-  const nodes = new Map();
-  const makeNode = id => {
-    const classes = new Set(id === 'discipline' ? ['hidden'] : []);
-    return {
-      value: '', textContent: '', className: '', style: {},
-      classList: {
-        add(value) { classes.add(value); },
-        contains(value) { return classes.has(value); },
-        toggle(value, force) {
-          const enabled = force === undefined ? !classes.has(value) : Boolean(force);
-          enabled ? classes.add(value) : classes.delete(value);
-          return enabled;
-        },
-      },
-    };
-  };
-  const context = vm.createContext({
-    admins: [{
-      telegram_id: 1,
-      locked: false,
-      check: null,
-      norm: {
-        reports: 40, minutes: 90, events: 2, reactions: 15,
-        partial_reports_deficit: 30,
-        partial_minutes_deficit: 30,
-      },
-    }],
-    selected: 1,
-    disciplineDecision: null,
-    overNorm: {threshold_reports: 250, bonus_reports: 200},
-    partialNorm: {
-      reports_deficit: 30,
-      minutes_deficit: 30,
-      reduced_reports_deficit: 15,
-      reduced_minutes_deficit: 15,
-      reduced_factor: 0.5,
-    },
-    eventBonus: {starts_after: 2, reports_per_event: 50},
-    $: id => {
-      if (!nodes.has(id)) nodes.set(id, makeNode(id));
-      return nodes.get(id);
-    },
-  });
-  vm.runInContext(source, context);
-  for (const id of ['report', 'minutes', 'events', 'reactions']) context.$(id);
-  return {context, nodes};
+const NormModel = require('../norm-check-model.js');
+const {row, state, submission} = NormModel;
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const day = '2026-12-15';
+const elements = {notice:{classList:{toggle(){}}}};
+const view = {
+  NormModel, window:{}, NormLifecycle:{moscowDate:()=>day, configure(){}},
+  document:{getElementById:id=>elements[id]??={},addEventListener(){}},
+  matchMedia:()=>({matches:false,addEventListener(){}})
+};
+vm.runInNewContext(read('norm-check.js'),view);
+function fixture(values, norm={}, settings={}, admin={}) {
+  const a = row({nickname:'Test_Name', telegram_id:1, norm:{
+    reports:40, minutes:90, events:2, reactions:15, title:'Admin', ...norm
+  }, ...admin},0,settings);
+  if(values) a.v=values.map(String);
+  return a;
 }
-
-test('reprimand choice is hidden before all four facts are entered', () => {
-  const {context, nodes} = fixture();
-  nodes.get('report').value = '0';
-  nodes.get('minutes').value = '0';
-  nodes.get('events').value = '0';
-  context.evaluate();
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), true);
-  assert.equal(nodes.get('result').textContent, 'Заполните все показатели');
-  assert.equal(nodes.get('percent').textContent, '—');
+test('incomplete facts do not prompt for warnings or allow submission',()=>{
+  const a=fixture([0,0,0,'']);
+  assert.equal(view.warning(a),'');
+  assert.equal(state(a).send,false);
+  assert.match(view.dial(a),/Заполните показатели/);
 });
-
-test('reprimand choice appears only after a complete failed result', () => {
-  const {context, nodes} = fixture();
-  for (const id of ['report', 'minutes', 'events', 'reactions']) nodes.get(id).value = '0';
-  context.evaluate();
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), false);
-  assert.equal(nodes.get('result').textContent, 'Норма не выполнена');
-  assert.equal(nodes.get('percent').textContent, '0%');
-});
-
-test('completed and partial results do not show the reprimand choice', () => {
-  const {context, nodes} = fixture();
-  const setFacts = values => Object.entries(values).forEach(([id, value]) => { nodes.get(id).value = String(value); });
-  setFacts({report: 10, minutes: 60, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма натянута');
-  assert.equal(nodes.get('percent').textContent, '25%');
-  assert.match(nodes.get('result-note').textContent, /до 30 репортов и 30 минут/);
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), true);
-  setFacts({report: 40, minutes: 90, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма выполнена');
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), true);
-});
-
-test('partial result fails beyond the fixed deficit or without all secondary metrics', () => {
-  const {context, nodes} = fixture();
-  const setFacts = values => Object.entries(values).forEach(([id, value]) => { nodes.get(id).value = String(value); });
-  setFacts({report: 9, minutes: 60, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма не выполнена');
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), false);
-  setFacts({report: 10, minutes: 60, events: 2, reactions: 14});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма не выполнена');
-});
-
-test('reduced norm halves both partial deficit limits', () => {
-  const {context, nodes} = fixture();
-  context.admins[0].norm.dynamic_discount = {applied: true};
-  context.admins[0].norm.partial_reports_deficit = 15;
-  context.admins[0].norm.partial_minutes_deficit = 15;
-  const setFacts = values => Object.entries(values).forEach(([id, value]) => { nodes.get(id).value = String(value); });
-  setFacts({report: 25, minutes: 75, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма натянута');
-  assert.match(nodes.get('result-note').textContent, /до 15 репортов и 15 минут/);
-  setFacts({report: 24, minutes: 75, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма не выполнена');
-});
-
-test('preview uses the partial deficit values returned for the role', () => {
-  const {context, nodes} = fixture();
-  context.admins[0].norm.partial_reports_deficit = 8;
-  context.admins[0].norm.partial_minutes_deficit = 12;
-  const setFacts = values => Object.entries(values).forEach(([id, value]) => { nodes.get(id).value = String(value); });
-  setFacts({report: 32, minutes: 78, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма натянута');
-  assert.match(nodes.get('result-note').textContent, /до 8 репортов и 12 минут/);
-  setFacts({report: 31, minutes: 78, events: 2, reactions: 15});
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма не выполнена');
-});
-
-test('each event after the second adds 50 reports to the exported daily value', () => {
-  const {context, nodes} = fixture();
-  const facts = {report: 40, minutes: 90, events: 4, reactions: 15};
-  for (const [id, value] of Object.entries(facts)) nodes.get(id).value = String(value);
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Норма выполнена');
-  assert.equal(
-    nodes.get('result-note').textContent,
-    'В таблицу будет записано 140 репортов: 40 фактически + 100 за 2 доп. МП.',
-  );
-});
-
-test('zero report bonuses are honored instead of falling back to defaults', () => {
-  const {context} = fixture();
-  context.eventBonus.starts_after = 0;
-  context.eventBonus.reports_per_event = 0;
-  context.overNorm.bonus_reports = 0;
-  const exported = context.reportExport(
-    context.admins[0],
-    {reports: 250, minutes: 90, events: 4, reactions: 15},
-    {overcompleted: true},
-  );
-  assert.equal(exported.eventReports, 0);
-  assert.equal(exported.overReports, 0);
-  assert.equal(exported.total, 250);
-});
-
-test('fractional requirements and entered facts are rounded to whole numbers', () => {
-  const {context, nodes} = fixture();
-  context.admins[0].norm.reactions = 7.5;
-  nodes.get('report').value = '40';
-  nodes.get('minutes').value = '90';
-  nodes.get('events').value = '2';
-  nodes.get('reactions').value = '7.5';
-
-  context.evaluate();
-
-  assert.equal(vm.runInContext('whole(7.5)', context), 8);
-  assert.equal(vm.runInContext('values().reactions', context), 8);
-  assert.equal(nodes.get('result').textContent, 'Норма выполнена');
-});
-
-test('250 reports with completed requirements is shown as overcompleted', () => {
-  const {context, nodes} = fixture();
-  const facts = {report: 250, minutes: 90, events: 2, reactions: 15};
-  for (const [id, value] of Object.entries(facts)) nodes.get(id).value = String(value);
-  context.evaluate();
-  assert.equal(nodes.get('result').textContent, 'Перенорма выполнена');
-  assert.equal(nodes.get('result-note').textContent, 'В таблицу будет записано 450 репортов: 250 фактически + 200 за перенорму.');
-  assert.equal(nodes.get('percent').className, 'zone magenta');
-  assert.equal(nodes.get('discipline').classList.contains('hidden'), true);
-});
-
-test('the reprimand block is hidden in the initial markup', () => {
-  assert.match(html, /class="discipline hidden" id="discipline"/);
-});
-
-test('failed result asks about a warning and sends the explicit API field', () => {
-  assert.match(html, /<b>Начислить предупреждение\?<\/b>/);
-  assert.doesNotMatch(html, /Выдать (?:выговор|наказание)\?/);
-  assert.match(html, /issue_warning:disciplineDecision/);
-});
-
-test('submit retries transient failures with one stable operation id', () => {
-  const lifecycle=fs.readFileSync(path.join(__dirname, '../norm-check-lifecycle.js'), 'utf8');
-  assert.match(html, /NormLifecycle\.request\(API,payload\)/);
-  assert.match(lifecycle, /const delays=\[0,700,1600,3000\]/);
-  assert.match(lifecycle, /\[429,502,503,504\]\.includes\(response\.status\)/);
-  assert.match(html, /const operationId=makeOperationId\(\)/);
-  assert.match(html, /operation_id:operationId/);
-  assert.match(html, /randomUUID/);
-});
-
-test('dynamic norm entitlement is visible to the curator', () => {
-  assert.match(html, /class="discount hidden" id="discount"/);
-  assert.match(html, /Сокращённый норматив активен/);
-  assert.match(html, /Норматив сокращён в 2 раза/);
-  assert.doesNotMatch(html, /льготн/i);
-});
-
-test('weekly reduced-norm lock is explained to the curator', () => {
-  assert.match(html, /Сокращённый норматив приостановлен/);
-  assert.match(html, /На прошлой неделе было нарушено условие/);
-  assert.match(html, /со следующего понедельника действует стандартный норматив/);
-  assert.match(html, /dynamic\.next_week_locked/);
-  assert.match(html, /dynamic\.weekly_locked/);
-  assert.match(html, /dynamic\.weekly_lock_reasons/);
-});
-
-test('status badges use soft translucent colors', () => {
-  assert.match(html, /--status-done-bg:rgba\([^)]*,\.14\)/);
-  assert.match(html, /--status-partial-bg:rgba\([^)]*,\.16\)/);
-  assert.match(html, /--status-failed-bg:rgba\([^)]*,\.13\)/);
-  assert.match(html, /--status-over-bg:rgba\([^)]*,\.13\)/);
-  assert.match(html, /\.state\.completed\{[^}]*background:var\(--status-done-bg\)/);
-  assert.match(html, /\.state\.partial\{[^}]*background:var\(--status-partial-bg\)/);
-  assert.match(html, /\.state\.failed\{[^}]*background:var\(--status-failed-bg\)/);
-  assert.match(html, /\.state\.overcompleted\{[^}]*background:var\(--status-over-bg\)/);
-});
-
-test('norm check inline scripts parse', () => {
-  for (const [, script] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
-    new vm.Script(script);
+test('a complete failure asks for an explicit yes or no in both modes',()=>{
+  const a=fixture([0,0,0,0]);
+  assert.match(view.dial(a),/Начислить предупреждение/);
+  assert.match(view.tableRow(a),/Начислить предупреждение/);
+  assert.equal(state(a).pct,0);
+  assert.throws(()=>submission(a,day));
+  for (const choice of [false,true]) {
+    a.warn=choice;
+    assert.equal(submission(a,day).issue_warning,choice);
   }
+});
+test('completed and partial checks need no warning',()=>{
+  const a=fixture([10,60,2,15]);
+  assert.equal(state(a).k,'partial');
+  assert.equal(state(a).pct,25);
+  assert.match(view.dial(a),/до 30 репортов и 30 минут/);
+  assert.equal(view.warning(a),'');
+  const b=fixture([40,90,2,15]);
+  assert.equal(state(b).k,'good');
+  assert.equal(view.warning(b),'');
+});
+test('excess deficits or missing secondary metrics always fail',()=>{
+  for(const v of [[9,60,2,15],[10,59,2,15],[10,60,1,15],[250,90,2,14]])
+    assert.equal(state(fixture(v)).k,'fail');
+});
+test('reduced norm halves both default limits and explains eligibility',()=>{
+  const norm={dynamic_discount:{applied:true,next_week_locked:true,stability_index:90}};
+  const a=fixture([25,75,2,15],norm);
+  assert.equal(state(a).k,'partial');
+  assert.match(view.dial(a),/до 15 репортов и 15 минут/);
+  assert.match(view.rules(a),/Сокращённый норматив активен.*90%.*следующего понедельника/);
+  assert.equal(state(fixture([24,75,2,15],norm)).k,'fail');
+});
+test('individual role limits override defaults',()=>{
+  const norm={partial_reports_deficit:8,partial_minutes_deficit:12};
+  assert.match(view.dial(fixture([32,78,2,15],norm)),/до 8 репортов и 12 минут/);
+  assert.equal(state(fixture([31,78,2,15],norm)).k,'fail');
+});
+test('extra events add reports independently of verdict',()=>{
+  assert.equal(state(fixture([40,90,4,15])).mp,100);
+  assert.match(view.dial(fixture([12,12,23,33])),/Итого в таблицу<b>1062/);
+});
+test('zero bonuses and configurable thresholds override defaults',()=>{
+  const a=fixture([120,90,4,15],{},{
+    event_bonus:{starts_after:0,reports_per_event:0},over_norm:{threshold_reports:120,bonus_reports:0}
+  });
+  assert.equal(state(a).k,'extra');
+  assert.equal(state(a).mp,0);
+  assert.equal(state(a).over,0);
+});
+test('fractional requirements and entered facts round to whole numbers',()=>{
+  const a=fixture([40,90,2,7.5],{reactions:7.5});
+  assert.equal(a.norm[3],8);
+  assert.equal(submission(a,day).reactions,8);
+});
+test('overcompletion starts at 250 with all requirements met',()=>{
+  const a=fixture([250,90,2,15]);
+  assert.equal(state(a).k,'extra');
+  assert.match(view.dial(a),/Итого в таблицу<b>450/);
+  assert.equal(view.warning(a),'');
+});
+test('history keeps original bonuses and verdict after rules change',()=>{
+  const a=fixture(null,{}, {},{check:{result:'overcompleted',actual_reports:200,actual_events:4,
+    extra_event_start:3,extra_event_bonus_reports:40,over_norm_bonus_reports:25,required_reports:150}});
+  assert.equal(a.norm[0],150);
+  assert.equal(state(a).k,'extra');
+  assert.match(view.dial(a),/Итого в таблицу<b>265/);
+  assert.throws(()=>submission(a,day));
+});
+test('same draft keeps its operation id on manual retry',()=>{
+  const a=fixture([40,90,2,15]);
+  const first=submission(a,day);
+  assert.ok(first.operation_id);
+  assert.deepEqual(submission(a,day),first);
+  assert.notEqual(submission(fixture(a.v),day).operation_id,first.operation_id);
+});
+test('weekly lock reasons are readable',()=>{
+  const a=fixture(null,{dynamic_discount:{weekly_locked:true,weekly_lock_reasons:['index']}});
+  assert.match(view.rules(a),/приостановлен.*ниже 75%/);
+});
+test('locked users have no editable controls in either mode',()=>{
+  const a=fixture([40,90,2,15],{},{},{locked:true,absence_type:'Неактив'});
+  assert.doesNotMatch(view.detail(a)+view.tableRow(a),/<input/);
+  assert.throws(()=>submission(a,day));
+});
+test('invalid input cannot be saved',()=>{
+  for(const v of [-1,100001,'abc'])assert.throws(()=>submission(fixture([v,90,2,15]),day));
+});
+test('user names and source text are escaped in both views',()=>{
+  const a=fixture(null,{source:'<img>'},{},{nickname:'<svg onload=bad>'});
+  assert.doesNotMatch(view.detail(a)+view.tableRow(a),/<img>|<svg onload/);
+});
+test('the published page includes the shared theme and panel without demo data',()=>{
+  const html=read('norm-check.html');
+  assert.match(html,/norm-check-model.js/);
+  assert.match(html,/norm-check.js/);
+  assert.doesNotMatch(html+read('norm-check.js'),/Вымышленные данные|Ivan_Ray/);
+  assert.match(read('norm-check.css'),/color-mix\(in srgb,currentColor 10%,transparent\)/);
 });

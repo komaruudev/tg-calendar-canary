@@ -11,6 +11,23 @@ function fixture(fetch, {confirm=true,timers=setTimeout,date=Date}={}){
   return{api:window.NormLifecycle,window,events,states,controls,set:value=>form={...form,...value}};
 }
 const ok=()=>({ok:true,status:200,json:async()=>({status:'success',data:{saved:true}})});
+test('pause automatic retries when throttled or explicitly declined by the bot',async()=>{
+  for(const payload of [{retry_after:60},{retryable:false},{retryable:true}]){
+    let attempts=0;
+    const h=fixture(async()=>{attempts++;return {
+      ok:false,status:503,headers:{get:()=>payload.retryable===true?'900':null},
+      json:async()=>payload
+    }});
+    await assert.rejects(h.api.request('/norms',{action:'bootstrap'}),/503/);
+    assert.equal(attempts,1);
+  }
+});
+test('never replay a reset after a lost response',async()=>{
+  let attempts=0;
+  const h=fixture(async()=>{attempts++;throw new Error('lost')});
+  await assert.rejects(h.api.request('/norms',{action:'reset_daily',entry_id:'previous'}),/lost/);
+  assert.equal(attempts,1);
+});
 test('edited values and warning choice are dirty; a recorded selection starts clean',async()=>{
   const h=fixture(async()=>ok());assert.equal(h.api.isDirty(),false);
   h.set({value:'20'});h.api.update();assert.equal(h.states.at(-1).dirty,true);

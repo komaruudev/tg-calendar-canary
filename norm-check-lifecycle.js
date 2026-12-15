@@ -16,7 +16,8 @@
     if(gone)throw new Error('Страница уже закрыта.');
     if(!tg?.initData)throw new Error('Откройте проверку из Telegram-бота.');
     busy=true;update();const unlock=lockControls();const started=Date.now();
-    const delays=[0,700,1600,3000];let lastError;
+    // A reset may already have rolled back external effects when a response is lost.
+    const delays=payload.action==='reset_daily'?[0]:[0,700,1600,3000];let lastError;
     // Same immutable payload/operation_id for all retry attempts.
     try{
       const body=JSON.stringify(payload);
@@ -33,7 +34,10 @@
           if(response.ok&&result.status==='success')return result.data;
           const error=new Error(result.message||`HTTP ${response.status}`);
           // Never replay a forbidden/bad request even if a proxy adds retryable.
-          error.retryable=![400,401,403,404,409].includes(response.status)&&(result.retryable===true||[429,502,503,504].includes(response.status));
+          const wait=result.retry_after || response.headers?.get?.('Retry-After');
+          error.retryable=result.retryable!==false && !(Number(wait)>0 || Date.parse(wait)>Date.now()) &&
+            ![400,401,403,404,409].includes(response.status) &&
+            (result.retryable===true||[429,502,503,504].includes(response.status));
           throw error;
         }catch(error){
           lastError=error.name==='AbortError'?new Error('Сервер отвечает слишком долго. Повторите запрос.'):error;
