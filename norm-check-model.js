@@ -25,8 +25,10 @@ const NormModel = (() => {
       norm:keys.map(key => whole(saved?.['required_' + key] ?? norm[key])),
       v:keys.map(key => saved ? String(whole(saved['actual_' + key])) : ''),
       warn:saved?.discipline_decision === 'yes' ? true : saved?.discipline_decision === 'no' ? false : null,
-      threshold:whole(data.over_norm?.threshold_reports ?? 250),
-      bonus:whole(saved?.over_norm_bonus_reports ?? data.over_norm?.bonus_reports ?? 200),
+      discount:whole(norm.green_zone?.discount_percent ?? 50),
+      multiplier:whole(norm.green_zone?.multiplier_percent ?? 100),
+      threshold:whole(saved?.over_norm_threshold ?? norm.green_zone?.threshold ?? data.over_norm?.threshold_reports ?? 200),
+      bonus:whole(saved?.over_norm_bonus_reports ?? (saved ? null : norm.green_zone?.bonus) ?? data.over_norm?.bonus_reports ?? 200),
       start:whole(saved?.extra_event_start ?? data.event_bonus?.starts_after ?? 2),
       perEvent:whole(saved?.extra_event_bonus_reports ?? data.event_bonus?.reports_per_event ?? 50)
     };

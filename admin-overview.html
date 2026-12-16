@@ -27,6 +27,11 @@
   <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
   <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
   <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <style>
+    .green-summary{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:10px;color:var(--ac-muted);margin-top:11px}
+    .green-summary b{display:block;color:var(--ac-text);margin-top:3px;font-size:12px;font-variant-numeric:tabular-nums}
+    .norm-tag:not(.standard)+.green-summary b{color:var(--ac-positive)}
+  </style>
 </head>
 <body>
   <main>
@@ -52,12 +57,18 @@
       const kind=item.daily_norm?.kind || (item.reduced_norm?'reduced':'unavailable');
       if(kind==='not_applicable')return '<div class="norm-tag standard">Норма не применяется</div>';
       if(kind!=='full'&&kind!=='reduced')return '<div class="norm-tag standard">Норма недоступна</div>';
-      const label=kind==='reduced'?'Сокращённая норма −50%':'Полная норма';
+      const green=item.green_zone;
+      const label=kind==='reduced'?(green?'Сокращённая норма −'+Number(green.discount_percent)+'%':'Сокращённая норма −50%'):'Полная норма';
       const requirements=item.daily_norm?.requirements || {};
       const details=[['reports','реп.'],['minutes','мин.'],['events','МП'],['reactions','реаг.']]
         .filter(([key])=>requirements[key]!=null && requirements[key]!=='' && Number.isFinite(Number(requirements[key])))
         .map(([key,unit])=>Math.round(Number(requirements[key]))+' '+unit).join(' · ');
-      return '<div class="norm-tag'+(kind==='full'?' standard':'')+'">'+label+(details?' · '+esc(details):'')+'</div>';
+      return '<div class="norm-tag'+(kind==='full'?' standard':'')+'">'+label+(details?' · '+esc(details):'')+'</div>'+(!green?'':`
+        <div class="green-summary">
+          <div>Серия<b>${Number(green.weeks)} нед.</b></div>
+          <div>Перенорма<b>+${Number(green.bonus)} · ×${String(green.multiplier_percent/100).replace('.',',')}</b></div>
+          <div>Освобождения<b>${green.used==null?'—':Number(green.used)} / ${Number(green.limit)} дн.</b></div>
+        </div>`);
     }
     function renderPeople(){const query=$('search').value.trim().toLowerCase();const selected=(data.admins||[]).filter(item=>(zone==='all'||(zone==='reduced'?item.reduced_norm:item.zone===zone))&&`${item.nickname} ${item.role} ${item.group_header}`.toLowerCase().includes(query));$('result').textContent=`Показано администраторов: ${selected.length}`;$('people').innerHTML=selected.length?selected.map(item=>{const factors=(item.risk_factors||[]);const violationText=item.violation_active?`${item.violation_active} активных · −${item.violation_index_impact}%`:'Нет активных';const helpRating=item.help_rating==null?'Нет данных':`${Number(item.help_rating).toFixed(1).replace('.0','')}/5`;const normTag=renderDailyNormTag(item);const admission=AdminStats.promotionAdmission(item.admission);return `<article class="person ${esc(item.zone)}" data-id="${esc(item.telegram_id)}" tabindex="0" role="button" aria-label="Открыть статистику ${esc(item.nickname)}"><div class="person-top"><div><div class="person-name">${esc(item.nickname)}</div><div class="person-role">${esc(item.group_header||'Администрация')} · ${esc(item.role||'Должность не указана')}</div>${normTag}</div><div class="person-score">${fmt(item.stability_index)}<span>индекс успеваемости</span></div></div><div class="person-grid"><div class="person-metric"><span>Норматив</span><b>${fmt(item.norm_percent)}</b></div><div class="person-metric"><span>Рейтинг качества помощи</span><b>${helpRating}</b></div><div class="person-metric"><span>Посещаемость</span><b>${fmt(item.attendance_percent)}</b></div><div class="person-metric"><span>Выговоры / предупреждения</span><b>${item.reprimands||0} / ${item.warnings||0}</b></div><div class="person-metric"><span>Прогресс повышения</span><b>${fmt(item.promotion_percent)}</b></div><div class="person-metric"><span>Допуск к повышению</span><b data-admission="${admission.state}">${admission.short}</b></div><div class="person-metric wide"><span>Повторные жалобы</span><b>${fmt(item.complaint_percent)}</b></div><div class="person-metric wide"><span>Нарушения за 20 дней</span><b>${violationText}</b></div></div>${factors.length?`<div class="risk"><b>Причины внимания:</b> ${esc(factors.join(' · '))}</div>`:'<div class="risk"><b>Стабильные показатели.</b> Критичных факторов не выявлено.</div>'}<div class="open">Открыть полную карточку →</div></article>`}).join(''):'<div class="empty">По этому фильтру администраторы не найдены.</div>';document.querySelectorAll('.person').forEach(card=>{const open=()=>openCard(card.dataset.id);card.addEventListener('click',open);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})})}
     function renderAll(){$('total').textContent=data.total??0;$('average-stability').textContent=fmt(data.average_stability);$('red-count').textContent=data.red_count??0;$('yellow-count').textContent=data.yellow_count??0;$('reduced-count-filter').textContent=data.reduced_norm_count??0;$('updated').textContent=data.updated_at?`Данные обновлены: ${data.updated_at} МСК`:'';const explanation=document.querySelector('.insight');if(explanation)explanation.innerHTML='<strong>Как читать индекс успеваемости.</strong> Норматив — 40%, рейтинг качества помощи — 25%, посещаемость — 20%, дисциплина — 10%, активные нарушения — 5%. Одобренные жалобы дополнительно снижают индекс.';renderAttention(data.attention||[]);renderZones();renderPulse(data.weekly_norm_series||[]);renderTeamMetrics(data.team_metrics||{});renderPeople()}

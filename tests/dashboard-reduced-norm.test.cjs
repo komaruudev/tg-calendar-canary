@@ -60,6 +60,18 @@ test('reduced norm requirements are always displayed as whole numbers', () => {
   assert.equal(nodes.get('reduced-minutes').innerText, '45');
   assert.equal(nodes.get('reduced-events').innerText, '1');
   assert.equal(nodes.get('reduced-reactions').innerText, '8');
+  const green_zone={weeks:1,required_weeks:2,extra_days:3,limit:2,threshold:200,
+    bonus:300,discount_percent:50,multiplier_percent:150,used:1};
+  context.renderReducedNorm({active:true,available:true,green_zone});
+  assert.equal(nodes.get('green-used').innerText,'1 из 2 дн.');
+  assert.equal(nodes.get('green-progress').value,1);
+  assert.equal(nodes.get('green-reward').innerText,'+300');
+  context.renderReducedNorm({active:true,available:true,green_zone:{...green_zone,extra_unlocked:true,limit:3,weeks:4}});
+  assert.equal(nodes.get('green-used').innerText,'1 из 3 дн.');
+  assert.equal(nodes.get('green-progress').value,2);
+  assert.equal(nodes.get('green-streak').innerText,'Полных недель подряд — 4');
+  context.renderReducedNorm({available:false});
+  assert.equal(nodes.get('green-benefits').hidden,true);
 });
 
 test('weekly lock renders its reason and the standard norm', () => {

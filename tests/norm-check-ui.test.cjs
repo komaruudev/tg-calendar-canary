@@ -82,7 +82,19 @@ test('fractional requirements and entered facts round to whole numbers',()=>{
   assert.equal(a.norm[3],8);
   assert.equal(submission(a,day).reactions,8);
 });
-test('overcompletion starts at 250 with all requirements met',()=>{
+test('green reward uses the configured threshold, actual reports and reduced targets',()=>{
+  const norm={reports:38,minutes:65,events:1,reactions:15,dynamic_discount:{applied:true},
+    green_zone:{discount_percent:50,threshold:200,multiplier_percent:150,bonus:300}};
+  const a=fixture([200,65,1,15],norm);
+  assert.match(view.dial(a),/Итого в таблицу<b>500/);
+  assert.equal(state(fixture([199,65,4,15],norm)).over,0);
+  assert.equal(state(fixture([200,65,1,14],norm)).over,0);
+  assert.equal(state(fixture([200,65,3,15],norm)).mp,50);
+  const old=fixture(null,norm,{}, {check:{result:'overcompleted',actual_reports:200,
+    actual_events:1,over_norm_bonus_reports:200,over_norm_threshold:200}});
+  assert.equal(state(old).over,200);
+});
+test('250 actual reports exceed the default threshold',()=>{
   const a=fixture([250,90,2,15]);
   assert.equal(state(a).k,'extra');
   assert.match(view.dial(a),/Итого в таблицу<b>450/);

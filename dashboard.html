@@ -368,16 +368,24 @@
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(216, 14, 14, 0.07));
         }
 
-        .reduced-norm-card::after {
-            content: "−50%";
-            position: absolute;
-            right: -3px;
-            bottom: -11px;
-            color: rgba(167, 243, 208, 0.08);
-            font-size: 54px;
-            font-weight: 900;
-            pointer-events: none;
+        .reduced-norm-card {
+            background: radial-gradient(ellipse at 0 0, #16503f42, transparent 70%), var(--ac-card);
+            border-radius: 18px;
         }
+        .reduced-norm-title { display:flex; align-items:center; gap:7px; }
+        .reduced-norm-title::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+        .green-benefits:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+        .green-data { min-width:0; display:grid; gap:5px; background:#ffffff06; border:1px solid var(--ac-line); padding:11px; border-radius:13px; }
+        .green-data span, .green-series span { color:var(--ac-muted); font-weight:500; font-size:11px; line-height:1.35; }
+        .green-data strong { font-size:18px; font-variant-numeric:tabular-nums; }
+        .green-series { grid-column:1/-1; display:grid; gap:6px; margin-top:3px; }
+        .green-series b { font-size:12px; }
+        .green-series progress { appearance:none; border:none; height:6px; width:100%; overflow:hidden; border-radius:6px; background:#ffffff14; accent-color:var(--ac-positive); }
+        .green-series progress::-webkit-progress-bar { background:#ffffff14; }
+        .green-series progress::-webkit-progress-value { background:var(--ac-positive); border-radius:6px; }
+        .green-series progress::-moz-progress-bar { background:var(--ac-positive); }
+        .green-series progress[hidden] { display:none; }
+        .reduced-norm-card:not(.locked):not(.standard) .green-data strong { color:var(--ac-positive); }
 
         .reduced-norm-card.locked {
             border-color: rgba(245, 158, 11, 0.32);
@@ -385,7 +393,7 @@
         }
 
         .reduced-norm-card.locked::after {
-            content: "ДО ПН";
+            content: none;
             color: rgba(253, 230, 138, 0.08);
         }
 
@@ -679,7 +687,7 @@
         <section class="reduced-norm-card" id="reduced-norm-card" hidden>
             <div class="reduced-norm-head">
                 <div>
-                    <div class="reduced-norm-title" id="reduced-norm-title">Сокращённая норма действует</div>
+                    <div class="reduced-norm-title" id="reduced-norm-title">Зелёная зона</div>
                     <div class="card-label" id="reduced-norm-category">Зелёная зона</div>
                 </div>
                 <div class="reduced-norm-badge" id="reduced-norm-badge">−50%</div>
@@ -692,6 +700,23 @@
                 <div class="reduced-norm-metric"><span>Минуты</span><b id="reduced-minutes">—</b></div>
                 <div class="reduced-norm-metric"><span>Мероприятия</span><b id="reduced-events">—</b></div>
                 <div class="reduced-norm-metric"><span>Реагирования</span><b id="reduced-reactions">—</b></div>
+            </div>
+            <div class="green-benefits" id="green-benefits" hidden>
+                <div class="green-data">
+                    <span id="green-multiplier">Бонус за перенорму</span>
+                    <strong id="green-reward"></strong>
+                    <span id="green-threshold"></span>
+                </div>
+                <div class="green-data">
+                    <span>Освобождения за неделю</span>
+                    <strong id="green-used"></strong>
+                    <span id="green-left"></span>
+                </div>
+                <div class="green-series">
+                    <b id="green-streak"></b>
+                    <progress id="green-progress" aria-label="Прогресс до повышенного лимита"></progress>
+                    <span id="green-description"></span>
+                </div>
             </div>
         </section>
 
@@ -1017,18 +1042,38 @@
             const reasons = (profile?.weekly_lock_reasons || [])
                 .map(code => reasonLabels[code] || code)
                 .join('; ');
-            document.getElementById('reduced-norm-title').innerText = active ? 'Сокращённая норма действует'
+            const zone = profile?.green_zone;
+            document.getElementById('green-benefits').hidden = !(zone && (active || full));
+            if (zone && (active || full)) {
+                const multiplier = String(zone.multiplier_percent / 100).replace('.', ',');
+                const used = zone.used;
+                const text = (key, value) => document.getElementById('green-' + key).innerText = value;
+                text('multiplier', 'Перенорма · ×' + multiplier);
+                text('reward', '+' + zone.bonus);
+                text('threshold', 'От ' + zone.threshold + ' репортов');
+                text('used', (used ?? '—') + ' из ' + zone.limit + ' дн.');
+                text('left', used == null ? 'Данные обновляются' : 'Осталось дней — ' + Math.max(0, zone.limit - used));
+                text('streak', 'Полных недель подряд — ' + zone.weeks);
+                const bar = document.getElementById('green-progress');
+                bar.max = zone.required_weeks;
+                bar.value = Math.min(zone.weeks, zone.required_weeks);
+                bar.hidden = !active || profile.next_week_locked;
+                text('description', profile.next_week_locked ? 'Серия обнулится в понедельник. Одобренные дни сохранятся.'
+                    : zone.extra_unlocked ? 'Повышенный лимит действует на текущую неделю.'
+                    : 'Лимит ' + zone.extra_days + ' дн. откроется после серии. Осталось полных недель — ' + Math.max(0, zone.required_weeks - zone.weeks) + '.');
+            }
+            document.getElementById('reduced-norm-title').innerText = zone && (active || full) ? 'Зелёная зона' : active ? 'Сокращённая норма действует'
                 : full ? (locked ? 'Полная норма · сокращение приостановлено' : 'Полная норма')
                 : exempt ? 'Норма не применяется' : 'Дневная норма';
             document.getElementById('reduced-norm-category').innerText = active || full
                 ? `${profile?.category_title || 'Текущая категория'} · ${active ? 'до конца недели' : 'на день'}`
                 : (exempt ? 'Руководство' : 'Статус не подтверждён');
-            document.getElementById('reduced-norm-badge').innerText = active ? '−50%' : full ? 'ПОЛНАЯ' : '—';
+            document.getElementById('reduced-norm-badge').innerText = active ? '−' + (zone?.discount_percent ?? 50) + '%' : full ? (locked ? 'ПАУЗА' : 'ПОЛНАЯ') : '—';
             document.getElementById('reduced-norm-caption').innerText = locked
                 ? `На прошлой неделе было нарушено условие: ${reasons || 'статус зелёной зоны изменился'}. На этой неделе действует стандартный норматив.`
                 : active && profile.next_week_locked
                     ? 'Сокращённая норма сохраняется до конца недели. Со следующего понедельника будет действовать стандартная.'
-                    : active ? 'Ниже указан действующий сокращённый дневной норматив.'
+                    : active ? 'Сокращённая норма действует до конца недели.'
                     : full ? 'Дневные требования для вашей должности или персонального правила.'
                     : exempt ? 'Эта должность не участвует в ежедневной проверке норматива.'
                     : 'Не удалось подтвердить действующую норму. Попробуйте обновить статистику.';
