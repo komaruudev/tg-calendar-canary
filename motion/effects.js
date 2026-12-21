@@ -14,14 +14,18 @@
     draw(key, now / 1000, elapsed, delta);
   }
 
+  function poster() {
+    const file = typeof key === 'number' ? 'card' + key : key === 'ring' ? key : 'wave-' + key;
+    surface.style.backgroundImage = 'url("motion/' + file + '.webp")';
+  }
+
   function update() {
     cancelAnimationFrame(frame);
     last = 0;
     if (!surface || !visible || document.hidden) return;
     if (reduced() || failed) {
       canvas.remove();
-      const file = typeof key === 'number' ? 'card' + key : key === 'ring' ? key : 'wave-' + key;
-      surface.style.backgroundImage = 'url("motion/' + file + '.webp")';
+      poster();
       return;
     }
     if (!draw) {
@@ -32,7 +36,7 @@
     }
     surface.style.backgroundImage = '';
     if (canvas.parentNode !== surface) surface.append(canvas);
-    frame = requestAnimationFrame(tick);
+    tick(performance.now());
   }
 
   const observer = new IntersectionObserver(entries => {
@@ -48,9 +52,15 @@
     if (surface !== element) {
       observer.disconnect();
       visible = false;
-      elapsed = 0;
+      elapsed = typeof key === 'number' ? 0 : .72;
       surface = element;
-      if (surface) observer.observe(surface);
+      if (surface) {
+        observer.observe(surface);
+        // Show the static artwork during a cold WebGL start without forcing layout.
+        if (!draw) setTimeout(() => {
+          if (!draw && surface === element && !document.hidden && !element.closest('[hidden]')) poster();
+        }, 250);
+      }
     }
     update();
   }
