@@ -12,11 +12,12 @@
   <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
   <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
   <link rel="stylesheet" href="yaroslavl-winter-brand.css?v=20261129-1">
-  <script src="yaroslavl-winter-brand.js?v=20261129-1" defer></script>
+  <link rel="stylesheet" href="motion/shell.css?v=2">
+  <script src="yaroslavl-winter-brand.js?v=20261221-2" defer></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="admin-app-model.js?v=20261128-3" defer></script>
   <script src="admin-app-viewport.js?v=20261106-1" defer></script>
-  <script src="admin-app.js?v=20261128-3" defer></script>
+  <script src="admin-app.js?v=20261221-2" defer></script>
 </head>
 <body>
   <div id="app-gate" class="app-gate" role="status" aria-live="polite">
@@ -28,18 +29,23 @@
     <header class="app-header">
       <button type="button" class="account-button" data-view="profile" aria-label="Открыть профиль"><span class="avatar avatar-small" data-avatar></span></button>
       <button class="brand" type="button" data-view="home" aria-label="На главную"><span>ADMIN CONTROL<small id="server-label">YAROSLAVL · 68</small></span></button>
+      <button type="button" class="icon-button" data-view="catalog" aria-label="Все разделы" data-icon="layout"></button>
       <button type="button" class="icon-button" data-view="notifications" aria-label="Настройки уведомлений" data-icon="bell"></button>
     </header>
     <main id="app-main" class="app-main" aria-live="polite"></main>
     <section id="module-view" class="module-view" hidden aria-label="Открытый раздел">
-      <header class="module-toolbar"><button type="button" class="icon-button" id="module-back" aria-label="Назад к разделам" data-icon="arrow-left"></button><div><h1 id="module-title"></h1><p id="module-subtitle"></p></div><button type="button" class="icon-button" id="module-expand" aria-label="Развернуть раздел" aria-pressed="false" aria-controls="module-container" title="Развернуть раздел" data-icon="maximize"></button><button type="button" class="icon-button" id="module-reload" aria-label="Обновить раздел" data-icon="refresh"></button></header>
+      <div class="module-brand">
+        <button type="button" data-view="home" aria-label="На главную"><img src="yaroslavl-black-russia.svg?v=20261119-1" width="1200" height="216" alt="BLACK RUSSIA"></button>
+        <button type="button" id="module-menu" aria-label="Меню раздела" aria-expanded="false"><span id="module-server"></span><small>Admin Control</small></button>
+      </div>
+      <header class="module-toolbar"><button type="button" class="icon-button" id="module-back" aria-label="Назад к разделам" data-icon="arrow-left"></button><div><h1 id="module-title"></h1><p id="module-subtitle"></p></div><button type="button" class="icon-button" data-view="catalog" aria-label="Все разделы" data-icon="layout"></button><button type="button" class="icon-button" id="module-expand" aria-label="Развернуть раздел" aria-pressed="false" aria-controls="module-container" title="Развернуть раздел" data-icon="maximize"></button><button type="button" class="icon-button" id="module-reload" aria-label="Обновить раздел" data-icon="refresh"></button></header>
       <div id="module-loading" class="module-loading" role="status">Открываем раздел…</div>
       <div id="module-container"></div>
     </section>
     <nav class="app-dock" aria-label="Основные разделы">
       <span class="dock-selection" aria-hidden="true"></span>
       <button type="button" data-view="home"><span data-icon="home"></span><span>Главная</span></button>
-      <button type="button" data-view="catalog"><span data-icon="layout"></span><span>Разделы</span></button>
+      <button type="button" data-section="my-statistics"><span data-icon="bars"></span><span>Статистика</span></button>
       <button type="button" data-section="additional-tasks"><span data-icon="sparkles"></span><span>Задания</span></button>
       <button type="button" data-view="profile"><span data-icon="user"></span><span>Профиль</span></button>
     </nav>

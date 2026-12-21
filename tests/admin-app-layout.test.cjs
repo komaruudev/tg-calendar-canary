@@ -65,6 +65,23 @@ test('opening a section compacts the shell without changing the embedded target'
   assert.equal(h.get('module-expand').getAttribute('aria-pressed'),'false');
 });
 
+test('statistics and tasks share the branded header and keep the catalog accessible',()=>{
+  const h=harness();
+  for(const id of ['my-statistics','additional-tasks']){
+    h.app.mountModule(h.target(id));
+    assert.ok(h.body.classes.has('feature-screen'));
+    const menu=h.get('module-menu');
+    assert.equal(menu.getAttribute('aria-expanded'),'false');
+    menu.events.get('click')({currentTarget:menu});
+    assert.equal(menu.getAttribute('aria-expanded'),'true');
+  }
+  h.app.mountModule(h.target('leadership-tasks'));
+  assert.ok(!h.body.classes.has('feature-screen'));
+  const html=read('app.html');
+  assert.match(html,/class="app-dock"[\s\S]*data-section="my-statistics"[\s\S]*data-section="additional-tasks"/);
+  assert.match(html,/data-view="catalog" aria-label="Все разделы"/);
+});
+
 test('expanding and restoring keeps the same frame, unsaved form and scroll without network calls',()=>{
   const h=harness();h.app.mountModule(h.target('additional-tasks'));
   const frame=h.app.state.frame;frame.leave.dirty=true;frame.scrollY=450;
@@ -188,7 +205,7 @@ test('late load events of removed frames cannot overwrite the current layout',()
 test('layout rules keep back and reload controls accessible and version their assets',()=>{
   const html=read('app.html'),css=read('admin-app.css');
   assert.match(html,/id="module-expand"[^>]+aria-pressed="false"[^>]+aria-controls="module-container"/);
-  assert.match(html,/admin-app\.css\?v=20261129-2/);assert.match(html,/admin-app\.js\?v=20261128-3/);assert.match(html,/admin-app-model\.js\?v=20261128-3/);
+  assert.match(html,/admin-app\.css\?v=20261129-2/);assert.match(html,/admin-app\.js\?v=20261221-2/);assert.match(html,/admin-app-model\.js\?v=20261128-3/);
   assert.ok(html.indexOf('admin-app-viewport.js')<html.indexOf('src="admin-app.js'));
   assert.match(css,/body\.module-open\{--app-header:0px\}/);
   assert.match(css,/\.module-open \.app-header\{display:none\}/);

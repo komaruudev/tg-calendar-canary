@@ -546,6 +546,7 @@
     const ids = area === 'admin' ? ['available','active','history','ranking'] : ['templates','levels','members','wallet-settings','task-analytics'];
     ids.forEach(id => { $(`#${id}-list`).hidden = id !== tab; });
     if (area === 'admin') $('#catalog-tools').hidden = tab !== 'available';
+    if (area === 'admin' && globalThis.AdminMotion) $('#task-stage').hidden = tab !== 'available';
   }
 
   function canViewTaskAnalytics() {
@@ -827,7 +828,12 @@
     if (event.target.closest('[data-rank-retry]')) { await loadLeaderboard({force:true}); return; }
     if (event.target.closest('[data-ranking-more]')) { await loadLeaderboard({more:true}); return; }
     const taskTab = event.target.closest('[data-open-task-tab]');
-    if (taskTab) { switchTab('admin', taskTab.dataset.openTaskTab); $('#admin-tabs').scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'instant' : 'smooth', block:'start'}); return; }
+    if (taskTab) {
+      switchTab('admin', taskTab.dataset.openTaskTab);
+      const target = state.adminTab === 'available' && globalThis.AdminMotion ? '#task-stage' : '#admin-tabs';
+      $(target).scrollIntoView?.({block:'start'});
+      return;
+    }
     const role = event.target.closest('[data-role]');
     if (role) {
       if (role.dataset.role === 'settings' && !state.data.viewer.is_master) return;
@@ -839,6 +845,7 @@
       const area = tab.closest('#settings-tabs') ? 'settings' : 'admin';
       if (area === 'settings' && tab.dataset.tab === 'task-analytics' && !canViewTaskAnalytics()) return;
       switchTab(area, tab.dataset.tab);
+      if (area === 'admin' && state.adminTab === 'available' && globalThis.AdminMotion) $('#task-stage').scrollIntoView({block:'start'});
       try {
         if (area === 'admin' && tab.dataset.tab === 'ranking') await loadLeaderboard();
         if (area === 'settings' && tab.dataset.tab === 'members') await loadMemberList();

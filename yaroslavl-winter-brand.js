@@ -180,6 +180,7 @@
   }
   const app = document.getElementById('app-main');
   if (app) {
+    mount(document.querySelector('.module-brand button > img'));
     const refresh = () => mount(app.querySelector('.home-brand > img'));
     refresh();
     // The shell replaces its page view as a single direct-child mutation.

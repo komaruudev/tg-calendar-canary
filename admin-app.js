@@ -19,6 +19,7 @@
     shield:'m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Zm-4 9 3 3 5-6',
     calendar:'M3 5h18v16H3zm0 5h18M7 3v4m10-4v4',
     chart:'M3 3v18h18M7 16v-5m5 5V7m5 9V4',
+    bars:'M4 20v-7m8 7V4m8 16V9',
     phone:'M6 3 3 5c0 8 8 16 16 16l2-3-5-3-2 2-7-7 2-2Z',
     messages:'M3 3h18v14H8l-5 4Z',network:'M9 3h6v5H9zm-6 13h6v5H3zm12 0h6v5h-6zM12 8v4H6v4m6-4h6v4',
     clipboard:'M8 3h8v4H8zm0 2H4v16h16V5h-4M8 13l3 3 5-6',
@@ -49,7 +50,14 @@
       (page==='leadership-tasks-team-preview.html'||page==='leadership-tasks-master-preview.html');
     state.moduleOwnDock=ownsDock;
     document.body.classList.toggle('module-own-dock',ownsDock);
+    document.body.classList.toggle('feature-screen', ['my-statistics','additional-tasks'].includes(target?.section.id));
+    $('module-server').textContent=$('server-label').textContent;
+    $('module-menu').setAttribute('aria-expanded','false');
   }
+  $('module-menu').addEventListener('click',event=>{
+    const button=event.currentTarget;
+    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+  });
   function setModuleExpanded(expanded){
     const active=Boolean(expanded&&state.frame&&state.view==='module');
     state.moduleExpanded=active;
@@ -120,7 +128,16 @@
     const controls=[...$('pins-editor').querySelectorAll('[data-pin-id]:not(:disabled)')].filter(el=>el.dataset.pinId===id);
     (controls.find(el=>el.dataset.pinAction===action)||controls[0]||$('save-pins')).focus({preventScroll:true});
   }
-  function updateDock(selected){const index=selected==='home'?0:selected==='catalog'?1:selected==='additional-tasks'?2:3;$('admin-app').querySelectorAll('.app-dock>button').forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});document.querySelector('.dock-selection').style.transform=`translateX(${index*100}%)`;}
+  function updateDock(selected){
+    const index=['home','my-statistics','additional-tasks','profile'].indexOf(selected);
+    $('admin-app').querySelectorAll('.app-dock>button').forEach((button,i)=>{
+      if(i===index)button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    });
+    const highlight=document.querySelector('.dock-selection');
+    highlight.hidden=index<0;
+    highlight.style.transform=`translateX(${index*100}%)`;
+  }
   function updateNativeBack(show){try{if(show)tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
   function showView(view){if(!state.data)return;closeFrame();state.view=['home','profile','notifications','catalog','quick-links'].includes(view)?view:'home';$('app-main').hidden=false;$('app-main').classList.remove('enter');$('app-main').innerHTML=state.view==='home'?home():state.view==='profile'?profile():state.view==='notifications'?notifications():state.view==='quick-links'?quickLinks():catalog();if(state.view==='catalog')renderCatalogResults();if(state.view==='quick-links'){state.pinDraft=savedPins();renderPinEditor();}avatars();void $('app-main').offsetWidth;$('app-main').classList.add('enter');updateDock(['notifications','quick-links'].includes(state.view)?'profile':state.view);updateNativeBack(state.view!=='home');window.scrollTo({top:0,behavior:'instant'});}
   function resolveTarget(raw){return model.target(raw,state.data.sections,base,state.data.viewer);}
@@ -172,7 +189,7 @@
       $('module-loading').textContent='Раздел загружается дольше обычного. Можно обновить его кнопкой справа.';
     },20000);
     rememberSection(target.section.id);
-    updateDock(target.section.id==='additional-tasks'?'additional-tasks':'catalog');
+    updateDock(target.section.id);
     updateNativeBack(true);
   }
   async function openSection(id,raw=null){const section=state.data?.sections.find(s=>s.id===id);if(!section?.allowed){lockSection(section);return;}if(Date.now()-state.loadedAt>60000){await bootstrap(true);if(!state.data?.sections.find(s=>s.id===id)?.allowed){lockSection(state.data?.sections.find(s=>s.id===id));return;}}const fresh=state.data.sections.find(s=>s.id===id);const target=resolveTarget(raw||fresh.path);if(!target){lockSection(fresh);return;}mountModule(target);}
