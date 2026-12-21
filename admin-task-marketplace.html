@@ -14,6 +14,7 @@
   <script src="admin-app-bridge.js?v=20261119-1"></script>
   <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
   <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
+  <link rel="stylesheet" href="motion/effects.css">
   <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
 </head>
 <body>
@@ -80,6 +81,11 @@
           <div class="catalog-heading"><div><p class="eyebrow">Следующий шаг</p><h2>Каталог заданий</h2></div><span class="slot-label" id="catalog-slot">1 свободный слот</span></div>
           <div class="catalog-controls"><label class="catalog-search"><span class="sr-only">Поиск задания</span><input id="catalog-search" type="search" placeholder="Найти задание" autocomplete="off" maxlength="100"></label><label class="catalog-sort"><span class="sr-only">Сортировка заданий</span><select id="catalog-sort"><option value="default">По порядку</option><option value="reports">Больше репортов</option><option value="index">Больше индекса</option><option value="xp">Больше XP</option></select></label></div>
           <p class="catalog-lock" id="catalog-lock" hidden></p>
+          <div class="deck-nav" role="group" aria-label="Перелистывание заданий" hidden>
+            <button type="button" aria-label="Предыдущее задание">←</button>
+            <span aria-live="polite" aria-atomic="true"></span>
+            <button type="button" aria-label="Следующее задание">→</button>
+          </div>
         </div>
         <section class="list catalog-grid" id="available-list" aria-label="Каталог заданий"></section>
         <section class="list" id="active-list" hidden></section>
@@ -239,6 +245,7 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="admin-task-marketplace.js?v=20261114-3"></script>
+  <script src="motion/effects.js"></script>
+  <script src="admin-task-marketplace.js?v=20261221-1"></script>
 </body>
 </html>

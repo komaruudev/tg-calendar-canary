@@ -94,8 +94,11 @@ def main():
                 self.send(200, "/* No production bridge on the local fixture. */", "text/javascript")
                 return
             filename = (ROOT / path.lstrip("/")).resolve()
-            if not filename.is_relative_to(ROOT) or not filename.is_file() or filename.suffix not in {".html", ".css", ".js", ".svg"}:
+            if not filename.is_relative_to(ROOT) or not filename.is_file() or filename.suffix not in {".html", ".css", ".js", ".svg", ".webp"}:
                 self.send(404, "Not found", "text/plain")
+                return
+            if filename.suffix == ".webp":
+                self.send(200, filename.read_bytes(), "image/webp")
                 return
             content = filename.read_text(encoding="utf-8")
             if filename.suffix == ".html":

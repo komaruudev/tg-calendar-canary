@@ -664,6 +664,7 @@
     </style>
   <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
   <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
+  <link rel="stylesheet" href="motion/effects.css">
   <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
 </head>
 <body>
@@ -726,7 +727,17 @@
                 <div class="performance-zone-badge" id="performance-zone-badge">Нет данных</div>
             </div>
             <div class="performance-index-head">
+                <div class="stats-art" aria-hidden="true" hidden></div>
                 <div class="performance-value" id="performance-value">—</div>
+                <div id="report-progress" hidden>
+                    <small>Репорты сегодня</small>
+                    <strong></strong>
+                    <span></span>
+                </div>
+            </div>
+            <div class="stats-modes" role="group" aria-label="Показатель" hidden>
+                <button type="button" aria-pressed="true">Индекс</button>
+                <button type="button" aria-pressed="false">Норматив</button>
             </div>
             <div class="performance-strip" aria-label="Структура индекса успеваемости">
                 <div class="performance-factor performance-part-norm"><div class="performance-factor-fill" id="performance-fill-norm"></div><span>40%</span></div>
@@ -864,6 +875,7 @@
         </div>
     </div>
 
+    <script src="motion/effects.js"></script>
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
@@ -959,6 +971,7 @@
                 document.getElementById('meeting-percent').innerText = d.meeting_percent ?? "0%";
                 renderReducedNorm(d.reduced_norm);
                 renderPerformanceIndex(d.performance_index);
+                globalThis.AdminMotion?.statistics(d);
                 renderTestResults(d.test_results);
                 renderComplaintRepeat(d.complaint_repeat);
 

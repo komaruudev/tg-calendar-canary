@@ -303,6 +303,7 @@
     $('#available-list').classList.toggle('catalog-enter', !state.catalogHasRendered);
     state.catalogHasRendered = true;
     $('#available-list').innerHTML = filtered.length ? filtered.map((item,index) => templateCard(item, takenIds, index)).join('') : empty(query ? 'По вашему запросу ничего не найдено' : 'Новых заданий пока нет. Загляните позже.');
+    globalThis.AdminMotion?.deck($('#available-list'), filtered);
   }
 
   function renderLeaderboard() {
