@@ -19,20 +19,41 @@ async function check(){
     page.on('pageerror',e=>failures.push(e.message));
     page.on('console',m=>{if(/Content Security Policy|CORS policy/.test(m.text()))failures.push(m.text().slice(0,200))});
     page.on('request',r=>{if(r.url().includes('onrender.com'))failures.push('Render request')});
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(15000);
     const base=process.argv.find(v=>v.startsWith('https://'))||'http://127.0.0.1:'+server.address().port+(admin?'/admin-demo':'/demo')+'/app.html';
+    // Telegram Web hosts the Mini App in an iframe. Its tools are nested
+    // one level further and must still obtain their context from the shell.
+    await page.setContent('<iframe width="390" height="800"></iframe>');
+    await page.locator('iframe').evaluate((frame,url)=>frame.src=url,base);
+    const embedded=page.frameLocator('iframe');
+    await embedded.locator('#quick-grid').waitFor();
+    assert.equal(await embedded.locator('.welcome .role-badge').innerText(),admin?'Администратор':'Главный администратор');
+    await embedded.locator('.app-dock [data-section=my-statistics]').click();
+    const child=embedded.frameLocator('#module-container iframe');
+    await child.locator('#reportsChart').waitFor();
+    assert.equal(await child.locator('body').evaluate(()=>window.AdminControlEmbed.viewer.is_master),!admin);
+    console.log('Embedded shell and nested bridge ok');
     await page.goto(base);
     await page.waitForSelector('#quick-grid');
     const sections=await page.evaluate(()=>window.demoFixtures.shell.sections);
     assert.equal(await page.evaluate(()=>window.demoFixtures.shell.viewer.is_master),!admin);
     if(admin){
-      assert.deepEqual(sections.filter(s=>s.allowed).map(s=>s.id),['my-statistics','additional-tasks']);
+      assert.deepEqual(sections.map(s=>s.id),['my-statistics','additional-tasks']);
+      assert.ok(sections.every(s=>s.allowed));
       assert.equal(await page.locator('.welcome .role-badge').innerText(),'Администратор');
+      assert.doesNotMatch(await page.locator('#app-main').innerText(),/Master ID/);
+      await page.locator('.app-header [data-view=catalog]').click();
+      assert.equal(await page.locator('#catalog-results .tool').count(),2);
+      assert.equal(await page.locator('.locked,[data-group]').count(),0);
+      assert.doesNotMatch(await page.locator('#app-main').innerText(),/закрыт/i);
+      await page.locator('#catalog-search').fill('Логи');
+      assert.equal(await page.locator('#catalog-results .tool').count(),0);
+      await page.locator('#catalog-search').fill('');
       assert.deepEqual(await page.evaluate(async()=>[
         window.Telegram.WebApp.initDataUnsafe.user.id,window.demoFixtures.tasks.viewer.is_master,
         (await fetch('/api/admin/overview')).status,(await fetch('/api/logs/interactions')).status
       ]),[404,false,403,403]);
-    }
+    }else assert.equal(sections.length,16);
     console.log('Demo',await page.locator('#server-label').innerText(),sections.length);
     for(const section of sections){
       await page.locator('.app-header [data-view=catalog]').click();

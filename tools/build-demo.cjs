@@ -40,19 +40,31 @@ if(admin){
   const nickname='Alex_Morozov';
   const role='Администратор';
   shell.viewer={telegram_id:id,nickname,role_title:role,username:'admin_preview',is_master:false,is_leader:false};
-  for(const section of shell.sections)section.allowed=section.group==='personal';
+  shell.sections=shell.sections.filter(section=>section.allowed && section.group==='personal');
   tasks.viewer={user_id:id,is_master:false,is_leader:false};
   data.stats={['/api/dashboard/'+id]:{...stats['/api/dashboard/101'],nickname,role,group_header:'АДМИНИСТРАТОРЫ',
     reduced_norm:{available:false,active:false}}};
   for(const file of ['runtime.js','native.js'])write(file,read('demo/'+file));
 }
 write('fixtures.js','window.demoFixtures = '+JSON.stringify(data,null,2)+';\n');
-write('sdk.js',admin?sdk.replace('id:101','id:'+shell.viewer.telegram_id).replace('demo_profile',shell.viewer.username):sdk+'\n');
+// Telegram Web embeds the shell itself. Only app.html starts the local
+// fixture session. Nested tools still receive the active shell's bridge.
+const demoSDK=sdk.replace('window.parent===window',"location.pathname.endsWith('/app.html')")
+  .replace('id:101','id:'+shell.viewer.telegram_id).replace('demo_profile',shell.viewer.username);
+write('sdk.js',demoSDK);
 write('admin-app-bridge.js',read('admin-app-bridge.js').replace("='admin-app-modules.css","='../admin-app-modules.css"));
 if(!admin)write('leadership-tasks-preview.js',read('leadership-tasks-preview.js')
   .replace("URL_PARAMS.get('preview') === '1'","true").replace('leadership-task-preview-v4','canary-demo-tasks-v1'));
-write('admin-app.js',read('admin-app.js').replaceAll('admin-app-recent:', dir+'-recent:'));
-const files=admin?shell.sections.filter(s=>s.allowed).map(s=>s.path):model.FILES;
+let app=read('admin-app.js').replaceAll('admin-app-recent:', dir+'-recent:');
+if(admin){
+  app=app.replace(/<p class="home-note">.*?<\/p>/,'')
+    .replace('Закрытые разделы отмечены замком. ','')
+    .replace('Каталог доступных и закрытых инструментов','Каталог доступных инструментов')
+    .replace(/<div class="filters" aria-label="Категория разделов">.*?<\/div>/,'')
+    .replace('else lockSection(matching);','else if(matching)lockSection(matching);');
+}
+write('admin-app.js',app);
+const files=admin?shell.sections.map(s=>s.path):model.FILES;
 for(const file of ['app.html',...files]){
   let html=read(file).replace(/(src|href)="(?!https:|#|admin-app-bridge\.js|admin-app\.js|leadership-tasks-preview\.js)([^"]+?\.(?:css|js|woff2|svg)(?:\?[^"]*)?)"/g,'$1="../$2"');
   const telegram='<script src="https://telegram.org/js/telegram-web-app.js"></script>';
@@ -67,6 +79,11 @@ for(const file of ['app.html',...files]){
     .replace('</head>',`  <link rel="stylesheet" href="../motion/navigation.css?v=1">
   <script src="../motion/navigation.js?v=2" defer></script>
 </head>`);
-  if(file==='app.html')html=html.replace(telegram,telegram+'\n  <script src="native.js"></script>');
+  if(file==='app.html')html=html.replace(telegram,telegram+'\n  <script src="native.js"></script>')
+    // The Telegram Web SDK inserts an empty style element inside an iframe.
+    .replace("style-src 'self';","style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=';")
+    .replace('src="sdk.js"','src="sdk.js?v=3"')
+    .replace('src="fixtures.js"','src="fixtures.js?v=3"')
+    .replace('src="admin-app.js?v=1"','src="admin-app.js?v=3"');
   write(file,html);
 }

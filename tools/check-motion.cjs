@@ -10,7 +10,7 @@ module.exports=async function checkMotion(page){
   const touch=(type,y,x=117)=>cdp.send('Input.dispatchTouchEvent',{
     type,touchPoints:y==null?[]:[{x,y}]
   });
-  const startY=510;
+  const startY=390;
   const displacement=el=>parseFloat(el.style.translate.split(' ')[1])||0;
   const settle=async content=>{
     await content.evaluate(el=>new Promise((resolve,reject)=>{
@@ -48,17 +48,20 @@ module.exports=async function checkMotion(page){
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.waitForSelector('html.elastic-edges');
   await pull(main,'bottom');
-  await page.mouse.move(150,520);
+  await page.mouse.move(150,390);
   await page.mouse.wheel(0,125);
   await page.waitForFunction(()=>parseFloat(document.querySelector('#app-main').style.translate.split(' ')[1])<-1);
   await settle(main);
   await pull(main,'top');
-  await main.evaluate(el=>window.scrollTo(0,document.documentElement.scrollHeight-innerHeight-220));
-  await touch('touchStart',510);
-  for(let i=1;i<=5;i++)await touch('touchMove',510-i*28);
-  await touch('touchEnd');
-  await page.waitForFunction(()=>parseFloat(document.querySelector('#app-main').style.translate.split(' ')[1])<-1);
-  await settle(main);
+  // The personal catalog can fit on a single screen.
+  if(await main.evaluate(()=>document.documentElement.scrollHeight-innerHeight>220)){
+    await main.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight-innerHeight-220));
+    await touch('touchStart',510);
+    for(let i=1;i<=5;i++)await touch('touchMove',510-i*28);
+    await touch('touchEnd');
+    await page.waitForFunction(()=>parseFloat(document.querySelector('#app-main').style.translate.split(' ')[1])<-1);
+    await settle(main);
+  }
   await touch('touchStart',510);
   for(let i=1;i<=5;i++)await touch('touchMove',510+i*4,117+i*30);
   assert.equal(await main.evaluate(displacement),0);

@@ -6,15 +6,6 @@ window.demoFixtures = {
     },
     "sections": [
       {
-        "id": "administration",
-        "path": "admin-overview.html",
-        "title": "Администрация",
-        "description": "Состав и показатели команды",
-        "icon": "users",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
         "id": "my-statistics",
         "path": "dashboard.html",
         "title": "Моя статистика",
@@ -24,33 +15,6 @@ window.demoFixtures = {
         "allowed": true
       },
       {
-        "id": "norm-check",
-        "path": "norm-check.html",
-        "title": "Проверка нормы",
-        "description": "Дневные показатели администрации",
-        "icon": "clipboard",
-        "group": "management",
-        "allowed": false
-      },
-      {
-        "id": "candidates",
-        "path": "candidate-center.html",
-        "title": "Центр кандидатов",
-        "description": "Заявки, обзвоны и назначения",
-        "icon": "user",
-        "group": "management",
-        "allowed": false
-      },
-      {
-        "id": "supervisors",
-        "path": "supervisors.html",
-        "title": "Следящие",
-        "description": "Распределение по направлениям",
-        "icon": "network",
-        "group": "management",
-        "allowed": false
-      },
-      {
         "id": "additional-tasks",
         "path": "admin-task-marketplace.html",
         "title": "Дополнительные задания",
@@ -58,96 +22,6 @@ window.demoFixtures = {
         "icon": "sparkles",
         "group": "personal",
         "allowed": true
-      },
-      {
-        "id": "inactive-statistics",
-        "path": "inactive-overview.html",
-        "title": "Неактивы",
-        "description": "Календарь и история отсутствий",
-        "icon": "calendar",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "leadership-tasks",
-        "path": "leadership-tasks-preview.html",
-        "title": "Задачник руководства",
-        "description": "План работы и отчёты",
-        "icon": "checklist",
-        "group": "management",
-        "allowed": false
-      },
-      {
-        "id": "logs",
-        "path": "logs.html",
-        "title": "Логи",
-        "description": "Журнал действий",
-        "icon": "history",
-        "group": "settings",
-        "allowed": false
-      },
-      {
-        "id": "calls-statistics",
-        "path": "calls-statistics.html",
-        "title": "Статистика обзвонов",
-        "description": "Результаты и площадки",
-        "icon": "phone",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "recruitment-analytics",
-        "path": "recruitment-analytics.html",
-        "title": "Аналитика набора",
-        "description": "Заявки и назначения",
-        "icon": "chart",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "duties",
-        "path": "duties.html",
-        "title": "Дежурства",
-        "description": "Покрытие и состав",
-        "icon": "calendar",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "violations",
-        "path": "violations.html",
-        "title": "Нарушения",
-        "description": "История и влияние на индекс",
-        "icon": "shield",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "complaints",
-        "path": "complaints.html",
-        "title": "Жалобы",
-        "description": "Причины и повторяемость",
-        "icon": "messages",
-        "group": "analytics",
-        "allowed": false
-      },
-      {
-        "id": "norm-settings",
-        "path": "norm-settings.html",
-        "title": "Настройка нормативов",
-        "description": "Правила и исключения",
-        "icon": "sliders",
-        "group": "settings",
-        "allowed": false
-      },
-      {
-        "id": "webapp-settings",
-        "path": "webapp-settings.html",
-        "title": "Редактор WebApp",
-        "description": "Видимость блоков",
-        "icon": "layout",
-        "group": "settings",
-        "allowed": false
       }
     ],
     "viewer": {
