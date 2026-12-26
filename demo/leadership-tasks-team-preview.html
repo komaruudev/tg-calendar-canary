@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Мой задачник</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+  <link rel="stylesheet" href="../ui/leadership.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="leadership-tasks-team-preview" data-mode="team" class="tracker-workspace">
+  <main class="workspace-main">
+    <header class="page-top">
+      <a class="back-link" id="portal-back-link" href="leadership-tasks-preview.html?v=20261002-1" hidden>Выбор окна</a>
+      <div class="page-title">
+        <h1>Мои задачи</h1>
+        <span class="preview-pill">Личный план</span>
+      </div>
+      <div class="identity">
+        <div class="avatar" id="avatar">AE</div>
+        <div>
+          <div class="identity-name" id="identity-name">Alexandr_Ermakov</div>
+          <div class="identity-role" id="identity-role">Основной заместитель ГА</div>
+        </div>
+        <select class="role-select team-role-select" id="role-select" aria-label="Просмотр должности" hidden></select>
+      </div>
+    </header>
+    <div class="card readonly-note" id="ga-preview-note" hidden>
+      <strong>Режим просмотра ГА</strong>
+      Вы видите интерфейс выбранного руководителя. Отметки выполнения в этом режиме недоступны.
+    </div>
+    <section class="view active" id="view-personal">
+      <div class="week-layout">
+        <div class="card toolbar tracker-week">
+          <div class="tracker-week-head">
+            <div><h2 id="tracker-period">План недели</h2></div>
+            <button class="btn tracker-late" id="personal-overdue" type="button" aria-pressed="false"></button>
+          </div>
+          <div class="date-strip" id="date-strip" aria-label="Дни недели"></div>
+          <div class="tracker-week-foot">
+            <button class="btn tracker-week-all" id="personal-week-all" type="button" aria-pressed="false">Вся неделя</button>
+            <span id="tracker-date-caption" class="section-note"></span>
+          </div>
+        </div>
+        <div class="card tracker-progress">
+          <div class="tracker-progress-main">
+            <div><strong id="tracker-progress-count">—</strong></div>
+            <div class="tracker-kpi" id="tracker-personal-kpi">—</div>
+          </div>
+          <div class="tracker-week-track" id="tracker-progress-bar" role="progressbar" aria-label="Выполнение задач за неделю" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" >
+            <span data-progress-part="done" hidden></span>
+            <span data-progress-part="risk" hidden></span>
+            <span data-progress-part="remaining" hidden></span>
+          </div>
+          <div class="tracker-progress-legend" id="tracker-progress-legend" aria-hidden="true"></div>
+          <div class="tracker-sync" id="tracker-mark-state" role="status" hidden></div>
+          <div class="tracker-sync tracker-sync-error" id="tracker-mark-error" role="alert" hidden></div>
+        </div>
+      </div>
+
+      <section class="section tracker-agenda">
+        <div class="section-head">
+          <h2 id="tasks-heading">Задачи</h2>
+          <span class="section-note" id="tasks-note" aria-live="polite"></span>
+        </div>
+        <div class="tasks" id="tasks-list"></div>
+      </section>
+    </section>
+    <section class="view" id="view-plan">
+      <article class="card owner-intro">
+        <h2>График задач</h2>
+        <p>Все задачи остаются за вашей должностью. На новой неделе система может изменить только день выполнения.</p>
+        <div class="plan-switch">
+          <button class="btn active" id="plan-current" type="button">Эта неделя</button>
+          <button class="btn" id="plan-next" type="button">Следующая неделя</button>
+        </div>
+      </article>
+      <section class="section">
+        <div class="section-head">
+          <h2>Распределение по дням</h2>
+          <span class="section-note" id="plan-scope">выбранная должность</span>
+        </div>
+        <div class="week-board" id="week-board"></div>
+      </section>
+      <section class="section">
+        <div class="section-head">
+          <h2>Изменения следующей недели</h2>
+          <span class="section-note">ответственный не меняется</span>
+        </div>
+        <div class="rotation-list" id="rotation-list"></div>
+      </section>
+    </section>
+  </main>
+  <nav class="bottom-nav two" aria-label="Разделы задачника">
+    <button class="nav-btn active" data-view="personal" type="button" aria-current="page">
+      <i data-tracker-icon="list" aria-hidden="true"></i>
+      Мои задачи
+    </button>
+    <button class="nav-btn" data-view="plan" type="button">
+      <i data-tracker-icon="calendar" aria-hidden="true"></i>
+      Моя неделя
+    </button>
+  </nav>
+  <div class="modal-backdrop" id="failure-modal" role="dialog" aria-modal="true" aria-labelledby="failure-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Отметка выполнения</div>
+          <h3 id="failure-title">Почему задача не выполнена?</h3>
+        </div>
+        <button class="modal-close" data-close="failure-modal" type="button">×</button>
+      </div>
+      <label class="field">
+        <span>Причина</span>
+        <select id="failure-reason">
+          <option value="">Выберите причину</option>
+          <option>Задача потеряла актуальность</option>
+          <option>Не хватило времени</option>
+          <option>Техническая проблема</option>
+          <option>Ожидание внешней проверки</option>
+          <option>Другая причина</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Комментарий</span>
+        <textarea id="failure-comment" placeholder="Коротко опишите ситуацию"></textarea>
+      </label>
+      <div class="modal-note">
+        Комментарий сохранится вместе с отметкой. Отметки доступны в день задачи до указанного срока по МСК, не чаще одного раза
+        в пять минут.
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close="failure-modal" type="button">Отмена</button>
+        <button class="btn danger" id="confirm-failure" type="button">Сохранить отметку</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="tracker-modal-heading">
+          <span class="tracker-modal-icon" id="task-detail-icon" aria-hidden="true"></span>
+          <div>
+            <div class="eyebrow">Карточка задачи</div>
+            <h3 id="task-detail-title">Задача</h3>
+          </div>
+        </div>
+        <button class="modal-close" data-close="task-detail-modal" type="button">×</button>
+      </div>
+      <div class="detail-tags" id="task-detail-tags"></div>
+      <div class="detail-grid" id="task-detail-grid"></div>
+      <div class="detail-description" id="task-detail-description"></div>
+      <p class="tracker-schedule-note" id="task-detail-deadline" hidden></p>
+      <div class="modal-actions task-detail-actions">
+        <button class="btn" id="detail-reopen" type="button">Вернуть в работу</button>
+        <button class="btn danger" id="detail-fail" type="button">Не выполнено</button>
+        <button class="btn success" id="detail-done" type="button">Выполнено</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="day-detail-modal" role="dialog" aria-modal="true" aria-labelledby="day-detail-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Расписание</div>
+          <h3 id="day-detail-title">Задачи дня</h3>
+        </div>
+        <button class="modal-close" data-close="day-detail-modal" type="button">×</button>
+      </div>
+      <div class="day-detail-list" id="day-detail-list"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+<script src="../leadership-task-marks.js?v=1"></script>
+<script src="leadership-tasks-preview.js?v=4"></script>
+</body>
+</html>

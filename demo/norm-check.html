@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Проверка нормативов · Admin Control BOT</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+  <link rel="stylesheet" href="../norm-check.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../norm-check-lifecycle.js?v=20261215-1"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="norm-check">
+  <main class="workspace-main">
+    <header class="titleline">
+      <h1>Проверка нормативов</h1>
+      <nav class="tools" id="tools" aria-label="Режим проверки"></nav>
+    </header>
+    <aside id="notice" role="status" hidden></aside>
+    <section id="hero" aria-label="Итоги за день" hidden></section>
+    <section id="space"></section>
+  </main>
+  <dialog id="modal" aria-label="Администрация"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+<script src="../norm-check-model.js?v=20261216-1"></script>
+<script src="../norm-check.js?v=4"></script>
+</body>
+</html>

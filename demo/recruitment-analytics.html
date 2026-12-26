@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Аналитический центр кадров · Admin Control BOT</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="recruitment-analytics">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю кадровую аналитику…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Аналитический центр кадров</h1>
+          <p>
+            Путь кандидата от заявки до назначения и удержания через 30, 60 и 90 дней. Связка выполняется по Telegram ID и
+            NickName, с безопасным резервом по NickName.
+          </p>
+        </div>
+        <div class="page-meta"><div class="updated" id="updated"></div></div>
+      </header>
+      <div class="query-region">
+        <nav class="periods module-nav">
+          <button class="period" data-period="7">7 дней</button>
+          <button class="period active" data-period="30">30 дней</button>
+          <button class="period" data-period="month">Этот месяц</button>
+          <button class="period" data-period="90">90 дней</button>
+          <button class="period" data-period="custom">Выбрать даты</button>
+        </nav>
+        <div class="custom" id="custom">
+          <input type="date" id="date-from" />
+          <input type="date" id="date-to" />
+          <button class="apply" id="apply">Применить</button>
+        </div>
+      </div>
+
+      <section class="cards measures" data-ui-block="overview">
+        <article class="metric-tile">
+          <div class="label">Подали заявку</div>
+          <div class="value reading" id="applied">0</div>
+          <div class="note" id="period-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Одобрено</div>
+          <div class="value reading" id="approved">0</div>
+          <div class="note" id="approval-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Стали администраторами</div>
+          <div class="value reading" id="admins">0</div>
+          <div class="note" id="admin-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Остались через 30 дней</div>
+          <div class="value reading" id="retained">—</div>
+          <div class="note" id="retention-note"></div>
+        </article>
+      </section>
+      <section class="panel" data-ui-block="applications">
+        <header class="panel-head">
+          <h2>Период приёма заявок</h2>
+          <span>точное количество и даты учёта</span>
+        </header>
+        <div id="application-period"></div>
+        <div class="review-batches">
+          <div class="review-batches-head">
+            <h3 id="review-batches-title">Проверенные заявки по дням</h3>
+            <span>По дате внесения результата · МСК</span>
+          </div>
+          <div id="review-batches-chart"></div>
+        </div>
+      </section>
+      <section class="panel" data-ui-block="comparison">
+        <header class="panel-head">
+          <h2>Сравнение наборов</h2>
+          <span>выбранный период против предыдущего равного</span>
+        </header>
+        <div id="comparison"></div>
+        <div class="insights" id="insights"></div>
+      </section>
+      <div class="analysis-grid">
+        <section class="panel" data-ui-block="funnel">
+          <header class="panel-head">
+            <h2>Воронка кандидатов</h2>
+            <span>конверсия от предыдущего этапа</span>
+          </header>
+          <div class="funnel" id="funnel"></div>
+          <div class="alert" id="bottleneck"></div>
+        </section>
+        <section class="panel" data-ui-block="timing">
+          <header class="panel-head">
+            <h2>Скорость прохождения</h2>
+            <span>среднее · медиана · выборка</span>
+          </header>
+          <div class="timing" id="timing"></div>
+          <div class="archive" id="archive"></div>
+        </section>
+      </div>
+      <section class="panel" data-ui-block="support_outcomes">
+        <header class="panel-head">
+          <h2>Исход этапа подготовки</h2>
+          <span>что произошло с принятыми агентами поддержки</span>
+        </header>
+        <div id="support-outcomes"></div>
+      </section>
+      <section class="panel" data-ui-block="sources">
+        <header class="panel-head">
+          <h2>Качество источников</h2>
+          <span>сколько дошли до администрации</span>
+        </header>
+        <div id="sources"></div>
+      </section>
+      <div class="analysis-grid">
+        <section class="panel" data-ui-block="retention">
+          <header class="panel-head">
+            <h2>Удержание кадров</h2>
+            <span>30 · 60 · 90 дней</span>
+          </header>
+          <div class="retention-grid" id="retention-grid"></div>
+        </section>
+        <section class="panel" data-ui-block="rejections">
+          <header class="panel-head">
+            <h2>Причины отказов</h2>
+            <span>доля от всех отказов</span>
+          </header>
+          <div class="rejection-list" id="rejections"></div>
+        </section>
+      </div>
+      <section class="panel" data-ui-block="candidates">
+        <header class="panel-head">
+          <h2>Путь конкретного кандидата</h2>
+          <span id="candidate-count"></span>
+        </header>
+        <input class="search" id="search" type="search" placeholder="Поиск по NickName или Telegram ID" aria-label="Поиск по NickName или Telegram ID" />
+        <div class="candidates" id="candidates"></div>
+      </section>
+    </section>
+  </main>
+<script>
+'use strict';
+const API_URL='https://tg-admin-bot-1k1g.onrender.com/api/recruitment/analytics';
+const tg=window.Telegram?.WebApp,$=id=>document.getElementById(id);let data={},requestSerial=0,activeController=null;
+const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
+const fmt=value=>{if(!value)return 'нет данных';const [y,m,d]=String(value).split('-');return y&&m&&d?`${d}.${m}.${y}`:value};
+const pct=value=>value==null?'—':`${Number(value).toFixed(1).replace('.0','')}%`;
+const hours=value=>{if(value==null)return 'нет данных';const n=Number(value);return n<24?`${n.toFixed(1).replace('.0','')} ч`:`${(n/24).toFixed(1).replace('.0','')} дн.`};
+const delta=(value,suffix='',reverse=false)=>{if(value==null)return'<span class="delta neutral">нет данных</span>';const n=Number(value);if(!n)return'<span class="delta neutral">без изменений</span>';const good=reverse?n<0:n>0;return`<span class="delta ${good?'up':'down'}">${n>0?'+':''}${n.toFixed(1).replace('.0','')}${suffix}</span>`};
+function datesFor(period){
+  // The entry timestamps and the server defaults use the Moscow calendar.
+  const end=new Date(Date.now()+3*60*60*1000);
+  const start=new Date(end);
+  if(period==='month')start.setUTCDate(1);
+  else start.setUTCDate(start.getUTCDate()-(Number(period)||30)+1);
+  return [start,end].map(day=>day.toISOString().slice(0,10));
+}
+function ui(config={}){document.querySelectorAll('[data-ui-block]').forEach(el=>el.classList.toggle('ui-block-disabled',config[el.dataset.uiBlock]===false))}
+function renderApplicationPeriod(){const p=data.application_period||{};if(!p.applications_count){$('application-period').innerHTML=`<div class="empty">С ${fmt(p.selected_from||data.period?.date_from)} по ${fmt(p.selected_to||data.period?.date_to)} заявок не подано.</div>`;return}$('application-period').innerHTML=`<div class="application-summary"><div class="application-stat primary"><span class="label">Подано заявок</span><strong>${p.applications_count}</strong></div><div class="application-stat approved"><span class="label">Одобрено</span><strong>${p.approved_count||0}</strong><span class="note">${pct(p.approval_rate)} от всех</span></div><div class="application-stat rejected"><span class="label">Отказано</span><strong>${p.rejected_count||0}</strong></div><div class="application-stat"><span class="label">Проверка расчёта</span><strong>${(p.approved_count||0)+(p.rejected_count||0)}</strong><span class="note">одобрено + отказано</span></div></div><div class="application-range">Период учёта: <b>${fmt(p.selected_from)}</b> — <b>${fmt(p.selected_to)}</b>.<br>Даты подачи учтённых заявок: с <b>${fmt(p.first_application_date)}</b> по <b>${fmt(p.last_application_date)}</b>.</div>`}
+function renderReviewBatches(){
+  const chart=$('review-batches-chart');
+  // Older servers omit the field. Do not mistake unavailable history for zero reviews.
+  if(!Array.isArray(data.review_batches)){
+    chart.innerHTML='<div class="empty">Данные по дням проверки пока недоступны.</div>';
+    return;
+  }
+  const days=data.review_batches.filter(item=>item&&typeof item.date==='string'&&
+    /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(item.date)&&
+    Number.isSafeInteger(item.count)&&item.count>0).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!days.length){
+    chart.innerHTML='<div class="empty">За выбранный период нет заявок с датой внесения.</div>';
+    return;
+  }
+  const largest=Math.max(...days.map(day=>day.count));
+  const targetStep=Math.max(1,largest/4);
+  const magnitude=10**Math.floor(Math.log10(targetStep));
+  const step=[1,2,5,10].map(value=>value*magnitude).find(value=>value>=targetStep);
+  const steps=Math.ceil(largest/step),top=steps*step;
+  const ticks=Array.from({length:steps+1},(_,index)=>`<span>${top-index*step}</span>`).join('');
+  const bars=days.map(({date,count})=>`<li class="review-day" style="--review-height:${count/top*100}%">
+    <div class="review-day-plot"><i class="review-day-bar" aria-hidden="true"></i><strong class="review-day-value" aria-label="Количество заявок: ${count}">${count}</strong></div>
+    <time datetime="${date}" title="${fmt(date)}" aria-label="${fmt(date)}">${fmt(date).slice(0,5)}</time>
+  </li>`).join('');
+  const total=days.reduce((sum,day)=>sum+day.count,0);
+  chart.innerHTML=`<div class="review-chart" style="--review-steps:${steps};--review-days:${days.length}">
+    <div class="review-axis" aria-hidden="true">${ticks}</div>
+    <div class="review-scroll" role="region" tabindex="0" aria-labelledby="review-batches-title"><ul class="review-series">${bars}</ul></div>
+  </div><p class="review-batches-total">Заявок за период: <b>${total}</b> · дней проверки: <b>${days.length}</b></p>`;
+}
+function cohortCard(item,title,current=false){return`<article class="cohort ${current?'current':''}"><div class="cohort-head"><div><b>${title}</b><div class="cohort-date">${fmt(item.date_from)} — ${fmt(item.date_to)}</div></div></div><div class="cohort-metrics"><div class="cohort-metric"><span class="label">Заявок</span><strong>${item.applications||0}</strong></div><div class="cohort-metric"><span class="label">Одобрено</span><strong>${pct(item.approval_rate)}</strong></div><div class="cohort-metric"><span class="label">Стали администраторами</span><strong>${pct(item.administrator_rate)}</strong></div><div class="cohort-metric"><span class="label">Удержание 30 дней</span><strong>${pct(item.retention_rate_30)}</strong></div></div></article>`}
+function renderComparison(){const c=data.cohort_comparison||{},cur=c.current||{},prev=c.previous||{},d=c.deltas||{};if(!c.current){$('comparison').innerHTML='<div class="empty">Недостаточно данных для сравнения наборов.</div>';$('insights').innerHTML='';return}$('comparison').innerHTML=`<div class="comparison">${cohortCard(cur,'Выбранный набор',true)}${cohortCard(prev,'Предыдущий период')}</div><div class="compare-lines"><div class="compare-line"><span>Количество заявок</span>${delta(d.applications)}</div><div class="compare-line"><span>Доля одобренных</span>${delta(d.approval_rate,' п.п.')}</div><div class="compare-line"><span>Конверсия в администратора</span>${delta(d.administrator_rate,' п.п.')}</div><div class="compare-line"><span>Скорость полного пути</span>${delta(d.full_path_average_hours==null?null:d.full_path_average_hours/24,' дн.',true)}</div></div>`;const insights=[];const b=data.bottleneck||{};if(b.from)insights.push(`<div class="insight"><b>Главная потеря</b>${esc(b.from)} → ${esc(b.to)}: потеряно ${pct(b.loss_percent)}.</div>`);const acquisitionSources=(data.sources?.items||[]).filter(x=>!x.is_recovery);const eligibleSources=acquisitionSources.filter(x=>x.candidates>=2);const best=eligibleSources[0]||acquisitionSources[0];if(best)insights.push(`<div class="insight"><b>Лучший источник</b>${esc(best.label)}: до администрации дошли ${best.administrators} из ${best.candidates} (${pct(best.administrator_rate)}).</div>`);if(d.administrator_rate!=null)insights.push(`<div class="insight"><b>Динамика набора</b>Конверсия в администратора ${Number(d.administrator_rate)>=0?'выросла':'снизилась'} на ${Math.abs(Number(d.administrator_rate)).toFixed(1).replace('.0','')} п.п.</div>`);else if(!prev.applications)insights.push('<div class="insight"><b>Сравнение наборов</b>В предыдущем равном периоде заявок нет, поэтому изменение конверсии пока не рассчитывается.</div>');$('insights').innerHTML=insights.join('')||'<div class="insight"><b>Вывод появится позже</b>Нужно больше завершённых путей кандидатов.</div>'}
+function renderSupportOutcomes(){const o=data.support_outcomes||{},reasons=o.removal_reasons||[];if(!o.total){$('support-outcomes').innerHTML='<div class="empty">В выбранном наборе пока нет кандидатов, принятых на этап подготовки.</div>';return}$('support-outcomes').innerHTML=`<div class="outcome-summary"><article class="outcome-card total"><span class="label">Начали подготовку</span><strong>${o.total}</strong><span class="note">100% принятых агентов поддержки</span></article><article class="outcome-card admin"><span class="label">Стали администраторами</span><strong>${o.administrators||0}</strong><span class="note">${pct(o.administrator_rate)} от начавших подготовку</span></article><article class="outcome-card active"><span class="label">Продолжают подготовку</span><strong>${o.active||0}</strong><span class="note">${pct(o.active_rate)} от начавших подготовку</span></article><article class="outcome-card removed"><span class="label">Сняты на подготовке</span><strong>${o.removed||0}</strong><span class="note">${pct(o.removal_rate)} от начавших подготовку</span></article></div><div class="outcome-note"><b>Как считается:</b> если кандидат больше не числится среди действующих агентов поддержки и после этого не найден в администрации, он попадает в категорию «Снят на подготовке».${reasons.length?`<div class="outcome-reasons">${reasons.map(item=>`<div class="outcome-reason"><span>${esc(item.label)}</span><span>${item.count} · ${pct(item.share)}</span></div>`).join('')}</div>`:''}</div>`}
+function renderSources(){const s=data.sources||{},items=s.items||[];if(!items.length){$('sources').innerHTML='<div class="empty">За выбранный период нет обзвонов с указанным источником.</div>';return}$('sources').innerHTML=`<div class="coverage">Источник заполнен у <b>${s.known||0}</b> из <b>${(s.known||0)+(s.unknown||0)}</b> связанных обзвонов · покрытие ${pct(s.coverage)}. Записи без источника в рейтинг не включаются.</div><div class="source-list">${items.map(item=>`<article class="source-row"><div class="source-top"><div class="source-name">${esc(item.label)}</div><div class="source-rate">${pct(item.administrator_rate)}</div></div><div class="source-meta">Кандидатов: ${item.candidates} · стали АП: ${item.support} · стали администраторами: ${item.administrators}${item.retention_rate_30==null?'':` · удержание 30 дней: ${pct(item.retention_rate_30)}`}</div><div class="mini-track"><i style="width:${Math.min(100,item.administrator_rate||0)}%"></i></div></article>`).join('')}</div>`}
+function renderRetention(){const items=data.retention||[];$('retention-grid').innerHTML=items.length?items.map(item=>`<article class="retention-card"><div class="retention-days">Через ${item.days} дней</div><div class="retention-value">${pct(item.rate)}</div><div class="retention-note">Остались ${item.retained} из ${item.eligible} кандидатов, достигших контрольной даты</div></article>`).join(''):'<div class="empty">Пока нет кандидатов, достигших контрольных дат.</div>'}
+function renderRejections(){const items=data.rejection_reasons||[];$('rejections').innerHTML=items.length?items.map(item=>`<article class="rejection-row"><div class="rejection-top"><div class="rejection-name">${esc(item.label)}</div><div class="source-rate">${pct(item.share)}</div></div><div class="rejection-meta">${item.count} отказов</div><div class="mini-track"><i style="width:${Math.min(100,item.share||0)}%"></i></div></article>`).join(''):'<div class="empty">За выбранный период отказов нет.</div>'}
+function render(){const k=data.kpis||{},period=data.period||{};$('applied').textContent=k.applied||0;$('period-note').textContent=`${fmt(period.date_from)} — ${fmt(period.date_to)}`;$('approved').textContent=`${k.approved||0} · ${pct(k.approval_rate)}`;$('approval-note').textContent=`${k.rejected||0} отказано`;$('admins').textContent=`${k.administrators||0} · ${pct(k.administrator_rate)}`;$('admin-note').textContent='от всех заявок';$('retained').textContent=k.retention_rate==null?'—':`${k.retained_30} · ${pct(k.retention_rate)}`;$('retention-note').textContent=k.retention_eligible?`из ${k.retention_eligible} достигших контрольной даты`:'ещё нет кандидатов с полными 30 днями';
+  renderApplicationPeriod();
+  renderReviewBatches();
+  renderComparison();renderSupportOutcomes();renderSources();renderRetention();renderRejections();
+  $('funnel').innerHTML=(data.funnel||[]).map((item,index)=>`<div class="funnel-row"><b>${esc(item.label)}</b><b>${item.count}</b><div class="track"><i style="width:${k.applied?Math.min(100,item.count/k.applied*100):0}%"></i></div><div class="conversion">${index?`${pct(item.conversion)} от предыдущего этапа`:'100% исходного потока'}</div></div>`).join('')||'<div class="empty">Нет данных за период.</div>';
+  const b=data.bottleneck||{};$('bottleneck').innerHTML=b.from?`<b>Главная потеря:</b> ${esc(b.from)} → ${esc(b.to)} · ${pct(b.loss_percent)}`:'Недостаточно данных для определения главной потери.';
+  $('timing').innerHTML=(data.timing||[]).map(item=>`<div class="time"><span class="time-name">${esc(item.label)}</span><strong>${hours(item.average_hours)}</strong><span class="time-meta">Медиана: ${hours(item.median_hours)} · случаев: ${item.samples||0}</span></div>`).join('');
+  const at=data.archive_tenure||{},ap=at.support_agents||{},ad=at.administrators||{};$('archive').innerHTML=`<div><span class="label">Снятые агенты поддержки</span><b>${ap.average_days??'—'} дн. в среднем</b><span class="note">медиана ${ap.median_days??'—'} · ${ap.samples||0} записей</span></div><div><span class="label">Снятые администраторы</span><b>${ad.average_days??'—'} дн. в среднем</b><span class="note">медиана ${ad.median_days??'—'} · ${ad.samples||0} записей</span></div>`;renderCandidates();ui(data.ui_config||{});}
+function renderCandidates(){const q=$('search').value.trim().toLowerCase();const items=(data.candidates||[]).filter(x=>`${x.candidate_nick} ${x.candidate_telegram_id}`.toLowerCase().includes(q));$('candidate-count').textContent=`показано: ${items.length}`;$('candidates').innerHTML=items.length?items.map((item,index)=>`<article class="candidate"><button type="button" aria-expanded="false"><div class="candidate-top"><div><div class="candidate-name">${esc(item.candidate_nick)}</div><div class="candidate-sub">TG ID: ${esc(item.candidate_telegram_id||'не указан')} · заявка ${fmt(item.application_date)}</div></div><span class="badge ${item.decision==='rejected'||item.status==='Снят на этапе подготовки'||item.path_removal?'red':''}">${esc(item.status)}</span></div><div class="hint">Открыть путь кандидата</div></button><div class="details"><div class="timeline">${(item.steps||[]).map(step=>`<div class="step ${step.date?'':'pending'}"><i></i><span>${esc(step.label)}${step.status?` · ${esc(step.status)}`:''}</span><span>${step.date?fmt(step.date):'ожидается'}</span></div>`).join('')}</div>${item.rejection_reason?`<div class="reason"><b>Причина отказа:</b> ${esc(item.rejection_reason)}</div>`:''}${item.path_removal?`<div class="reason"><b>Снят с кандидатуры:</b> ${esc(item.path_removal.reason)}<br>Этап: ${esc(item.path_removal.stage_label)} · ${fmt(item.path_removal.removed_at)}${item.path_removal.curator_nick?` · ${esc(item.path_removal.curator_nick)}`:''}</div>`:''}</div></article>`).join(''):'<div class="empty">Кандидаты не найдены.</div>';document.querySelectorAll('.candidate>button').forEach(button=>button.addEventListener('click',()=>{const card=button.parentElement,open=card.classList.toggle('expanded');button.setAttribute('aria-expanded',String(open));button.querySelector('.hint').textContent=open?'Скрыть путь':'Открыть путь кандидата'}))}
+function error(title,detail){$('loading').innerHTML=`<div class="error"><strong>${esc(title)}</strong>${esc(detail)}<br><button class="retry" id="retry">Повторить</button></div>`;$('retry')?.addEventListener('click',()=>load($('date-from').value,$('date-to').value))}
+async function load(from,to){const serial=++requestSerial;activeController?.abort();const controller=new AbortController();activeController=controller;$('content').hidden=true;$('loading').hidden=false;$('loading').textContent='Загружаю кадровую аналитику…';if(!tg?.initData){error('Доступ запрещён','Откройте аналитику кнопкой из Telegram-бота.');return}tg.ready();tg.expand();const timer=setTimeout(()=>controller.abort(),30000);try{const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({date_from:from,date_to:to}),signal:controller.signal,cache:'no-store'});const result=await response.json();if(serial!==requestSerial)return;if(!response.ok||result.status!=='success')throw new Error(result.message||`HTTP ${response.status}`);data=result.data||{};$('updated').textContent=data.updated_at?`${data.data_stale?'Google Sheets временно недоступен · показан снимок от':'Данные обновлены:'} ${data.updated_at} МСК`:'';$('loading').hidden=true;$('content').hidden=false;render()}catch(e){if(serial!==requestSerial)return;error(e.name==='AbortError'?'Сервер отвечает слишком долго':'Не удалось загрузить аналитику',e.name==='AbortError'?'Повторите через несколько секунд.':e.message)}finally{clearTimeout(timer);if(activeController===controller)activeController=null}}
+document.querySelectorAll('.period').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.period').forEach(x=>x.classList.toggle('active',x===button));const period=button.dataset.period;$('custom').classList.toggle('visible',period==='custom');if(period!=='custom'){const [from,to]=datesFor(period);$('date-from').value=from;$('date-to').value=to;load(from,to)}}));$('apply').addEventListener('click',()=>load($('date-from').value,$('date-to').value));$('search').addEventListener('input',renderCandidates);const initial=datesFor('30');$('date-from').value=initial[0];$('date-to').value=initial[1];load(initial[0],initial[1]);
+</script>
+</body>
+</html>

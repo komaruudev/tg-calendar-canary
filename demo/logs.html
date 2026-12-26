@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Логи · Admin Control BOT</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="logs">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю журнал…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Логи</h1>
+          <p>Все зафиксированные действия, сгруппированные по категориям. Личные тексты сообщений в журнал не попадают.</p>
+        </div>
+        <div class="page-meta"></div>
+      </header>
+      <section class="summary measures" data-ui-block="summary" aria-label="Сводка журнала">
+        <div class="metric-tile">
+          <div class="summary-label">Событий в выборке</div>
+          <div class="summary-value" id="total">0</div>
+        </div>
+        <div class="summary-note metric-tile">Время новых событий указывается по Москве (МСК).</div>
+      </section>
+      <div class="query-region">
+        <section class="controls filter-bar" data-ui-block="filters">
+          <input id="search" type="search" autocomplete="off" placeholder="Поиск по нику, ID или событию" aria-label="Поиск по нику, ID или событию" />
+          <div class="control-label">Категория</div>
+          <div class="filters" role="tablist" aria-label="Категории">
+            <button class="filter active" data-category="all" type="button">
+              Все
+              <span class="count" id="count-all">0</span>
+            </button>
+            <button class="filter" data-category="Запуски" type="button">
+              Запуски
+              <span class="count" id="count-starts">0</span>
+            </button>
+            <button class="filter" data-category="Заявки" type="button">
+              Заявки
+              <span class="count" id="count-requests">0</span>
+            </button>
+            <button class="filter" data-category="Обзвоны" type="button">
+              Обзвоны
+              <span class="count" id="count-calls">0</span>
+            </button>
+            <button class="filter" data-category="Жалобы" type="button">
+              Жалобы
+              <span class="count" id="count-complaints">0</span>
+            </button>
+            <button class="filter" data-category="Настройки" type="button">
+              Настройки
+              <span class="count" id="count-settings">0</span>
+            </button>
+            <button class="filter" data-category="Команды" type="button">
+              Команды
+              <span class="count" id="count-commands">0</span>
+            </button>
+            <button class="filter" data-category="Скорость ответа" type="button">
+              Скорость
+              <span class="count" id="count-speed">0</span>
+            </button>
+          </div>
+          <div class="control-label">Статус</div>
+          <div class="filters" role="tablist" aria-label="Статусы">
+            <button class="filter active" data-status="all" type="button">Все статусы</button>
+            <button class="filter" data-status="confirmed" type="button">Подтверждённые</button>
+            <button class="filter" data-status="pending" type="button">Ожидают</button>
+            <button class="filter" data-status="rejected" type="button">Отклонённые</button>
+            <button class="filter" data-status="cancelled" type="button">Отменённые</button>
+            <button class="filter problem" data-status="problem" type="button">Проблемные</button>
+          </div>
+          <div class="control-label">Период</div>
+          <div class="filters" role="tablist" aria-label="Период">
+            <button class="filter active" data-period="all" type="button">Всё время</button>
+            <button class="filter" data-period="today" type="button">Сегодня</button>
+            <button class="filter" data-period="week" type="button">7 дней</button>
+          </div>
+        </section>
+        <div class="result-title" id="result-title" data-ui-block="entries"></div>
+      </div>
+
+      <section id="list" data-ui-block="entries"></section>
+    </section>
+  </main>
+<script>
+    const tg = window.Telegram?.WebApp;
+    const BACKEND_URL = 'https://tg-admin-bot-1k1g.onrender.com';
+    const MOSCOW_TIMEZONE = 'Europe/Moscow';
+    let entries = [];
+    let categoryFilter = 'all';
+    let statusFilter = 'all';
+    let periodFilter = 'all';
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[char]);
+
+    function applyUiConfig(config = {}) {
+      document.querySelectorAll('[data-ui-block]').forEach(element => {
+        element.classList.toggle('ui-block-disabled', config[element.dataset.uiBlock] === false);
+      });
+    }
+
+    function getStatus(entry) {
+      const action = String(entry.action || '').toLowerCase();
+      if (action.includes('отклон')) return 'rejected';
+      if (action.includes('отмен')) return 'cancelled';
+      if (action.includes('создан')) return 'pending';
+      if (action.includes('подтвержд') || action.includes('одобрен')) return 'confirmed';
+      return 'other';
+    }
+
+    function parseLogDate(value) {
+      const match = String(value || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (!match) return null;
+      return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0));
+    }
+
+    function isInPeriod(entry) {
+      if (periodFilter === 'all') return true;
+      const date = parseLogDate(entry.timestamp);
+      if (!date) return false;
+      const moscowNow = new Date(new Date().toLocaleString('en-US', { timeZone: MOSCOW_TIMEZONE }));
+      const today = new Date(moscowNow.getFullYear(), moscowNow.getMonth(), moscowNow.getDate());
+      if (periodFilter === 'today') return date >= today;
+      const weekAgo = new Date(today);
+      weekAgo.setDate(today.getDate() - 6);
+      return date >= weekAgo;
+    }
+
+    function isProblem(entry) {
+      return ['pending', 'rejected', 'cancelled'].includes(getStatus(entry));
+    }
+
+    function getStatusLabel(entry) {
+      return ({ confirmed:'Подтверждено', pending:'Ожидает', rejected:'Отклонено', cancelled:'Отменено', other:'Событие' })[getStatus(entry)];
+    }
+
+    function updateCategoryCounts() {
+      const countByCategory = category => category === 'all'
+        ? entries.length
+        : entries.filter(item => item.category === category).length;
+      document.getElementById('count-all').textContent = countByCategory('all');
+      document.getElementById('count-starts').textContent = countByCategory('Запуски');
+      document.getElementById('count-requests').textContent = countByCategory('Заявки');
+      document.getElementById('count-calls').textContent = countByCategory('Обзвоны');
+      document.getElementById('count-complaints').textContent = countByCategory('Жалобы');
+      document.getElementById('count-settings').textContent = countByCategory('Настройки');
+      document.getElementById('count-commands').textContent = countByCategory('Команды');
+      document.getElementById('count-speed').textContent = countByCategory('Скорость ответа');
+    }
+
+    function render() {
+      const query = document.getElementById('search').value.trim().toLowerCase();
+      const visible = entries.filter(item => {
+        const searchable = [item.action, item.actor_nick, item.actor_id, item.details, item.timestamp].join(' ').toLowerCase();
+        const statusMatches = statusFilter === 'all'
+          || (statusFilter === 'problem' ? isProblem(item) : getStatus(item) === statusFilter);
+        return (categoryFilter === 'all' || item.category === categoryFilter)
+          && statusMatches
+          && isInPeriod(item)
+          && (!query || searchable.includes(query));
+      });
+      document.getElementById('result-title').textContent = `Показано событий: ${visible.length}`;
+      const list = document.getElementById('list');
+      if (!visible.length) {
+        list.innerHTML = '<div class="empty">По выбранному фильтру событий пока нет.</div>';
+        return;
+      }
+      list.innerHTML = visible.map(item => {
+        const actor = item.actor_nick || item.actor_id ? `${item.actor_nick || 'Пользователь'}${item.actor_id ? ` · ID ${item.actor_id}` : ''}` : 'Система';
+        const details = String(item.details || '').split(' · ').filter(Boolean);
+        const detailsHtml = details.length
+          ? details.map(detail => `<div class="detail-row">${escapeHtml(detail)}</div>`).join('')
+          : '<div class="details-empty">Дополнительные данные не зафиксированы.</div>';
+        const timestamp = item.timestamp ? `${item.timestamp} МСК` : '—';
+        const status = getStatus(item);
+        return `<article class="entry" data-category="${escapeHtml(item.category)}">
+          <div class="entry-top"><div><span class="category">${escapeHtml(item.category)}</span><span class="status status-${status}">${getStatusLabel(item)}</span></div><time class="timestamp">${escapeHtml(timestamp)}</time></div>
+          <div class="action">${escapeHtml(item.action || 'Событие')}</div>
+          <div class="entry-footer"><button class="actor" data-actor="${escapeHtml(item.actor_nick || item.actor_id || '')}" type="button">${escapeHtml(actor)}</button><span class="expand-hint">Подробнее</span><span class="chevron">⌄</span></div>
+          <div class="details">${detailsHtml}</div>
+        </article>`;
+      }).join('');
+      list.querySelectorAll('.entry').forEach(card => card.addEventListener('click', () => card.classList.toggle('open')));
+      list.querySelectorAll('.actor[data-actor]').forEach(button => button.addEventListener('click', event => {
+        event.stopPropagation();
+        const actor = button.dataset.actor;
+        if (!actor) return;
+        document.getElementById('search').value = actor;
+        categoryFilter = 'all';
+        document.querySelectorAll('[data-category]').forEach(item => item.classList.toggle('active', item.dataset.category === 'all'));
+        render();
+      }));
+    }
+
+    function showError(title, detail) {
+      document.getElementById('loading').innerHTML = `<div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(detail)}</div>`;
+    }
+
+    async function loadLogs() {
+      if (!tg?.initData) { showError('Доступ запрещён', 'Откройте журнал кнопкой из Telegram-бота.'); return; }
+      tg.ready(); tg.expand();
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/logs/interactions`, { method:'POST', headers:{'X-Telegram-Init-Data':tg.initData} });
+        const result = await response.json();
+        if (!response.ok || result.status !== 'success') { showError('Не удалось загрузить журнал', result.message || `HTTP ${response.status}`); return; }
+        applyUiConfig(result.data.ui_config || {});
+        entries = result.data.entries || [];
+        document.getElementById('total').textContent = entries.length;
+        updateCategoryCounts();
+        document.getElementById('loading').hidden = true;
+        document.getElementById('content').hidden = false;
+        render();
+      } catch (error) { showError('Ошибка подключения', error.message || 'Проверьте доступность сервиса.'); }
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
+      categoryFilter = button.dataset.category;
+      document.querySelectorAll('[data-category]').forEach(item => item.classList.toggle('active', item === button));
+      render();
+    }));
+    document.querySelectorAll('[data-status]').forEach(button => button.addEventListener('click', () => {
+      statusFilter = button.dataset.status;
+      document.querySelectorAll('[data-status]').forEach(item => item.classList.toggle('active', item === button));
+      render();
+    }));
+    document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => {
+      periodFilter = button.dataset.period;
+      document.querySelectorAll('[data-period]').forEach(item => item.classList.toggle('active', item === button));
+      render();
+    }));
+    loadLogs();
+  </script>
+</body>
+</html>

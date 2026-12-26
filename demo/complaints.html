@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Статистика по жалобам</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="complaints">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю статистику по жалобам…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Статистика по жалобам</h1>
+          <p>Одобренные жалобы, повторяемость ошибок и подробная история по каждому администратору.</p>
+        </div>
+        <div class="page-meta"><div class="updated" id="updated"></div></div>
+      </header>
+
+      <section class="card period-panel" data-ui-block="period" aria-labelledby="period-heading">
+        <div class="section-head">
+          <h2 id="period-heading">Период проверки</h2>
+          <span class="section-note">до 3 месяцев</span>
+        </div>
+        <div class="period-quick" style="margin-top: 12px">
+          <button class="period-chip" data-days="7" type="button">Неделя</button>
+          <button class="period-chip active" data-days="30" type="button">Месяц</button>
+          <button class="period-chip" data-days="90" type="button">3 месяца</button>
+          <button class="period-chip" data-period="custom" type="button">Выбрать даты</button>
+        </div>
+        <div class="period-dates" id="period-dates">
+          <label class="date-field">
+            <span>С даты</span>
+            <input id="date-from" type="date" />
+          </label>
+          <label class="date-field">
+            <span>По дату</span>
+            <input id="date-to" type="date" />
+          </label>
+          <button class="period-apply" id="apply-period" type="button">Показать</button>
+        </div>
+        <div class="compare" id="compare"></div>
+        <div class="period-error" id="period-error" hidden></div>
+      </section>
+
+      <section class="week-problem is-empty" id="week-problem" data-ui-block="weekly_problem" aria-labelledby="week-problem-heading" aria-live="polite" >
+        <div class="week-problem-head">
+          <div>
+            <div class="eyebrow">Аналитика периода</div>
+            <h2 id="week-problem-heading">Главная проблема периода</h2>
+          </div>
+          <span class="week-problem-period" id="week-problem-period">Пн–Вс</span>
+        </div>
+        <div class="week-problem-title" id="week-problem-title">Недостаточно данных</div>
+        <div class="week-problem-meta" id="week-problem-meta"></div>
+        <div class="problem-summary-label">Что именно происходит</div>
+        <p class="week-problem-summary" id="week-problem-summary">За текущую неделю данных пока недостаточно.</p>
+        <div class="problem-detail-grid">
+          <div class="problem-detail">
+            <div class="problem-detail-label">Как нужно действовать</div>
+            <p id="week-problem-correct-action"></p>
+          </div>
+          <div class="problem-detail">
+            <div class="problem-detail-label">Что проверить руководству</div>
+            <p id="week-problem-management-action"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-grid measures" data-ui-block="summary" aria-label="Сводная статистика">
+        <div class="card metric-tile">
+          <div class="label">Всего жалоб</div>
+          <div class="value reading" id="total">0</div>
+        </div>
+        <div class="card metric-tile">
+          <div class="label">Администраторов</div>
+          <div class="value reading" id="admins-total">0</div>
+        </div>
+        <div class="card metric-tile">
+          <div class="label">Повторных жалоб</div>
+          <div class="value yellow reading" id="similar-total">0</div>
+        </div>
+        <div class="card metric-tile">
+          <div class="label">Доля повторных</div>
+          <div class="value reading" id="similar-percent">0%</div>
+        </div>
+        <div class="card metric-tile">
+          <div class="label">Красная зона</div>
+          <div class="value red reading" id="red-total">0</div>
+        </div>
+        <div class="card metric-tile">
+          <div class="label">Жёлтая зона</div>
+          <div class="value yellow reading" id="yellow-total">0</div>
+        </div>
+      </section>
+
+      <section class="card levels-panel" data-ui-block="levels" aria-labelledby="levels-heading">
+        <div class="section-head">
+          <h2 id="levels-heading">По уровням администрации</h2>
+          <span class="section-note">доля от всех жалоб</span>
+        </div>
+        <div id="levels-content"></div>
+      </section>
+
+      <div class="query-region">
+        <section class="controls filter-bar" data-ui-block="filters">
+          <input id="search" type="search" autocomplete="off" placeholder="Поиск по NickName" aria-label="Поиск по NickName" />
+          <div class="filters" role="tablist">
+            <button class="filter active" data-filter="all" type="button">Все</button>
+            <button class="filter" data-filter="red" type="button">Красная зона</button>
+            <button class="filter" data-filter="yellow" type="button">Жёлтая зона</button>
+            <button class="filter" data-filter="green" type="button">Зелёная зона</button>
+            <button class="filter" data-filter="insufficient" type="button">Мало данных</button>
+          </div>
+        </section>
+        <p class="legend" data-ui-block="filters">
+          Красная зона: от 40% при 5+ жалобах. Жёлтая: 20–39%. Для меньшей выборки статус не назначается.
+        </p>
+        <div class="list-title" id="list-title" data-ui-block="admin_list">Администраторы</div>
+      </div>
+
+      <section id="list" data-ui-block="admin_list"></section>
+    </section>
+  </main>
+<script>
+    const tg = window.Telegram?.WebApp;
+    const BACKEND_URL = 'https://tg-admin-bot-1k1g.onrender.com';
+    let admins = [];
+    let filter = 'all';
+    let requestSerial = 0;
+    let activeController = null;
+    let hasLoaded = false;
+
+    const labels = {
+      red: 'Красная зона', yellow: 'Жёлтая зона', green: 'Зелёная зона', insufficient: 'Мало данных'
+    };
+
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[char]);
+
+    function applyUiConfig(config = {}) {
+      document.querySelectorAll('[data-ui-block]').forEach(element => {
+        element.classList.toggle('ui-block-disabled', config[element.dataset.uiBlock] === false);
+      });
+    }
+
+    function renderWeekProblem(problem = {}) {
+      const card = document.getElementById('week-problem');
+      const title = document.getElementById('week-problem-title');
+      const meta = document.getElementById('week-problem-meta');
+      const summary = document.getElementById('week-problem-summary');
+      const correctAction = document.getElementById('week-problem-correct-action');
+      const managementAction = document.getElementById('week-problem-management-action');
+      const period = document.getElementById('week-problem-period');
+      const total = Number(problem.total) || 0;
+      const count = Number(problem.count) || 0;
+      const affectedAdmins = Number(problem.affected_admins) || 0;
+      const repeatCount = Number(problem.repeat_count) || 0;
+      const percent = Number(problem.percent);
+      const hasData = Boolean(problem.has_data && problem.title && total > 0);
+
+      period.textContent = problem.period || 'Выбранный период';
+      card.classList.toggle('is-empty', !hasData);
+      if (!hasData) {
+        title.textContent = 'Недостаточно данных';
+        meta.textContent = '';
+        summary.textContent = problem.summary || 'За выбранный период данных пока недостаточно.';
+        correctAction.textContent = '';
+        managementAction.textContent = '';
+        return;
+      }
+      title.textContent = problem.title;
+      const formattedPercent = Number.isFinite(percent)
+        ? percent.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
+        : 0;
+      meta.innerHTML = [
+        `${count} из ${total} жалоб · ${formattedPercent}%`,
+        `${affectedAdmins} ${russianPlural(affectedAdmins, 'администратор', 'администратора', 'администраторов')}`,
+        `${repeatCount} ${russianPlural(repeatCount, 'повторный случай', 'повторных случая', 'повторных случаев')}`,
+      ].map(value => `<span class="problem-stat">${escapeHtml(value)}</span>`).join('');
+      summary.textContent = problem.specific_error || problem.summary || 'Конкретное описание ошибки не сформировано.';
+      correctAction.textContent = problem.correct_action || 'Нужно сверить ситуацию с соответствующим пунктом регламента проекта.';
+      managementAction.textContent = problem.management_action || 'Разберите случаи и проверьте повторение ошибки в следующем периоде.';
+    }
+
+    function isoDate(value) {
+      const year = value.getFullYear();
+      const month = String(value.getMonth() + 1).padStart(2, '0');
+      const day = String(value.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const [year, month, day] = String(value).slice(0, 10).split('-');
+      return year && month && day ? `${day}.${month}.${year}` : value;
+    }
+
+    function datesForDays(days) {
+      const end = new Date();
+      const start = new Date(end);
+      start.setDate(start.getDate() - Number(days) + 1);
+      return [isoDate(start), isoDate(end)];
+    }
+
+    function renderPeriod(period = {}) {
+      const delta = Number(period.total_delta) || 0;
+      const similarDelta = Number(period.similar_delta) || 0;
+      const adminsDelta = Number(period.admins_delta) || 0;
+      const percentDelta = Number(period.similar_percent_delta) || 0;
+      const direction = value => `${value > 0 ? '+' : ''}${value}`;
+      document.getElementById('compare').textContent = period.previous_date_from
+        ? `Предыдущий такой же период ${formatDate(period.previous_date_from)}–${formatDate(period.previous_date_to)}: ` +
+          `${period.previous_total || 0} жалоб (${direction(delta)}), ` +
+          `${period.previous_admins || 0} администраторов (${direction(adminsDelta)}), ` +
+          `${period.previous_similar || 0} повторных (${direction(similarDelta)}), ` +
+          `доля ${formatPercent(period.previous_similar_percent)} (${direction(percentDelta)} п.п.).`
+        : '';
+    }
+
+    function formatPercent(value) {
+      const numeric = Number(value);
+      return `${(Number.isFinite(numeric) ? numeric : 0).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+    }
+
+    function formatComplaintTimestamp(value) {
+      const text = String(value || '').trim();
+      return text ? text.replace(/(\d{1,2}:\d{2}):\d{2}/, '$1') : 'Дата не указана';
+    }
+
+    function safeComplaintUrl(value) {
+      try {
+        const url = new URL(String(value || '').trim());
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function renderComplaintCases(cases = []) {
+      if (!cases.length) {
+        return '<div class="empty">Подробности жалоб за выбранный период отсутствуют.</div>';
+      }
+      return cases.map((item, index) => {
+        const url = safeComplaintUrl(item.complaint_url);
+        const reason = String(item.reason || '').trim() || 'Причина не указана';
+        const resolution = String(item.resolution || '').trim() || 'Проведённая работа не указана';
+        return `<article class="case-card">
+          <div class="case-head">
+            <span class="case-date">${escapeHtml(formatComplaintTimestamp(item.timestamp))}</span>
+            <span class="case-badge ${item.is_similar ? 'repeat' : ''}">${item.is_similar ? 'Повторная' : 'Первичный случай'}</span>
+          </div>
+          <div class="case-label">Почему жалоба одобрена</div>
+          <div class="case-text">${escapeHtml(reason)}</div>
+          <div class="case-label">Проведённая работа</div>
+          <div class="case-text">${escapeHtml(resolution)}</div>
+          ${url ? `<a class="case-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Открыть жалобу</a>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    function renderLevels(levels = [], topLevel = null) {
+      const container = document.getElementById('levels-content');
+      if (!levels.length) {
+        container.innerHTML = '<div class="empty" style="margin-top:12px">Данных для распределения по уровням пока нет.</div>';
+        return;
+      }
+      const lead = topLevel
+        ? `<div class="level-lead">
+            <div class="level-lead-label">Чаще всего жалобы поступают на</div>
+            <div class="level-lead-value">${escapeHtml(topLevel.level)} · ${topLevel.total_complaints} ${complaintWord(topLevel.total_complaints)} · ${formatPercent(topLevel.share_percent)}</div>
+          </div>`
+        : '';
+      const rows = levels.map(item => `<div class="level-row">
+        <div class="level-row-head">
+          <span class="level-name">${escapeHtml(item.level)}</span>
+          <span class="level-share">${formatPercent(item.share_percent)}</span>
+        </div>
+        <div class="level-row-meta">
+          <span>${item.total_complaints} ${complaintWord(item.total_complaints)} · администраторов: ${item.admins}</span>
+          <span>похожих: ${item.similar_complaints} (${formatPercent(item.similar_percent)})</span>
+        </div>
+        <div class="level-bar"><div class="level-bar-fill" style="width:${Math.min(Math.max(Number(item.share_percent) || 0, 0), 100)}%"></div></div>
+      </div>`).join('');
+      container.innerHTML = lead + `<div class="level-list">${rows}</div>`;
+    }
+
+    function complaintWord(value) {
+      const count = Math.abs(Number(value) || 0) % 100;
+      const last = count % 10;
+      if (count > 10 && count < 20) return 'жалоб';
+      if (last === 1) return 'жалоба';
+      if (last > 1 && last < 5) return 'жалобы';
+      return 'жалоб';
+    }
+
+    function russianPlural(value, one, few, many) {
+      const count = Math.abs(Number(value) || 0) % 100;
+      const last = count % 10;
+      if (count > 10 && count < 20) return many;
+      if (last === 1) return one;
+      if (last > 1 && last < 5) return few;
+      return many;
+    }
+
+    function render() {
+      const search = document.getElementById('search').value.trim().toLowerCase();
+      const visible = admins.filter(item =>
+        (filter === 'all' || item.zone === filter) && item.nickname.toLowerCase().includes(search)
+      );
+      document.getElementById('list-title').textContent = `Администраторы: ${visible.length}`;
+      const list = document.getElementById('list');
+      if (!visible.length) {
+        list.innerHTML = '<div class="empty">По выбранному фильтру данных пока нет.</div>';
+        return;
+      }
+      list.innerHTML = visible.map((item, index) => {
+        const reviewers = item.reviewers?.length ? item.reviewers.join(', ') : 'Не указаны';
+        const latest = formatComplaintTimestamp(item.latest_complaint_at);
+        return `<article class="admin-card ${item.zone}" data-index="${index}" role="button" tabindex="0" aria-expanded="false">
+          <div class="top-line"><div class="nickname">${escapeHtml(item.nickname)}</div><span class="zone ${item.zone}">${labels[item.zone]}</span></div>
+          <div class="admin-meta">${escapeHtml(item.admin_level || 'Уровень не указан')} · последняя жалоба: ${escapeHtml(latest)}</div>
+          <div class="metric-line"><span class="metric">Похожих случаев: ${item.similar_complaints} из ${item.total_complaints}</span><span class="percent">${item.percent}%</span></div>
+          <div class="bar"><div class="fill ${item.zone}" style="width:${Math.min(item.percent, 100)}%"></div></div>
+          <div class="details">
+            <div class="details-grid">
+              <div class="small-card"><div class="label">Всего жалоб</div><div class="small-value">${item.total_complaints}</div></div>
+              <div class="small-card"><div class="label">Повторных</div><div class="small-value">${item.similar_complaints}</div></div>
+              <div class="small-card"><div class="label">Уровень</div><div class="small-value">${escapeHtml(item.admin_level || '—')}</div></div>
+              <div class="small-card"><div class="label">Последняя жалоба</div><div class="small-value">${escapeHtml(latest)}</div></div>
+            </div>
+            <div class="cases-title">Одобренные жалобы за период</div>
+            <div class="cases">${renderComplaintCases(item.complaints || [])}</div>
+            <p class="reviewers"><span class="label">Подтвердили кураторы:</span><br>${escapeHtml(reviewers)}</p>
+          </div>
+        </article>`;
+      }).join('');
+      list.querySelectorAll('.admin-card').forEach(card => {
+        const toggle = () => {
+          const open = card.classList.toggle('open');
+          card.setAttribute('aria-expanded', String(open));
+        };
+        card.addEventListener('click', event => {
+          if (!event.target.closest('a')) toggle();
+        });
+        card.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggle();
+          }
+        });
+      });
+    }
+
+    function showError(title, detail) {
+      document.getElementById('loading').innerHTML = `<div class="error"><strong>${escapeHtml(title)}</strong>${escapeHtml(detail)}</div>`;
+    }
+
+    async function loadStats(dateFrom, dateTo) {
+      const serial = ++requestSerial;
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      const periodError = document.getElementById('period-error');
+      periodError.hidden = true;
+      if (!tg?.initData) {
+        showError('Доступ запрещён', 'Откройте статистику кнопкой из Telegram-бота.');
+        return;
+      }
+      tg.ready();
+      tg.expand();
+      if (!hasLoaded) {
+        document.getElementById('loading').textContent = 'Загружаю статистику по жалобам…';
+      } else {
+        document.getElementById('updated').textContent = 'Обновляю выбранный период…';
+      }
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/complaints/statistics`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Telegram-Init-Data': tg.initData,
+          },
+          body: JSON.stringify({ date_from: dateFrom, date_to: dateTo }),
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        const result = await response.json();
+        if (serial !== requestSerial) return;
+        if (!response.ok || result.status !== 'success') throw new Error(result.message || `HTTP ${response.status}`);
+        applyUiConfig(result.data.ui_config || {});
+        admins = result.data.admins || [];
+        document.getElementById('updated').textContent = result.data.updated_at
+          ? `Данные обновлены: ${result.data.updated_at} МСК`
+          : `Период: ${formatDate(dateFrom)}–${formatDate(dateTo)}`;
+        document.getElementById('total').textContent = result.data.total_complaints ?? 0;
+        document.getElementById('admins-total').textContent = result.data.unique_admins_count ?? admins.length;
+        document.getElementById('similar-total').textContent = result.data.similar_complaints ?? 0;
+        document.getElementById('similar-percent').textContent = formatPercent(result.data.similar_percent);
+        document.getElementById('red-total').textContent = result.data.red_zone_count ?? 0;
+        document.getElementById('yellow-total').textContent = result.data.yellow_zone_count ?? 0;
+        renderWeekProblem(result.data.main_problem_week);
+        renderLevels(result.data.levels || [], result.data.top_level || null);
+        renderPeriod(result.data.period || {});
+        document.getElementById('loading').hidden = true;
+        document.getElementById('content').hidden = false;
+        hasLoaded = true;
+        render();
+      } catch (error) {
+        if (serial !== requestSerial) return;
+        const message = error.name === 'AbortError'
+          ? 'Сервер отвечает слишком долго. Повторите через несколько секунд.'
+          : (error.message || 'Проверьте доступность сервиса.');
+        if (hasLoaded) {
+          periodError.textContent = message;
+          periodError.hidden = false;
+          document.getElementById('updated').textContent = 'Не удалось обновить период';
+        } else {
+          showError('Ошибка подключения', message);
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (activeController === controller) activeController = null;
+      }
+    }
+
+    function selectQuickPeriod(button) {
+      document.querySelectorAll('.period-chip').forEach(item => item.classList.toggle('active', item === button));
+      const isCustom = button.dataset.period === 'custom';
+      document.getElementById('period-dates').classList.toggle('visible', isCustom);
+      if (isCustom) return;
+      const [from, to] = datesForDays(button.dataset.days);
+      document.getElementById('date-from').value = from;
+      document.getElementById('date-to').value = to;
+      loadStats(from, to);
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+      filter = button.dataset.filter;
+      document.querySelectorAll('.filter').forEach(item => item.classList.toggle('active', item === button));
+      render();
+    }));
+    document.querySelectorAll('.period-chip').forEach(button => {
+      button.addEventListener('click', () => selectQuickPeriod(button));
+    });
+    document.getElementById('apply-period').addEventListener('click', () => {
+      loadStats(
+        document.getElementById('date-from').value,
+        document.getElementById('date-to').value,
+      );
+    });
+    const today = new Date();
+    const maxDate = isoDate(today);
+    ['date-from', 'date-to'].forEach(id => {
+      document.getElementById(id).max = maxDate;
+    });
+    const initialPeriod = datesForDays(30);
+    document.getElementById('date-from').value = initialPeriod[0];
+    document.getElementById('date-to').value = initialPeriod[1];
+    loadStats(initialPeriod[0], initialPeriod[1]);
+  </script>
+</body>
+</html>

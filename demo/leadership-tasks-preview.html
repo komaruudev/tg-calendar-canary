@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Задачник руководства</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+  <link rel="stylesheet" href="../ui/leadership.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="leadership-tasks-preview">
+  <main class="workspace-main">
+    <header class="page-top">
+      <div class="page-title">
+        <h1>Задачник руководства</h1>
+        <p class="hero-sub">Выберите рабочее окно. Режим руководителя для ГА открывается только для просмотра.</p>
+      </div>
+    </header>
+    <div class="access-grid">
+      <a class="card access-card" data-index="01" href="leadership-tasks-team-preview.html?v=20261009-1">
+        <div class="access-title">Мой задачник</div>
+        <span class="access-link">Открыть окно руководителя</span>
+      </a>
+
+      <a class="card access-card master" data-index="02" href="leadership-tasks-master-preview.html?v=20261016-2">
+        <div class="access-title">Центр контроля задач</div>
+        <span class="access-link">Открыть окно ГА</span>
+      </a>
+    </div>
+  </main>
+<script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+  </script>
+</body>
+</html>

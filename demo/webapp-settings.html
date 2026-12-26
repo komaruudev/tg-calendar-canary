@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Редактор WebApp · Admin Control BOT</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+</head>
+<body data-page="webapp-settings">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю структуру WebApp…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Редактор WebApp</h1>
+          <p>
+            Управляйте отображением аналитики без изменения кода. Скрытые блоки продолжают собирать данные и могут быть
+            возвращены в любой момент.
+          </p>
+        </div>
+        <div class="page-meta"></div>
+      </header>
+      <section class="summary measures">
+        <div class="metric metric-tile">
+          <div class="metric-label">Страниц</div>
+          <div class="metric-value reading" id="pages-count">0</div>
+        </div>
+        <div class="metric metric-tile">
+          <div class="metric-label">Видно блоков</div>
+          <div class="metric-value green reading" id="enabled-count">0</div>
+        </div>
+        <div class="metric metric-tile">
+          <div class="metric-label">Скрыто</div>
+          <div class="metric-value red reading" id="disabled-count">0</div>
+        </div>
+      </section>
+      <div class="toolbar filter-bar">
+        <input class="search" id="search" type="search" autocomplete="off" placeholder="Найти страницу или блок" aria-label="Найти страницу или блок" />
+        <button class="reset" id="reset" type="button">Включить все блоки</button>
+      </div>
+      <section class="pages" id="pages"></section>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+<script>
+    const API_URL='https://tg-admin-bot-1k1g.onrender.com/api/webapp/settings';
+    const tg=window.Telegram?.WebApp;
+    let pages=[];let query='';const openPages=new Set();
+    const $=id=>document.getElementById(id);
+    const esc=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    const initials=value=>String(value||'?').split(/[_\s]+/).map(part=>part[0]||'').join('').slice(0,2).toUpperCase();
+    function toast(message,isError=false){const el=$('toast');el.textContent=message;el.classList.toggle('error',isError);el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
+    function totals(){const blocks=pages.flatMap(page=>page.blocks||[]);$('pages-count').textContent=pages.length;$('enabled-count').textContent=blocks.filter(block=>block.enabled).length;$('disabled-count').textContent=blocks.filter(block=>!block.enabled).length}
+    function render(){totals();const needle=query.trim().toLowerCase();const filtered=pages.map(page=>({...page,blocks:(page.blocks||[]).filter(block=>!needle||`${page.label} ${block.label}`.toLowerCase().includes(needle))})).filter(page=>page.blocks.length);$('pages').innerHTML=filtered.length?filtered.map((page,index)=>{const isOpen=openPages.has(page.key)||Boolean(needle)||(index===0&&!openPages.size);const enabled=page.blocks.filter(block=>block.enabled).length;return `<article class="page ${isOpen?'open':''}" data-page="${esc(page.key)}"><button class="page-head" type="button" data-open="${esc(page.key)}"><span class="page-icon">${esc(initials(page.label))}</span><span class="page-main"><span class="page-name">${esc(page.label)}</span><span class="page-status">${enabled} из ${page.blocks.length} блоков отображаются</span></span><span class="page-count ${enabled?'':'off'}">${enabled}/${page.blocks.length}</span><span class="chevron">⌄</span></button><div class="page-body"><div class="page-actions"><button class="page-action show" type="button" data-page-action="show" data-page="${esc(page.key)}">Показать всё</button><button class="page-action hide" type="button" data-page-action="hide" data-page="${esc(page.key)}">Скрыть всё</button></div>${page.blocks.map(block=>`<div class="block"><div class="block-main"><div class="block-name">${esc(block.label)}</div><div class="block-note">${block.enabled?'Отображается в WebApp':'Скрыт, данные продолжают рассчитываться'}</div></div><label class="switch"><input type="checkbox" data-page="${esc(page.key)}" data-block="${esc(block.key)}" ${block.enabled?'checked':''}><span class="slider"></span></label></div>`).join('')}</div></article>`}).join(''):'<div class="empty">По вашему запросу блоки не найдены.</div>';bind()}
+    function bind(){document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.open;openPages.has(key)?openPages.delete(key):openPages.add(key);button.closest('.page').classList.toggle('open')}));document.querySelectorAll('input[data-block]').forEach(input=>input.addEventListener('change',async()=>{input.disabled=true;await update({action:'set_block',page:input.dataset.page,block:input.dataset.block,enabled:input.checked},'Настройка сохранена')}));document.querySelectorAll('[data-page-action]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;await update({action:'set_page',page:button.dataset.page,enabled:button.dataset.pageAction==='show'},button.dataset.pageAction==='show'?'Все блоки страницы включены':'Блоки страницы скрыты')}))}
+    async function request(payload={}){const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||result.status!=='success')throw new Error(result.message||`HTTP ${response.status}`);return result.data}
+    async function update(payload,message){try{const data=await request(payload);pages=data.pages||[];render();toast(message)}catch(error){render();toast(error.message||'Не удалось сохранить настройку',true)}}
+    async function load(){if(!tg?.initData){$('loading').innerHTML='<div class="error"><strong>Доступ запрещён</strong>Откройте редактор из раздела «Настройки» Telegram-бота.</div>';return}tg.ready();tg.expand();try{const data=await request();pages=data.pages||[];$('loading').hidden=true;$('content').hidden=false;render()}catch(error){$('loading').innerHTML=`<div class="error"><strong>Не удалось открыть редактор</strong>${esc(error.message||'Повторите попытку позже.')}</div>`}}
+    $('search').addEventListener('input',event=>{query=event.target.value;render()});$('reset').addEventListener('click',async()=>{if(!confirm('Включить все блоки на всех WebApp-страницах?'))return;await update({action:'reset_all'},'Все блоки включены')});load();
+  </script>
+</body>
+</html>
