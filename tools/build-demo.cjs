@@ -4,8 +4,10 @@ const model = require('../admin-app-model.js');
 const {shell, stats, tasks, sdk} = require('./fixtures.cjs');
 process.chdir(require('node:path').resolve(__dirname, '..'));
 const read = f => fs.readFileSync(f, 'utf8').replace(/\r/g,'');
-fs.mkdirSync('demo', {recursive:true});
-const write = (file,body) => fs.writeFileSync('demo/'+file,body.replace(/[ \t]+$/gm,'').trimEnd()+'\n');
+const admin=process.argv.includes('--admin');
+const dir=admin?'admin-demo':'demo';
+fs.mkdirSync(dir, {recursive:true});
+const write = (file,body) => fs.writeFileSync(dir+'/'+file,body.replace(/[ \t]+$/gm,'').trimEnd()+'\n');
 shell.server.name = 'Ярославль · Демо';
 shell.sections.find(s=>s.id==='logs').allowed=true;
 for(const [id,title,description,icon,group='analytics'] of [
@@ -33,13 +35,25 @@ stats['/api/admin/overview'].feature_access.admin_task_marketplace=true;
 stats['/api/duties/statistics'].summary={planned_coverage_percent:96,actual_coverage_percent:88,uncovered_minutes:86};
 stats['/api/logs/interactions'].entries=[{action:'Проверка нормы',actor_nick:'Demo_Admin',actor_id:101,timestamp:'26.12.2026 18:00',category:'norms',status:'success'}];
 const data={shell,stats,tasks};
+if(admin){
+  const id=404;
+  const nickname='Alex_Morozov';
+  const role='Администратор';
+  shell.viewer={telegram_id:id,nickname,role_title:role,username:'admin_preview',is_master:false,is_leader:false};
+  for(const section of shell.sections)section.allowed=section.group==='personal';
+  tasks.viewer={user_id:id,is_master:false,is_leader:false};
+  data.stats={['/api/dashboard/'+id]:{...stats['/api/dashboard/101'],nickname,role,group_header:'АДМИНИСТРАТОРЫ',
+    reduced_norm:{available:false,active:false}}};
+  for(const file of ['runtime.js','native.js'])write(file,read('demo/'+file));
+}
 write('fixtures.js','window.demoFixtures = '+JSON.stringify(data,null,2)+';\n');
-write('sdk.js',sdk+'\n');
+write('sdk.js',admin?sdk.replace('id:101','id:'+shell.viewer.telegram_id).replace('demo_profile',shell.viewer.username):sdk+'\n');
 write('admin-app-bridge.js',read('admin-app-bridge.js').replace("='admin-app-modules.css","='../admin-app-modules.css"));
-write('leadership-tasks-preview.js',read('leadership-tasks-preview.js')
+if(!admin)write('leadership-tasks-preview.js',read('leadership-tasks-preview.js')
   .replace("URL_PARAMS.get('preview') === '1'","true").replace('leadership-task-preview-v4','canary-demo-tasks-v1'));
-write('admin-app.js',read('admin-app.js').replaceAll('admin-app-recent:', 'demo-recent:'));
-for(const file of ['app.html',...model.FILES]){
+write('admin-app.js',read('admin-app.js').replaceAll('admin-app-recent:', dir+'-recent:'));
+const files=admin?shell.sections.filter(s=>s.allowed).map(s=>s.path):model.FILES;
+for(const file of ['app.html',...files]){
   let html=read(file).replace(/(src|href)="(?!https:|#|admin-app-bridge\.js|admin-app\.js|leadership-tasks-preview\.js)([^"]+?\.(?:css|js|woff2|svg)(?:\?[^"]*)?)"/g,'$1="../$2"');
   const telegram='<script src="https://telegram.org/js/telegram-web-app.js"></script>';
   html=html.replace(telegram,(file==='app.html'?telegram:'')+

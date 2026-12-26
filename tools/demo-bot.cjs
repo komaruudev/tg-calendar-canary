@@ -3,8 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
-const state = path.resolve(__dirname, '../.git/demo-worker.json');
-const button = { text:'Открыть демо', web_app:{url:'https://komaruudev.github.io/tg-calendar-canary/demo/app.html'} };
+const admin = process.argv.includes('--admin');
+const dir = admin?'admin-demo':'demo';
+const username = admin?'yaroslavl68test_app':'Yaroslavl68UXTesting_Bot';
+const command = new RegExp('^/(?:start|demo)(?:@'+username+')?(?:\\s|$)','i');
+const state = path.resolve(__dirname, '../.git/'+dir+'-worker.json');
+const button = { text:'Открыть демо', web_app:{url:'https://komaruudev.github.io/tg-calendar-canary/'+dir+'/app.html'} };
 const worker = process.argv.includes('--poll');
 let token = process.env.DEMO_BOT_TOKEN;
 delete process.env.DEMO_BOT_TOKEN;
@@ -30,7 +34,7 @@ async function poll(){
       report('polling');
       for (const {update_id,message} of updates) {
         offset=update_id+1;
-        if (message?.chat.type!=='private' || !/^\/(?:start|demo)(?:@Yaroslavl68UXTesting_Bot)?(?:\s|$)/i.test(message.text||'')) continue;
+        if (message?.chat.type!=='private' || !command.test(message.text||'')) continue;
         await api('sendMessage',{chat_id:message.chat.id,
           text:'Ярославль · Тестовая панель с виртуальными показателями. Изменения на сервер не отправляются.',
           reply_markup:{inline_keyboard:[[button]]}});
@@ -56,7 +60,7 @@ async function start(){
   }
   if(!/^\d+:[\w-]+$/.test(token||''))throw Error();
   if(worker)return poll();
-  if((await api('getMe')).username!=='Yaroslavl68UXTesting_Bot')throw Error();
+  if((await api('getMe')).username!==username)throw Error();
   if((await api('getWebhookInfo')).url)throw Error();
   if(fs.existsSync(state)){
     const {pid}=JSON.parse(fs.readFileSync(state));
@@ -68,7 +72,7 @@ async function start(){
   const menu=await api('getChatMenuButton');
   if(menu.web_app?.url!==button.web_app.url)throw Error();
   console.log('Menu verified',menu.web_app.url);
-  const child=spawn(process.execPath,[__filename,'--poll'],{
+  const child=spawn(process.execPath,[__filename,'--poll',...(admin?['--admin']:[])],{
     detached:true,windowsHide:true,stdio:'ignore',env:{...process.env,DEMO_BOT_TOKEN:token}
   });
   child.unref();

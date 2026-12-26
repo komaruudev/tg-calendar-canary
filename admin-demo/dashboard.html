@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Демо · Дашборд Администратора</title>
+  <link rel="stylesheet" href="../ui/system.css?v=1">
+  <link rel="stylesheet" href="../ui/modules.css?v=1">
+  <link rel="stylesheet" href="../ui/dashboard.css?v=1">
+
+  <script src="fixtures.js"></script>
+  <script src="sdk.js"></script>
+  <script src="runtime.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="../admin-stats-runtime.js?v=20261215-1"></script>
+  <script src="../webapp-watermark.js?v=2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../motion/field.js?v=1" defer></script>
+</head>
+<body data-page="dashboard">
+  <main class="workspace-main">
+    <div id="loading">Загрузка данных...</div>
+    <div id="content" class="dashboard" style="display: none">
+      <header class="identity-heading">
+        <button id="back-to-admin-overview" class="back-to-overview" type="button" hidden>← К списку администрации</button>
+        <h1 class="user-title" id="nickname">-</h1>
+        <p class="user-role" id="role">-</p>
+        <button class="marketplace-entry" id="admin-task-marketplace-entry" type="button" hidden>
+          <span>Дополнительные задания</span>
+        </button>
+      </header>
+      <section id="stats-hero" class="surface" aria-label="Моя статистика" hidden>
+        <canvas data-contours="stats" aria-hidden="true"></canvas>
+        <div class="score-main">
+          <div class="between">
+            <div>
+              <h1>Моя статистика</h1>
+              <p id="stats-byline"></p>
+            </div>
+            <span id="stats-avatar" aria-hidden="true"></span>
+          </div>
+          <button class="stats-orb" type="button" aria-label="Переключить индекс и норматив">
+            <span class="stats-caption"></span>
+            <span class="stats-big" aria-live="polite">
+              <strong></strong>
+              <sup>%</sup>
+            </span>
+            <span id="stats-zone"></span>
+          </button>
+          <div class="stats-modes" role="group" aria-label="Показатель">
+            <button type="button" aria-pressed="false">Норматив</button>
+            <button type="button" aria-pressed="true">Индекс</button>
+          </div>
+        </div>
+        <div class="score-more">
+          <div class="stats-summary"></div>
+          <div class="feature-links">
+            <button type="button" class="feature-row" id="stats-details">
+              <span class="feature-symbol" aria-hidden="true"></span>
+              <span>
+                <b></b>
+                <small></small>
+              </span>
+            </button>
+            <button type="button" class="feature-row" id="stats-tasks" hidden>
+              <span class="feature-symbol star" aria-hidden="true"></span>
+              <span>
+                <b>Задания и награды</b>
+                <small>Выбрать задание</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="surface weekly" data-ui-block="weekly_reports" aria-labelledby="weekly-title">
+        <h2 id="weekly-title">Репорты за неделю</h2>
+        <figure>
+          <div class="plot">
+            <canvas id="reportsChart" role="img" aria-label="Репорты с понедельника по воскресенье" aria-describedby="reports-data" ></canvas>
+          </div>
+          <ol id="reports-data"></ol>
+        </figure>
+      </section>
+      <section class="readings">
+        <div class="card" data-ui-block="total_reports">
+          <div class="card-label">Всего репортов</div>
+          <div class="card-value" id="reports-week">0</div>
+        </div>
+        <div class="card" data-ui-block="norm_completion">
+          <div class="card-label">Выполнение нормы</div>
+          <div class="card-value" id="activity-coef">0%</div>
+          <progress id="activity-gauge" max="100" aria-label="Выполнение нормы" hidden></progress>
+        </div>
+        <div class="card" data-ui-block="remaining_reports">
+          <div class="card-label">Осталось репортов</div>
+          <div class="card-value" id="reports-left">0</div>
+        </div>
+        <div class="card" data-ui-block="days_without_norm">
+          <div class="card-label">Дни без нормы</div>
+          <div class="card-value" id="days-without-norm">0</div>
+        </div>
+        <div class="card" data-ui-block="days_in_role">
+          <div class="card-label">Дней на должности</div>
+          <div class="card-value" id="days-on-role">0</div>
+        </div>
+        <div class="card" data-ui-block="days_since_promotion">
+          <div class="card-label">Дни с момента повышения</div>
+          <div class="card-value" id="days-left">0</div>
+        </div>
+        <div class="card" data-ui-block="punishments">
+          <div class="card-label">Выговоры / Предупреждения</div>
+          <div class="card-value" id="punishments">0 / 0</div>
+        </div>
+        <div class="card" data-ui-block="attendance">
+          <div class="card-label">Посещаемость собраний</div>
+          <div class="card-value" id="meeting-percent">0%</div>
+        </div>
+      </section>
+      <div class="card" id="transfer-reports-card" data-ui-block="transfer_reports" hidden>
+        <div class="card-label">Репорты к переносу на следующую должность</div>
+        <div class="card-value" id="transfer-reports">0</div>
+      </div>
+      <div class="card performance-card zone-unknown" id="performance-card" data-ui-block="performance_index">
+        <div class="performance-title-row">
+          <div class="card-label">Индекс успеваемости</div>
+          <div class="performance-zone-badge" id="performance-zone-badge">Нет данных</div>
+        </div>
+        <div class="performance-index-head">
+          <div class="performance-value" id="performance-value">—</div>
+        </div>
+        <div class="performance-strip" aria-label="Структура индекса успеваемости">
+          <div class="performance-factor performance-part-norm">
+            <div class="performance-factor-fill" id="performance-fill-norm"></div>
+            <span>40%</span>
+          </div>
+          <div class="performance-factor performance-part-rating">
+            <div class="performance-factor-fill" id="performance-fill-rating"></div>
+            <span>25%</span>
+          </div>
+          <div class="performance-factor performance-part-meeting">
+            <div class="performance-factor-fill" id="performance-fill-meetings"></div>
+            <span>20%</span>
+          </div>
+          <div class="performance-factor performance-part-discipline">
+            <div class="performance-factor-fill" id="performance-fill-discipline"></div>
+            <span>10%</span>
+          </div>
+          <div class="performance-factor performance-part-violations">
+            <div class="performance-factor-fill" id="performance-fill-violations"></div>
+            <span>5%</span>
+          </div>
+        </div>
+        <div class="performance-legend">
+          <span>
+            <b>Норма</b>
+            <span id="performance-points-norm">— из 40%</span>
+          </span>
+          <span>
+            <b>Рейтинг</b>
+            <span id="performance-points-rating">— из 25%</span>
+          </span>
+          <span>
+            <b>Собрания</b>
+            <span id="performance-points-meetings">— из 20%</span>
+          </span>
+          <span>
+            <b>Дисциплина</b>
+            <span id="performance-points-discipline">— из 10%</span>
+          </span>
+          <span>
+            <b>Нарушения</b>
+            <span id="performance-points-violations">— из 5%</span>
+          </span>
+        </div>
+        <div class="performance-task-note" id="performance-task-note" hidden></div>
+      </div>
+      <div class="card help-rating-card" data-ui-block="performance_index">
+        <div class="help-rating-layout">
+          <div class="help-rating-value">
+            <span id="help-rating-value">—</span>
+            <small>/5</small>
+          </div>
+          <div>
+            <div class="help-rating-title">Рейтинг качества помощи</div>
+            <div class="help-rating-track">
+              <div class="help-rating-fill" id="help-rating-fill"></div>
+            </div>
+          </div>
+          <div class="help-rating-level">
+            <span>Уровень</span>
+            <strong id="help-rating-level">Нет данных</strong>
+          </div>
+        </div>
+      </div>
+      <section class="reduced-norm-card" id="reduced-norm-card" hidden>
+        <div class="reduced-norm-head">
+          <div>
+            <div class="reduced-norm-title" id="reduced-norm-title">Зелёная зона</div>
+            <div class="card-label" id="reduced-norm-category">Зелёная зона</div>
+          </div>
+          <div class="reduced-norm-badge" id="reduced-norm-badge">−50%</div>
+        </div>
+        <p class="reduced-norm-caption" id="reduced-norm-caption">
+          Показатели соответствуют условиям зелёной зоны. Ниже указан действующий дневной норматив.
+        </p>
+        <div class="reduced-norm-grid" id="daily-norm-values">
+          <div class="reduced-norm-metric">
+            <span>Репорты</span>
+            <b id="reduced-reports">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Минуты</span>
+            <b id="reduced-minutes">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Мероприятия</span>
+            <b id="reduced-events">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Реагирования</span>
+            <b id="reduced-reactions">—</b>
+          </div>
+        </div>
+        <div class="green-benefits" id="green-benefits" hidden>
+          <div class="green-data">
+            <span id="green-multiplier">Бонус за перенорму</span>
+            <strong id="green-reward"></strong>
+            <span id="green-threshold"></span>
+          </div>
+          <div class="green-data">
+            <span>Освобождения за неделю</span>
+            <strong id="green-used"></strong>
+            <span id="green-left"></span>
+          </div>
+          <div class="green-series">
+            <b id="green-streak"></b>
+            <progress id="green-progress" aria-label="Прогресс до повышенного лимита"></progress>
+            <span id="green-description"></span>
+          </div>
+        </div>
+      </section>
+      <div class="card" data-ui-block="promotion">
+        <div class="between">
+          <span class="card-label">Прогресс повышения</span>
+          <span id="promo-percent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="promo-fill"></div>
+        </div>
+        <div class="promo-admission" id="promo-admission" data-state="unknown">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" >
+            <circle cx="10" cy="10" r="8"></circle>
+            <path class="promo-check" d="m6.5 10 2.4 2.5 4.8-5"></path>
+            <path class="promo-minus" d="M7 10h6"></path>
+          </svg>
+          <span id="promo-admission-label">Допуск к повышению не указан</span>
+        </div>
+        <div id="promo-blocked" style="display: none" class="blocked-badge"></div>
+      </div>
+      <div class="card" data-ui-block="test_results">
+        <div class="between">
+          <span class="card-label">Результат тестирований</span>
+          <span id="tests-average">—</span>
+        </div>
+        <div id="tests-latest" class="card-value">Нет результатов</div>
+        <div id="tests-levels" class="card-label"></div>
+      </div>
+      <section class="card complaint-card" data-ui-block="complaints">
+        <button type="button" class="complaint-toggle" id="complaints-toggle" aria-controls="complaints-panel" aria-expanded="false" disabled >
+          <span class="complaint-heading">
+            Повторные жалобы
+            <span id="complaints-summary">Одобренных жалоб нет</span>
+          </span>
+          <strong id="complaints-percent"></strong>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" >
+            <path d="m5 8 5 5 5-5"></path>
+          </svg>
+        </button>
+        <div id="complaints-panel" hidden>
+          <div id="complaints-filters" role="group" aria-label="Какие жалобы показать" hidden>
+            <button type="button" id="complaints-all" aria-pressed="true">Все</button>
+            <button type="button" id="complaints-repeated" aria-pressed="false">Повторные</button>
+          </div>
+          <h3 id="complaints-title">Причины одобрения</h3>
+          <ol id="complaints-list" aria-labelledby="complaints-title"></ol>
+          <button type="button" id="complaints-more" hidden>Показать ещё</button>
+        </div>
+      </section>
+    </div>
+  </main>
+<script src="../motion/effects.js?v=4"></script>
+<script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+                const RAW_BACKEND_URL = "https://tg-admin-bot-1k1g.onrender.com";
+        const BACKEND_URL = RAW_BACKEND_URL.replace(/\/+$/, "");
+
+        let myChartInstance = null;
+
+        function returnToAdminOverview() {
+            AdminStats.navigate('admin-overview.html');
+        }
+
+        function applyUiConfig(config = {}) {
+            document.querySelectorAll('[data-ui-block]').forEach((element) => {
+                element.classList.toggle(
+                    'ui-block-disabled',
+                    config[element.dataset.uiBlock] === false
+                );
+            });
+        }
+
+        function applyFeatureAccess(access = {}) {
+            document.getElementById('admin-task-marketplace-entry').hidden =
+                access.admin_task_marketplace !== true;
+        }
+
+        document.getElementById('back-to-admin-overview').addEventListener('click', returnToAdminOverview);
+        document.getElementById('admin-task-marketplace-entry').addEventListener('click', () => {
+            AdminStats.navigate('admin-task-marketplace.html');
+        });
+
+        async function loadDashboard() {
+            const loadingEl = document.getElementById('loading');
+            loadingEl.style.display = 'block';
+            loadingEl.textContent = 'Загружаю статистику…';
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const selectedAdminId = params.get('admin_id');
+                const isAdminView = /^\d+$/.test(selectedAdminId || '');
+                document.getElementById('back-to-admin-overview').hidden = !isAdminView;
+                let targetUrl;
+
+                if (isAdminView) {
+                    if (!tg.initData) {
+                        showError("Доступ запрещён", "Общую статистику можно открыть только из Telegram.");
+                        return;
+                    }
+                    targetUrl = `${BACKEND_URL}/api/admin/dashboard/${selectedAdminId}`;
+                } else {
+                    const userId = tg.initDataUnsafe?.user?.id;
+                    if (!userId || !tg.initData) {
+                        showError("Доступ запрещён", "Личную статистику можно открыть только из Telegram.");
+                        return;
+                    }
+                    targetUrl = `${BACKEND_URL}/api/dashboard/${userId}`;
+                }
+
+                const d = await AdminStats.request(targetUrl, {method: isAdminView ? 'POST' : 'GET'});
+                applyUiConfig(d.ui_config || {});
+                applyFeatureAccess(d.feature_access || {});
+
+                // Заполняем ник
+                document.getElementById('nickname').innerText = d.nickname || "Без ника";
+
+                // Выводим категорию (Младший модератор и т.д.) крупно, а под ней — должность (Следящий)
+                const categoryName = d.group_header || "Администратор";
+                const roleName = d.role || "Без должности";
+                const roleElement = document.getElementById('role');
+                if (roleElement) {
+                    const category = document.createElement('span');
+                    category.className = 'user-category';
+                    category.textContent = categoryName;
+                    const role = document.createElement('span');
+                    role.textContent = roleName;
+                    roleElement.replaceChildren(category, document.createElement('br'), role);
+                }
+
+                document.getElementById('reports-week').innerText = d.reports_week ?? 0;
+                document.getElementById('days-on-role').innerText = d.days_on_role ?? 0;
+                document.getElementById('reports-left').innerText = d.reports_left ?? 0;
+                const transferReports = Math.max(0, Number(d.transfer_reports) || 0);
+                const transferReportsCard = document.getElementById('transfer-reports-card');
+                document.getElementById('transfer-reports').innerText = Math.round(transferReports);
+                transferReportsCard.hidden = transferReports <= 0;
+                document.getElementById('days-left').innerText = d.days_left ?? 0;
+                document.getElementById('days-without-norm').innerText = d.days_without_norm ?? 0;
+                document.getElementById('activity-coef').innerText = d.activity_coef === null || d.activity_coef === undefined
+                    ? "Норма не определена"
+                    : d.activity_coef + "%";
+                document.getElementById('punishments').innerText = `${d.reprimands ?? 0} / ${d.warnings ?? 0}`;
+                document.getElementById('meeting-percent').innerText = d.meeting_percent ?? "0%";
+                renderReducedNorm(d.reduced_norm);
+                renderPerformanceIndex(d.performance_index);
+                renderTestResults(d.test_results);
+                renderComplaintRepeat(d.complaint_repeat);
+
+                // Рендерим прогресс повышения и предупреждения
+                const admission = AdminStats.promotionAdmission(d.admission);
+                document.getElementById('promo-admission').dataset.state = admission.state;
+                document.getElementById('promo-admission-label').textContent = admission.label;
+                if (d.promotion) {
+                    const prog = d.promotion.progress || 0;
+                    document.getElementById('promo-percent').innerText = prog + "%";
+
+                    const fillElement = document.getElementById('promo-fill');
+                    fillElement.style.width = prog + "%";
+
+                    // Если есть предупреждения (посещаемость < 70% или выговоры)
+                    if (d.promotion.block_reason) {
+                        const blockBadge = document.getElementById('promo-blocked');
+                        if (blockBadge) {
+                            blockBadge.style.display = "inline-block";
+                            blockBadge.innerText = d.promotion.block_reason;
+                        }
+
+                                                if (d.promotion.block_reason.includes("Посещаемость")) {
+                            fillElement.style.background = "repeating-linear-gradient(120deg,#fff 0 4px,#666 4px 7px)";
+                        }
+                    }
+                }
+
+                const activity = document.getElementById('activity-gauge');
+                activity.hidden = d.activity_coef == null || !Number.isFinite(Number(d.activity_coef));
+                if (!activity.hidden) activity.value = Number(d.activity_coef);
+                loadingEl.style.display = 'none';
+                document.getElementById('content').style.display = 'grid';
+                if (d.ui_config?.weekly_reports !== false) renderChart(d.reports_daily);
+                if (!isAdminView) globalThis.AdminMotion?.statistics(d);
+
+            } catch (err) {
+                console.error("Dashboard Fetch Error:", err);
+                showError("Ошибка подключения", `${err.message}. Проверь доступность сервиса.`);
+            }
+        }
+
+        function showError(title, detail) {
+            const loadingEl = document.getElementById('loading');
+            AdminStats.showError(loadingEl, title, detail, loadDashboard);
+        }
+
+        function formatTestPercent(value) {
+            if (value === null || value === undefined) return "—";
+            const numberValue = Number(value);
+            return `${Number.isInteger(numberValue) ? numberValue : numberValue.toFixed(1)}%`;
+        }
+
+        function renderReducedNorm(profile) {
+            const card = document.getElementById('reduced-norm-card');
+            const active = Boolean(profile?.available && profile?.active);
+            const locked = Boolean(profile?.available && profile?.weekly_locked && !active);
+            const exempt = profile?.kind === 'not_applicable' || profile?.not_applicable;
+            const full = !active && !exempt && (profile?.kind === 'full' || (profile?.available && profile?.effective_norm));
+            card.hidden = false;
+            document.getElementById('daily-norm-values').hidden = !active && !full;
+
+            const norm = profile?.effective_norm || {};
+            const formatNorm = (value) => {
+                if (value == null || value === '') return '—';
+                const number = Number(value);
+                return Number.isFinite(number)
+                    ? String(Math.round(number))
+                    : "—";
+            };
+            card.classList.toggle('locked', locked);
+            card.classList.toggle('standard', !active && !locked);
+            const reasonLabels = {
+                index: 'индекс опускался ниже 75%',
+                days_on_role: 'стаж был менее 14 дней',
+                no_reprimands: 'был получен выговор',
+                no_serious_active_violations: 'было серьёзное нарушение',
+                weekly_complaints: 'одобрено более трёх жалоб',
+                no_similar_weekly_complaints: 'повторилось аналогичное нарушение',
+            };
+            const reasons = (profile?.weekly_lock_reasons || [])
+                .map(code => reasonLabels[code] || code)
+                .join('; ');
+            const zone = profile?.green_zone;
+            document.getElementById('green-benefits').hidden = !(zone && (active || full));
+            if (zone && (active || full)) {
+                const multiplier = String(zone.multiplier_percent / 100).replace('.', ',');
+                const used = zone.used;
+                const text = (key, value) => document.getElementById('green-' + key).innerText = value;
+                text('multiplier', 'Перенорма · ×' + multiplier);
+                text('reward', '+' + zone.bonus);
+                text('threshold', 'От ' + zone.threshold + ' репортов');
+                text('used', (used ?? '—') + ' из ' + zone.limit + ' дн.');
+                text('left', used == null ? 'Данные обновляются' : 'Осталось дней — ' + Math.max(0, zone.limit - used));
+                text('streak', 'Полных недель подряд — ' + zone.weeks);
+                const bar = document.getElementById('green-progress');
+                bar.max = zone.required_weeks;
+                bar.value = Math.min(zone.weeks, zone.required_weeks);
+                bar.hidden = !active || profile.next_week_locked;
+                text('description', profile.next_week_locked ? 'Серия обнулится в понедельник. Одобренные дни сохранятся.'
+                    : zone.extra_unlocked ? 'Повышенный лимит действует на текущую неделю.'
+                    : 'Лимит ' + zone.extra_days + ' дн. откроется после серии. Осталось полных недель — ' + Math.max(0, zone.required_weeks - zone.weeks) + '.');
+            }
+            document.getElementById('reduced-norm-title').innerText = zone && (active || full) ? 'Зелёная зона' : active ? 'Сокращённая норма действует'
+                : full ? (locked ? 'Полная норма · сокращение приостановлено' : 'Полная норма')
+                : exempt ? 'Норма не применяется' : 'Дневная норма';
+            document.getElementById('reduced-norm-category').innerText = active || full
+                ? `${profile?.category_title || 'Текущая категория'} · ${active ? 'до конца недели' : 'на день'}`
+                : (exempt ? 'Руководство' : 'Статус не подтверждён');
+            document.getElementById('reduced-norm-badge').innerText = active ? '−' + (zone?.discount_percent ?? 50) + '%' : full ? (locked ? 'ПАУЗА' : 'ПОЛНАЯ') : '—';
+            document.getElementById('reduced-norm-caption').innerText = locked
+                ? `На прошлой неделе было нарушено условие: ${reasons || 'статус зелёной зоны изменился'}. На этой неделе действует стандартный норматив.`
+                : active && profile.next_week_locked
+                    ? 'Сокращённая норма сохраняется до конца недели. Со следующего понедельника будет действовать стандартная.'
+                    : active ? 'Сокращённая норма действует до конца недели.'
+                    : full ? 'Дневные требования для вашей должности или персонального правила.'
+                    : exempt ? 'Эта должность не участвует в ежедневной проверке норматива.'
+                    : 'Не удалось подтвердить действующую норму. Попробуйте обновить статистику.';
+            document.getElementById('reduced-reports').innerText = formatNorm(norm.reports);
+            document.getElementById('reduced-minutes').innerText = formatNorm(norm.minutes);
+            document.getElementById('reduced-events').innerText = formatNorm(norm.events);
+            document.getElementById('reduced-reactions').innerText = formatNorm(norm.reactions);
+        }
+
+        function renderPerformanceIndex(performance) {
+            const cardElement = document.getElementById('performance-card');
+            const valueElement = document.getElementById('performance-value');
+            const zoneBadgeElement = document.getElementById('performance-zone-badge');
+            const ratingValueElement = document.getElementById('help-rating-value');
+            const ratingFillElement = document.getElementById('help-rating-fill');
+            const ratingLevelElement = document.getElementById('help-rating-level');
+            const taskNoteElement = document.getElementById('performance-task-note');
+            taskNoteElement.hidden = true;
+            taskNoteElement.innerText = '';
+            const numericValue = Number(performance?.value);
+            const zoneStyles = {
+                green: {className: 'zone-green', label: 'Зелёная зона'},
+                yellow: {className: 'zone-yellow', label: 'Жёлтая зона'},
+                red: {className: 'zone-red', label: 'Красная зона'},
+            };
+            const activeZone = zoneStyles[performance?.zone] || {
+                className: 'zone-unknown',
+                label: 'Нет данных',
+            };
+            cardElement.classList.remove('zone-green', 'zone-yellow', 'zone-red', 'zone-unknown');
+            cardElement.classList.add(activeZone.className);
+            zoneBadgeElement.innerText = activeZone.label;
+            const rawHelpRating = performance?.help_rating;
+            const helpRating = rawHelpRating === null || rawHelpRating === undefined
+                ? Number.NaN
+                : Number(rawHelpRating);
+            const formatDecimal = (value) => {
+                const rounded = Math.round(value * 10) / 10;
+                return String(rounded).replace('.', ',');
+            };
+            const componentMap = new Map(
+                (Array.isArray(performance?.components) ? performance.components : [])
+                    .filter(item => item?.key)
+                    .map(item => [item.key, item])
+            );
+            const componentMaximums = {
+                norm: 40,
+                rating: 25,
+                meetings: 20,
+                discipline: 10,
+                violations: 5,
+            };
+            Object.entries(componentMaximums).forEach(([key, fallbackMaximum]) => {
+                const component = componentMap.get(key);
+                const score = Number(component?.score_percent);
+                const points = Number(component?.points);
+                const maximum = Number(component?.max_points) || fallbackMaximum;
+                const available = Boolean(component?.available)
+                    && Number.isFinite(score)
+                    && Number.isFinite(points);
+                document.getElementById(`performance-fill-${key}`).style.width = available
+                    ? `${Math.max(0, Math.min(100, score))}%`
+                    : '0%';
+                document.getElementById(`performance-points-${key}`).innerText = available
+                    ? `${formatDecimal(points)}% из ${formatDecimal(maximum)}%`
+                    : `— из ${formatDecimal(maximum)}%`;
+            });
+
+            if (Number.isFinite(helpRating)) {
+                const clampedRating = Math.max(0, Math.min(5, helpRating));
+                const ratingLevel = clampedRating >= 4.5
+                    ? 'Высокий'
+                    : clampedRating >= 3.5
+                        ? 'Стабильный'
+                        : clampedRating >= 2.5
+                            ? 'Средний'
+                            : 'Требует внимания';
+                ratingValueElement.innerText = formatDecimal(clampedRating);
+                ratingFillElement.style.width = `${clampedRating / 5 * 100}%`;
+                ratingLevelElement.innerText = ratingLevel;
+            } else {
+                ratingValueElement.innerText = '—';
+                ratingFillElement.style.width = '0%';
+                ratingLevelElement.innerText = 'Нет данных';
+            }
+
+            if (!performance?.has_data || !Number.isFinite(numericValue)) {
+                valueElement.innerText = "—";
+                cardElement.classList.remove('zone-green', 'zone-yellow', 'zone-red');
+                cardElement.classList.add('zone-unknown');
+                zoneBadgeElement.innerText = 'Нет данных';
+                return;
+            }
+
+            const formattedValue = Number.isInteger(numericValue)
+                ? numericValue.toFixed(0)
+                : numericValue.toFixed(1);
+
+            valueElement.innerText = `${formattedValue}%`;
+            const baseValue = Number(performance?.value_before_task_bonus);
+            const bonus = Math.max(0, Math.min(3, Number(performance?.task_bonus_points) || 0));
+            if (performance?.value_before_task_bonus != null && Number.isFinite(baseValue) && bonus > 0) {
+                const appliedBonus = Math.max(0, Math.min(bonus, numericValue - baseValue));
+                taskNoteElement.hidden = false;
+                taskNoteElement.innerText = `Основной индекс: ${formatDecimal(baseValue)}% · допзадания: +${formatDecimal(appliedBonus)} п.п. Начисления действуют 7 дней, общий предел +3 п.п.`;
+            }
+        }
+
+        function renderTestResults(testResults) {
+            const averageElement = document.getElementById('tests-average');
+            const latestElement = document.getElementById('tests-latest');
+            const levelsElement = document.getElementById('tests-levels');
+            const levels = testResults?.levels || [];
+
+            if (!testResults?.has_results) {
+                averageElement.innerText = "Нет данных";
+                averageElement.style.color = "var(--silver)";
+                latestElement.innerText = "Результаты тестов не найдены";
+                levelsElement.innerText = "Совпадение выполняется по NickName.";
+                return;
+            }
+
+            averageElement.innerText = `Средний: ${formatTestPercent(testResults.average_percent)}`;
+            averageElement.style.color = "var(--silver)";
+            const firstPercent = testResults.first_percent ?? testResults.latest_percent;
+            const firstLevel = testResults.first_level || testResults.latest_level || "Уровень не указан";
+            latestElement.innerText = `Первая попытка: ${formatTestPercent(firstPercent)} · ${firstLevel}`;
+            levelsElement.innerText = levels
+                .map(item => `${item.level}: ${formatTestPercent(item.percent)}`)
+                .join("  •  ");
+        }
+
+        function complaintForumLink(raw) {
+            try {
+                const url = new URL(raw);
+                if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+                    url.host !== 'forum.blackrussia.online' || !/^\/(threads|posts)\/[^/]/.test(url.pathname)) {
+                    return '';
+                }
+                url.protocol = 'https:';
+                return url.href;
+            } catch {
+                return '';
+            }
+        }
+
+        function complaintRow(item) {
+            const row = document.createElement('li');
+            const meta = document.createElement('div');
+            meta.className = 'complaint-meta';
+            const timestamp = String(item.timestamp || 'Дата не указана');
+            meta.textContent = timestamp.replace(/^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2})(?::\d{2})?$/, '$1 · $2');
+            if (item.is_similar) {
+                const badge = document.createElement('span');
+                badge.className = 'complaint-repeat';
+                badge.textContent = 'Повторная';
+                meta.append(badge);
+            }
+            const reason = document.createElement('p');
+            reason.className = 'complaint-reason';
+            reason.textContent = item.reason || 'Причина не указана';
+            const url = complaintForumLink(item.complaint_url);
+            const link = document.createElement(url ? 'a' : 'span');
+            link.className = 'complaint-link';
+            link.textContent = url ? 'Открыть на форуме' : 'Без ссылки на форум';
+            if (url) {
+                link.href = url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.onclick = event => {
+                    if (typeof tg.openLink !== 'function' || event.ctrlKey || event.metaKey) return;
+                    try {
+                        tg.openLink(url);
+                        event.preventDefault();
+                    } catch { /* В старых клиентах остаётся обычная ссылка. */ }
+                };
+            }
+            row.append(meta, reason, link);
+            return row;
+        }
+
+        function renderComplaintRepeat(stats) {
+            const get = name => document.getElementById('complaints-' + name);
+            const toggle = get('toggle'), panel = get('panel'), list = get('list');
+            const all = get('all'), repeated = get('repeated'), more = get('more');
+            const cases = Array.isArray(stats?.complaints) ? stats.complaints : [];
+            const total = stats?.total_complaints || 0, count = stats?.similar_complaints || 0;
+            get('summary').textContent = total ? `${count} из ${total}` : 'Одобренных жалоб нет';
+            get('percent').textContent = total ? String(stats.percent).replace('.', ',') + '%' : '';
+            toggle.disabled = !cases.length;
+            toggle.setAttribute('aria-expanded', 'false');
+            panel.hidden = true;
+            list.replaceChildren();
+            get('filters').hidden = !count || count === total;
+            all.textContent = 'Все · ' + total;
+            repeated.textContent = 'Повторные · ' + count;
+            let selected = cases, shown = 0;
+            function showMore() {
+                const batch = selected.slice(shown, shown + 5);
+                list.append(...batch.map(complaintRow));
+                shown += batch.length;
+                more.hidden = shown >= selected.length;
+            }
+            function select(onlyRepeated) {
+                all.setAttribute('aria-pressed', String(!onlyRepeated));
+                repeated.setAttribute('aria-pressed', String(onlyRepeated));
+                selected = onlyRepeated ? cases.filter(item => item.is_similar) : cases;
+                get('title').textContent = selected.length === 1 ? 'Причина одобрения' : 'Причины одобрения';
+                shown = 0;
+                list.replaceChildren();
+                showMore();
+            }
+            toggle.onclick = () => {
+                panel.hidden = !panel.hidden;
+                toggle.setAttribute('aria-expanded', String(!panel.hidden));
+                if (!panel.hidden && !shown) select(false);
+            };
+            all.onclick = () => select(false);
+            repeated.onclick = () => select(true);
+            more.onclick = showMore;
+        }
+
+        function renderChart(dailyData) {
+            const labels = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+            const values = labels.map((_, i) => {
+                const value = dailyData?.[i];
+                return value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+            });
+            const canvas = document.getElementById('reportsChart');
+            const list = document.getElementById('reports-data');
+            list.replaceChildren(...labels.map((day,i) => {
+                const row = document.createElement('li');
+                const value = document.createElement('strong');
+                value.textContent = values[i] ?? '—';
+                row.append(day, value);
+                return row;
+            }));
+            canvas.hidden = values.every(v => v === null) || typeof Chart !== 'function';
+            if (canvas.hidden) {
+                list.classList.add('chart-fallback');
+                return;
+            }
+            const ctx = canvas.getContext('2d');
+
+            if (myChartInstance) {
+                myChartInstance.destroy();
+            }
+
+            myChartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [{
+                    id: 'reportLabels',
+                    afterLayout(chart) {
+                        const { left, right } = chart.chartArea;
+                        list.style.setProperty('--left', left + 'px');
+                        list.style.setProperty('--right', (chart.width - right) + 'px');
+                    }
+                }],
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Репорты',
+                        data: values,
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        cubicInterpolationMode: 'monotone',
+                        fill: true,
+                        backgroundColor: function(context) {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return null;
+                            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            gradient.addColorStop(0, 'rgba(255,255,255,0.18)');
+                            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+                            return gradient;
+                        },
+                        pointRadius: 3.5,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#171717',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    animation: document.documentElement.classList.contains('admin-app-reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? false : undefined,
+                    responsive: true,
+                    interaction: { intersect: false, mode: 'index' },
+                    layout: {padding: 8},
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#050505',
+                            titleColor: '#eeeeee',
+                            bodyColor: '#ffffff',
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            displayColors: false,
+                            callbacks: {
+                                label: (context) => `Репорты: ${context.parsed.y}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#a1a1a1' }
+                        },
+                        x: {
+                            offset: true,
+                            display: false,
+                            grid: { display: false },
+                            ticks: { color: '#a1a1a1' }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('pagehide', () => { myChartInstance?.destroy(); myChartInstance = null; }, {once: true});
+        loadDashboard();
+    </script>
+</body>
+</html>
