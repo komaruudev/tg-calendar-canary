@@ -1,0 +1,57 @@
+/* Keep the browser's scroll physics, replacing only the edge effect. */
+html.elastic-edges,html.elastic-edges body{overscroll-behavior-y:none}
+html.elastic-edges body[data-page]{overflow-x:clip}
+
+@media (prefers-reduced-motion:no-preference){
+  html:not(.reduce-motion,.admin-app-reduce-motion){
+    --glide:cubic-bezier(.18,.84,.22,1);
+    --settle:cubic-bezier(.2,1.22,.36,1);
+  }
+  /* The shell animates individual rows. Never animate a second copy of the page. */
+  #app-main.enter, #module-container .frame-enter{animation:none}
+  #module-container{overflow:clip}
+  #module-loading{pointer-events:none;animation:loading-in .22s .16s ease-out backwards}
+  .app-dock{isolation:isolate}
+  .app-dock .dock-selection{transition:transform .43s cubic-bezier(.22,1.1,.31,1)}
+  .app-dock .dock-selection:not(:empty){background:none;box-shadow:none}
+  .dock-selection span{
+    display:block;height:100%;border-radius:inherit;background:linear-gradient(180deg,#fff 40%,#eee);
+    box-shadow:inset 0 -2px 3px #0001,0 1px 5px #0003
+  }
+  /* Keep the labels legible while the silver selection travels under them. */
+  .app-dock button,.app-dock button[aria-current]{
+    color:white;mix-blend-mode:difference;transition:opacity .2s,transform .36s var(--settle)
+  }
+  .app-dock button:not([aria-current]){opacity:.82}
+  .app-dock button:active:not(:disabled){transform:scale(.94);transition-duration:85ms}
+  .app-dock button[aria-current] svg{animation:icon-rise .46s var(--glide)}
+  .tool,.home-feature,.icon-button,.primary,.list-row,.tabs button,.switch::after{
+    transition-timing-function:var(--settle);transition-duration:.36s
+  }
+  :is(.tool,.home-feature,.icon-button,.primary,.tabs button):active:not(:disabled){
+    transform:scale(.965);transition-duration:90ms;transition-timing-function:ease-out
+  }
+  .tool .tool-icon,.home-feature svg:last-child{transition:transform .42s var(--settle)}
+  .tool:active .tool-icon{transform:scale(.93)}
+  .home-feature:active svg:last-child{transform:translateX(4px)}
+  dialog[open]{animation:sheet-in .4s var(--glide)}
+  dialog[open]::backdrop{animation:loading-in .24s ease-out}
+  #app-toast:not([hidden]),.toast.show,.view.active:not(button),.admin-card.open .details,
+  .entry.open .details,.candidate.expanded .details,.page.open .page-body,
+  #admin-view :is(#active-list,#history-list,#ranking-list,#task-stage):not([hidden]){
+    animation:surface-in .32s var(--glide)
+  }
+  :is(.reduce-motion,.admin-app-reduce-motion) dialog::backdrop{animation:none}
+}
+@keyframes loading-in{from{opacity:0}}
+@keyframes icon-rise{
+  0%{transform:translateY(2px) scale(.9)}
+  45%{transform:translateY(-2px) scale(1.06)}
+  100%{transform:none}
+}
+@keyframes sheet-in{
+  from{opacity:0;transform:translateY(22px) scale(.955)}
+  65%{opacity:1;transform:translateY(-1px) scale(1.003)}
+  to{transform:none}
+}
+@keyframes surface-in{from{opacity:0;transform:translateY(8px)}}

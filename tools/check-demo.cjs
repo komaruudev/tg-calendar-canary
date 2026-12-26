@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{
 async function check(){
   const browser=await chromium.launch(process.platform==='win32'?{channel:'chrome'}:{});
   try{
-    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
     const failures=[];
     page.on('pageerror',e=>failures.push(e.message));
     page.on('console',m=>{if(/Content Security Policy|CORS policy/.test(m.text()))failures.push(m.text().slice(0,200))});
@@ -52,6 +52,7 @@ async function check(){
       }catch{failures.push([section.id,(await frame.locator('body').innerText()).slice(0,200)])}
       await page.locator('#module-back').click();
     }
+    await require('./check-motion.cjs')(page);
     assert.deepEqual(failures,[]);
   }finally{await browser.close()}
 }
