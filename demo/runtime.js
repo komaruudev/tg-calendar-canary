@@ -1,5 +1,12 @@
 (() => {
   'use strict';
+  // The embedded screen has its own loading state. Hand off as soon as its
+  // document starts, without waiting for charts, fonts and the iframe load.
+  const container=window.frameElement?.parentElement;
+  if(container?.id==='module-container'){
+    const loading=container.ownerDocument.getElementById('module-loading');
+    if(loading)loading.hidden=true;
+  }
   const {shell,stats,tasks}=window.demoFixtures;
   const native=window.demoNative;
   if(native){

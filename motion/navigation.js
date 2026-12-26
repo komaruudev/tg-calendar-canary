@@ -155,7 +155,17 @@
     // The toolbar is outside this document. The parent records the direction
     // before navigation, even if the embedded document loads from cache.
     const side=Number(window.frameElement?.dataset.direction || 0);
-    reveal(main,side*14,side ? 0 : 14);
+    const content=main.querySelector('#content, #app') || main;
+    // Data-bound panels start hidden. Play once on first display, never
+    // during the loading spinner or again when an existing filter changes.
+    const ready=new MutationObserver(enter);
+    function enter() {
+      if (content.hidden || content.style.display==='none') return;
+      ready.disconnect();
+      reveal(content,side*14,side ? 0 : 14);
+    }
+    ready.observe(content,{attributes:true,attributeFilter:['hidden','style']});
+    enter();
     return;
   }
 

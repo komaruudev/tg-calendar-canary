@@ -63,8 +63,9 @@ for(const file of ['app.html',...files]){
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">`)
     .replace('<title>','<title>Демо · ')
+    .replace('src="runtime.js"','src="runtime.js?v=2"')
     .replace('</head>',`  <link rel="stylesheet" href="../motion/navigation.css?v=1">
-  <script src="../motion/navigation.js?v=1" defer></script>
+  <script src="../motion/navigation.js?v=2" defer></script>
 </head>`);
   if(file==='app.html')html=html.replace(telegram,telegram+'\n  <script src="native.js"></script>');
   write(file,html);
