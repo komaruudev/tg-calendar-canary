@@ -23,11 +23,26 @@ async function check(){
     const base=process.argv.find(v=>v.startsWith('https://'))||'http://127.0.0.1:'+server.address().port+(admin?'/admin-demo':'/demo')+'/app.html';
     // Telegram Web hosts the Mini App in an iframe. Its tools are nested
     // one level further and must still obtain their context from the shell.
+    if(admin){
+      // Reproduce a cached response from before the personal-only catalog.
+      await page.route('**/admin-demo/fixtures.js*',route=>route.fulfill({
+        contentType:'text/javascript',
+        body:fs.readFileSync('admin-demo/fixtures.js','utf8')+
+          'window.demoFixtures.shell.sections.push({id:"logs",title:"Логи",group:"settings",path:"logs.html",allowed:false});'
+      }),{times:1});
+    }
     await page.setContent('<iframe width="390" height="800"></iframe>');
     await page.locator('iframe').evaluate((frame,url)=>frame.src=url,base);
     const embedded=page.frameLocator('iframe');
     await embedded.locator('#quick-grid').waitFor();
     assert.equal(await embedded.locator('.welcome .role-badge').innerText(),admin?'Администратор':'Главный администратор');
+    if(admin){
+      await embedded.locator('.app-dock [data-view=profile]').click();
+      await embedded.locator('#app-main [data-view=catalog]').click();
+      assert.equal(await embedded.locator('.locked').count(),0);
+      assert.equal(await embedded.locator('#catalog-results .tool').count(),2);
+      assert.equal(await embedded.locator('body').evaluate(()=>window.AdminControlApp.navigate('logs.html')),false);
+    }
     await embedded.locator('.app-dock [data-section=my-statistics]').click();
     const child=embedded.frameLocator('#module-container iframe');
     await child.locator('#reportsChart').waitFor();
@@ -42,6 +57,11 @@ async function check(){
       assert.ok(sections.every(s=>s.allowed));
       assert.equal(await page.locator('.welcome .role-badge').innerText(),'Администратор');
       assert.doesNotMatch(await page.locator('#app-main').innerText(),/Master ID/);
+      await page.locator('.app-dock [data-view=profile]').click();
+      assert.doesNotMatch(await page.locator('#app-main').innerText(),/закрыт|Master ID|Настройки системы/i);
+      await page.locator('#app-main [data-view=catalog]').click();
+      assert.deepEqual(await page.locator('#catalog-results .tool').evaluateAll(all=>all.map(t=>t.dataset.section)),
+        ['my-statistics','additional-tasks']);
       await page.locator('.app-header [data-view=catalog]').click();
       assert.equal(await page.locator('#catalog-results .tool').count(),2);
       assert.equal(await page.locator('.locked,[data-group]').count(),0);

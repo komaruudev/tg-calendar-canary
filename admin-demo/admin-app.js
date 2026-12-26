@@ -156,57 +156,63 @@
   function resolveTarget(raw){return model.target(raw,state.data.sections,base,state.data.viewer);}
   function moduleBack(){try{const dialog=state.frame?.contentDocument?.querySelector('dialog[open]');if(dialog){dialog.close();return;}}catch{}guarded(()=>{if(state.moduleURL){const current=new URL(state.moduleURL);if(current.pathname.endsWith('/dashboard.html')&&current.searchParams.has('admin_id')&&state.data?.sections.some(s=>s.id==='administration'&&s.allowed)){void openSection('administration').catch(e=>toast(e.message));return;}}showView('catalog');});}
   function frameError(text){closeFrame();$('app-main').hidden=false;$('app-main').replaceChildren();const panel=document.createElement('div');panel.className='module-error';panel.textContent=text;const button=document.createElement('button');button.type='button';button.className='primary-button';button.textContent='К разделам';button.addEventListener('click',()=>showView('catalog'));panel.append(document.createElement('br'),button);$('app-main').append(panel);}
-  function mountModule(target) {
-    const expanded=state.moduleExpanded;
-    closeFrame({keepExpanded:expanded});
-    state.section=target.section;
-    state.moduleURL=target.url.href;
-    state.view='module';
-    $('app-main').hidden=true;
-    $('module-view').hidden=false;
-    $('module-title').textContent=target.section.title;
-    $('module-subtitle').textContent=model.GROUPS[target.section.group]||'Раздел';
-    $('module-loading').textContent='Открываем раздел…';
-    $('module-loading').hidden=false;
-    document.body.classList.add('module-open');
-    const frame=document.createElement('iframe');
-    frame.title=target.section.title;
-    frame.referrerPolicy='no-referrer';
-    frame.setAttribute('allow','clipboard-write');
-    state.frame=frame;
-    setModuleDock(target);
-    setModuleExpanded(expanded);
-    frame.addEventListener('load',()=>{
-      if(state.frame!==frame)return;
-      clearTimeout(frameTimer);
-      try {
-        const current=resolveTarget(frame.contentWindow.location.href);
-        if(!current){frameError('Этот переход недоступен в едином приложении.');return;}
-        state.section=current.section;
-        state.moduleURL=current.url.href;
-        setModuleDock(current);
-        setModuleExpanded(state.moduleExpanded);
-        $('module-title').textContent=current.section.title;
-        $('module-subtitle').textContent=model.GROUPS[current.section.group]||'Раздел';
-      } catch {
-        frameError('Переход за пределы приложения заблокирован.');return;
-      }
-      $('module-loading').hidden=true;
-      frame.classList.add('frame-enter');
-    });
-    frame.src=target.url.href;
-    $('module-container').replaceChildren(frame);
-    frameTimer=setTimeout(()=>{
-      if(state.frame!==frame)return;
-      $('module-loading').hidden=false;
-      $('module-loading').textContent='Раздел загружается дольше обычного. Можно обновить его кнопкой справа.';
-    },20000);
-    rememberSection(target.section.id);
-    updateDock(target.section.id);
-    updateNativeBack(true);
+// Included inside the preview shell by build-demo.cjs. Only the incoming
+// document owns the bridge. The outgoing one remains inert until first paint.
+function mountModule(target) {
+  const holder=$('module-container');
+  const view=$('module-view');
+  const previous=state.frame;
+  const expanded=state.moduleExpanded;
+  clearTimeout(frameTimer);
+  if(previous){
+    try{previous.contentWindow.AdminControlEmbed?.dispose();}catch{}
+    if(previous.classList.contains('preparing'))previous.remove();
+    else previous.inert=true;
   }
+  const frame=document.createElement('iframe');
+  frame.title=target.section.title;
+  frame.referrerPolicy='no-referrer';
+  frame.setAttribute('allow','clipboard-write');
+  frame.className='preparing';
+  frame.inert=true;
+  state.frame=frame;
+  frame.addEventListener('load',()=>{
+    if(state.frame!==frame)return;
+    let current;
+    try{current=resolveTarget(frame.contentWindow.location.href);}catch{}
+    if(!current){frameError('Этот переход недоступен в едином приложении.');return;}
+    clearTimeout(frameTimer);
+    requestAnimationFrame(()=>{
+      if(state.frame!==frame)return;
+      state.section=current.section;
+      state.moduleURL=current.url.href;
+      state.view='module';
+      $('module-title').textContent=current.section.title;
+      $('module-subtitle').textContent=model.GROUPS[current.section.group]||'Раздел';
+      $('module-loading').hidden=true;
+      $('app-main').hidden=true;
+      view.hidden=false;
+      document.body.classList.add('module-open');
+      setModuleDock(current);
+      setModuleExpanded(expanded);
+      for(const child of [...holder.children])if(child!==frame)child.remove();
+      frame.inert=false;
+      frame.className='frame-enter';
+      rememberSection(current.section.id);
+      updateDock(current.section.id);
+      updateNativeBack(true);
+      window.dispatchEvent(new Event('demo-module-visible'));
+    });
+  });
+  target.url.searchParams.set('build','20261226-4');
+  frame.src=target.url.href;
+  holder.append(frame);
+  frameTimer=setTimeout(()=>{
+    if(state.frame===frame)frameError('Раздел загружается дольше обычного. Попробуйте открыть его снова.');
+  },20000);
+}
   async function openSection(id,raw=null){const section=state.data?.sections.find(s=>s.id===id);if(!section?.allowed){lockSection(section);return;}if(Date.now()-state.loadedAt>60000){await bootstrap(true);if(!state.data?.sections.find(s=>s.id===id)?.allowed){lockSection(state.data?.sections.find(s=>s.id===id));return;}}const fresh=state.data.sections.find(s=>s.id===id);const target=resolveTarget(raw||fresh.path);if(!target){lockSection(fresh);return;}mountModule(target);}
-  async function bootstrap(quiet=false){const serial=++bootstrapSerial;bootstrapRequest?.abort();const controller=new AbortController();bootstrapRequest=controller;if(!quiet){$('gate-message').textContent='Проверяем профиль и должностные доступы…';$('retry-bootstrap').hidden=true;}$('app-gate').hidden=quiet;try{if(!tg?.initData)throw new Error('Откройте приложение из Telegram-бота. Обычная ссылка не подтверждает личность.');const data=await api('bootstrap',{},controller.signal);if(serial!==bootstrapSerial)return;data.sections=model.sections(data.sections);state.data=data;state.loadedAt=Date.now();applyPreferences();readRecent();$('server-label').textContent=`${data.server.name} · ${data.server.number}`;$('app-gate').hidden=true;$('admin-app').hidden=false;if(!quiet){showView('home');const section=new URLSearchParams(location.search).get('section');if(section){const matching=data.sections.find(s=>s.id===section);if(matching?.allowed)await openSection(section);else if(matching)lockSection(matching);}}else{const current=state.section;if(current&&!data.sections.find(s=>s.id===current.id)?.allowed){showView('catalog');toast('Доступ изменился. Раздел закрыт.');}}}catch(error){if(serial!==bootstrapSerial)return;if(quiet){if(error.status===403){state.data=null;closeFrame();$('admin-app').hidden=true;$('app-gate').hidden=false;$('gate-message').textContent=error.message;}else toast('Не удалось обновить доступы. Повторите попытку.');throw error;}$('app-gate').hidden=false;$('admin-app').hidden=true;$('gate-message').textContent=error.name==='AbortError'?'Сервер отвечает слишком долго. Повторите запрос.':error.message;$('retry-bootstrap').hidden=false;}finally{if(serial===bootstrapSerial)bootstrapRequest=null;}}
+  async function bootstrap(quiet=false){const serial=++bootstrapSerial;bootstrapRequest?.abort();const controller=new AbortController();bootstrapRequest=controller;if(!quiet){$('gate-message').textContent='Проверяем профиль и должностные доступы…';$('retry-bootstrap').hidden=true;}$('app-gate').hidden=quiet;try{if(!tg?.initData)throw new Error('Откройте приложение из Telegram-бота. Обычная ссылка не подтверждает личность.');const data=await api('bootstrap',{},controller.signal);if(serial!==bootstrapSerial)return;data.sections=model.sections(data.sections).filter(s=>s.allowed && ['my-statistics','additional-tasks'].includes(s.id));state.data=data;state.loadedAt=Date.now();applyPreferences();readRecent();$('server-label').textContent=`${data.server.name} · ${data.server.number}`;$('app-gate').hidden=true;$('admin-app').hidden=false;if(!quiet){showView('home');const section=new URLSearchParams(location.search).get('section');if(section){const matching=data.sections.find(s=>s.id===section);if(matching?.allowed)await openSection(section);else if(matching)lockSection(matching);}}else{const current=state.section;if(current&&!data.sections.find(s=>s.id===current.id)?.allowed){showView('catalog');toast('Доступ изменился. Раздел закрыт.');}}}catch(error){if(serial!==bootstrapSerial)return;if(quiet){if(error.status===403){state.data=null;closeFrame();$('admin-app').hidden=true;$('app-gate').hidden=false;$('gate-message').textContent=error.message;}else toast('Не удалось обновить доступы. Повторите попытку.');throw error;}$('app-gate').hidden=false;$('admin-app').hidden=true;$('gate-message').textContent=error.name==='AbortError'?'Сервер отвечает слишком долго. Повторите запрос.':error.message;$('retry-bootstrap').hidden=false;}finally{if(serial===bootstrapSerial)bootstrapRequest=null;}}
   // Same-origin, active-document-only bridge.  Not an authorization proof:
   // every feature request still carries signed initData to its existing API.
   window.AdminControlApp=Object.freeze({

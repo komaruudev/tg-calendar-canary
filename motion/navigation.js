@@ -15,11 +15,11 @@
     effect.oncancel = effect.onfinish = () => running.delete(effect);
     return effect;
   }
-  function reveal(el, x, y, delay=0) {
+  function reveal(el, x, y) {
     play(el,[
-      {opacity:0,transform:`translate3d(${x}px,${y}px,0)`},
+      {opacity:.82,transform:`translate3d(${x}px,${y}px,0)`},
       {opacity:1,transform:'none'}
-    ],390,delay);
+    ],230);
   }
 
   // Let the browser pan, pinch and fling. Displace only the content layer after
@@ -58,7 +58,7 @@
     frame=requestAnimationFrame(tick);
   }
   function atEdge(direction) {
-    const max=root.scrollHeight-root.clientHeight;
+    const max=gesture?.max ?? (root.scrollHeight-root.clientHeight);
     return direction>0 ? scrollY<=1 : scrollY>=max-1;
   }
   function eligible(target) {
@@ -73,7 +73,7 @@
     reset();
     if (event.touches.length!==1 || !eligible(event.target)) return;
     const {clientX:x,clientY:y}=event.touches[0];
-    gesture={x,y,prev:y,vertical:false};
+    gesture={x,y,prev:y,vertical:false,max:root.scrollHeight-root.clientHeight,limit:Math.min(35,innerHeight*.06)};
     lastScroll=performance.now();
   },passive);
   document.addEventListener('touchmove', event => {
@@ -96,8 +96,7 @@
     }
     const next=travel+dy;
     travel=next*travel<0 ? 0 : next;
-    const limit=Math.min(56,innerHeight*.085);
-    shift(travel*.43/(1+Math.abs(travel)*.43/limit));
+    shift(travel*.32/(1+Math.abs(travel)*.32/gesture.limit));
   },passive);
   document.addEventListener('touchend', () => {
     if (!gesture) return;
@@ -133,7 +132,7 @@
       coastUntil=0;
       wheelHit=true;
       const impact=Math.sign(delta)*Math.max(Math.abs(v),Math.abs(speed));
-      if (Math.abs(impact)>90) release(clamp(impact*.42,920));
+      if (Math.abs(impact)>180) release(clamp(impact*.28,550));
     }
     speed=v;
   },passive);
@@ -151,32 +150,17 @@
   document.addEventListener('visibilitychange',reset);
   window.addEventListener('pagehide',reset);
 
-  if (main.id!=='app-main') {
-    // The toolbar is outside this document. The parent records the direction
-    // before navigation, even if the embedded document loads from cache.
-    const side=Number(window.frameElement?.dataset.direction || 0);
-    const content=main.querySelector('#content, #app') || main;
-    // Data-bound panels start hidden. Play once on first display, never
-    // during the loading spinner or again when an existing filter changes.
-    const ready=new MutationObserver(enter);
-    function enter() {
-      if (content.hidden || content.style.display==='none') return;
-      ready.disconnect();
-      reveal(content,side*14,side ? 0 : 14);
-    }
-    ready.observe(content,{attributes:true,attributeFilter:['hidden','style']});
-    enter();
-    return;
-  }
+  if (main.id!=='app-main') return;
 
   const dock=document.querySelector('.app-dock');
   const pill=dock.querySelector('.dock-selection');
   // Stretch inside the moving pill so scaling never multiplies its track offset.
   const fill=pill.appendChild(document.createElement('span'));
   const slot=()=>[...dock.querySelectorAll('button')].findIndex(b=>b.hasAttribute('aria-current'));
-  let previous, index=-1, stretch;
+  let previous, index=-1;
   function transition() {
     reset();
+    for (const effect of running) effect.cancel();
     const next=slot();
     const direction=index<0 || next<0 ? 0 : Math.sign(next-index);
     const view=main.hidden?'module':main.querySelector('.welcome')?'home':
@@ -187,29 +171,19 @@
     index=next;
     if (reduced()) return;
     if (direction) {
-      stretch?.cancel();
-      stretch=play(fill,[{scale:'1 1'},{scale:'1.21 .94',offset:.55},{scale:'.98 1.01',offset:.9},{scale:'1 1'}],500);
+      play(fill,[{scale:'1 1'},{scale:'1.08 .98',offset:.55},{scale:'1 1'}],320);
     }
     if (view==='module') {
-      const child=document.querySelector('#module-container iframe');
-      if (child) child.dataset.direction=String(direction);
-      reveal(document.querySelector(old==='module'?'#module-menu':'.module-toolbar'),0,6);
+      reveal(document.querySelector('#module-container iframe'),direction*7,direction?0:5);
       return;
     }
     if (old===view) return; // A preference save can repaint the current view.
     const back=old==='module' || view==='home' || old==='pins';
-    const x=direction*13;
-    reveal(main,x,x ? 0 : back?-8:12);
-    const surfaces=main.querySelectorAll('.welcome-copy,.tool,.list-group,.profile-hero .avatar,.catalog-controls');
-    let order=0;
-    for (const surface of surfaces) {
-      if (order===8 || surface.getBoundingClientRect().top>innerHeight) break;
-      reveal(surface,0,12,25+order++*24);
-    }
-    if (!old) reveal(dock,0,16,70);
+    const x=direction*7;
+    reveal(main,x,x ? 0 : back?-4:5);
   }
   const changes=new MutationObserver(transition);
   changes.observe(main,{childList:true});
-  changes.observe(document.getElementById('module-container'),{childList:true});
+  window.addEventListener('demo-module-visible',transition);
   if (main.childElementCount || main.hidden) transition();
 })();

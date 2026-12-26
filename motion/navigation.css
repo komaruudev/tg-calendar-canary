@@ -1,6 +1,17 @@
 /* Keep the browser's scroll physics, replacing only the edge effect. */
 html.elastic-edges,html.elastic-edges body{overscroll-behavior-y:none}
 html.elastic-edges body[data-page]{overflow-x:clip}
+/* Keep the new document at its final layout size while the old one is visible. */
+#module-view[hidden]:has(.preparing){
+  display:flex!important;position:fixed;inset:var(--top) 0 auto;visibility:hidden;pointer-events:none
+}
+#module-container{position:relative;overflow:clip}
+#module-container iframe.preparing{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+#module-view:has(.preparing) .module-toolbar{pointer-events:none}
+/* Avoid a full-page filter pass and repeated backdrop sampling on every scroll. */
+html:root{filter:none}
+img,video,canvas:not([data-contours]),input[type=date]{filter:grayscale(1)}
+#admin-app .app-dock{backdrop-filter:none;background:linear-gradient(#292929,#111)}
 
 @media (prefers-reduced-motion:no-preference){
   html:not(.reduce-motion,.admin-app-reduce-motion){
@@ -9,10 +20,9 @@ html.elastic-edges body[data-page]{overflow-x:clip}
   }
   /* The shell animates individual rows. Never animate a second copy of the page. */
   #app-main.enter, #module-container .frame-enter{animation:none}
-  #module-container{overflow:clip}
   #module-loading{pointer-events:none;animation:loading-in .22s .16s ease-out backwards}
   .app-dock{isolation:isolate}
-  .app-dock .dock-selection{transition:transform .43s cubic-bezier(.22,1.1,.31,1)}
+  .app-dock .dock-selection{transition:transform .31s cubic-bezier(.22,1,.31,1)}
   .app-dock .dock-selection:not(:empty){background:none;box-shadow:none}
   .dock-selection span{
     display:block;height:100%;border-radius:inherit;background:linear-gradient(180deg,#fff 40%,#eee);

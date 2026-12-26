@@ -6,6 +6,7 @@ process.chdir(require('node:path').resolve(__dirname, '..'));
 const read = f => fs.readFileSync(f, 'utf8').replace(/\r/g,'');
 const admin=process.argv.includes('--admin');
 const dir=admin?'admin-demo':'demo';
+const revision=require('./demo-release.cjs');
 fs.mkdirSync(dir, {recursive:true});
 const write = (file,body) => fs.writeFileSync(dir+'/'+file,body.replace(/[ \t]+$/gm,'').trimEnd()+'\n');
 shell.server.name = 'Ярославль · Демо';
@@ -56,8 +57,12 @@ write('admin-app-bridge.js',read('admin-app-bridge.js').replace("='admin-app-mod
 if(!admin)write('leadership-tasks-preview.js',read('leadership-tasks-preview.js')
   .replace("URL_PARAMS.get('preview') === '1'","true").replace('leadership-task-preview-v4','canary-demo-tasks-v1'));
 let app=read('admin-app.js').replaceAll('admin-app-recent:', dir+'-recent:');
+app=app.replace(/  function mountModule\(target\) \{[\s\S]*?(?=  async function openSection)/,
+  read('tools/demo-mount.js').replace('frame.src=target.url.href;',`target.url.searchParams.set('build','${revision}');\n  frame.src=target.url.href;`));
 if(admin){
   app=app.replace(/<p class="home-note">.*?<\/p>/,'')
+    .replace('data.sections=model.sections(data.sections);',
+      "data.sections=model.sections(data.sections).filter(s=>s.allowed && ['my-statistics','additional-tasks'].includes(s.id));")
     .replace('Закрытые разделы отмечены замком. ','')
     .replace('Каталог доступных и закрытых инструментов','Каталог доступных инструментов')
     .replace(/<div class="filters" aria-label="Категория разделов">.*?<\/div>/,'')
@@ -75,15 +80,12 @@ for(const file of ['app.html',...files]){
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">`)
     .replace('<title>','<title>Демо · ')
-    .replace('src="runtime.js"','src="runtime.js?v=2"')
-    .replace('</head>',`  <link rel="stylesheet" href="../motion/navigation.css?v=1">
-  <script src="../motion/navigation.js?v=2" defer></script>
+    .replace(/src="(runtime|fixtures|sdk|admin-app)\.js(?:\?[^"]*)?"/g,`src="$1.js?v=${revision}"`)
+    .replace('</head>',`  <link rel="stylesheet" href="../motion/navigation.css?v=${revision}">
+  <script src="../motion/navigation.js?v=${revision}" defer></script>
 </head>`);
   if(file==='app.html')html=html.replace(telegram,telegram+'\n  <script src="native.js"></script>')
     // The Telegram Web SDK inserts an empty style element inside an iframe.
-    .replace("style-src 'self';","style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=';")
-    .replace('src="sdk.js"','src="sdk.js?v=3"')
-    .replace('src="fixtures.js"','src="fixtures.js?v=3"')
-    .replace('src="admin-app.js?v=1"','src="admin-app.js?v=3"');
+    .replace("style-src 'self';","style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=';");
   write(file,html);
 }

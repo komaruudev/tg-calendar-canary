@@ -72,7 +72,8 @@ module.exports=async function checkMotion(page){
     return ['#app-main','.dock-selection span','.profile-hero .avatar'].map(s=>document.querySelector(s).getAnimations().length);
   });
   // From the catalog (no selected tab) the pill has no prior position.
-  assert.ok(changed[0] && changed[2]);
+  assert.ok(changed[0]);
+  assert.equal(changed[2],0,'Only animate the route once');
   const moving=await page.evaluate(async()=>{
     document.querySelector('.app-dock [data-view=home]').click();
     await new Promise(requestAnimationFrame);
@@ -84,13 +85,28 @@ module.exports=async function checkMotion(page){
     await page.screenshot({path:path.join(os.tmpdir(),page.url().includes('admin-demo')?'admin-home.png':'master-home.png')});
   }
   await dock.locator('[data-section=my-statistics]').tap();
-  const frame=page.frameLocator('#module-container iframe');
+  const frame=page.frameLocator('#module-container iframe.frame-enter');
   const stats=frame.locator('main.workspace-main');
   await frame.locator('#reportsChart').waitFor();
   await frame.locator('html.elastic-edges').waitFor();
   await page.waitForTimeout(500);
   await pull(stats,'bottom');
   await pull(stats,'top');
+  // Hold the real response to verify that a slow connection cannot leave
+  // an empty area between the two personal tabs.
+  let release;
+  const waiting=new Promise(resolve=>{ release=resolve; });
+  const tasks='**/admin-task-marketplace.html*';
+  await page.route(tasks,async route=>{await waiting;await route.continue();},{times:1});
+  await dock.locator('[data-section=additional-tasks]').tap();
+  try{
+    await page.locator('#module-container iframe.preparing').waitFor({state:'attached'});
+    await page.waitForTimeout(200);
+    assert.ok(await frame.locator('#reportsChart').isVisible());
+    assert.equal(await page.locator('#module-title').innerText(),'Моя статистика');
+  }finally{release();}
+  await frame.locator('.catalog-card').first().waitFor();
+  assert.equal(await page.locator('#module-container iframe').count(),1);
   await dock.locator('[data-view=profile]').tap();
   await page.locator('[data-preference=reduce_motion]').tap();
   await page.locator('html.reduce-motion:not(.elastic-edges)').waitFor();

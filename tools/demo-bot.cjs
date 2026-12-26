@@ -8,7 +8,7 @@ const dir = admin?'admin-demo':'demo';
 const username = admin?'yaroslavl68test_app':'Yaroslavl68UXTesting_Bot';
 const command = new RegExp('^/(?:start|demo)(?:@'+username+')?(?:\\s|$)','i');
 const state = path.resolve(__dirname, '../.git/'+dir+'-worker.json');
-const button = { text:'Открыть демо', web_app:{url:'https://komaruudev.github.io/tg-calendar-canary/'+dir+'/app.html'} };
+const button = { text:'Открыть демо', web_app:{url:'https://komaruudev.github.io/tg-calendar-canary/'+dir+'/app.html?build='+require('./demo-release.cjs')} };
 const worker = process.argv.includes('--poll');
 let token = process.env.DEMO_BOT_TOKEN;
 delete process.env.DEMO_BOT_TOKEN;
