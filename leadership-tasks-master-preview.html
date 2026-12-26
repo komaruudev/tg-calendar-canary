@@ -1,94 +1,147 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="paper">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Центр контроля задач</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <link rel="stylesheet" href="ui/leadership.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <link rel="stylesheet" href="leadership-tasks-preview.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
-  <link rel="stylesheet" href="leadership-tasks-workspace.css?v=4">
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body data-mode="master" data-tracker-view="board" class="tracker-workspace">
-  <main>
-    <header class="card hero">
+<body data-page="leadership-tasks-master-preview" data-mode="master" class="tracker-workspace" data-tracker-view="board">
+  <main class="workspace-main">
+    <header class="page-top">
       <a class="back-link" href="leadership-tasks-preview.html?v=20261003-2">Выбор окна</a>
-      <div class="hero-row">
-        <div><div class="eyebrow">Yaroslavl · Admin Control</div><h1>Задачник руководства</h1></div>
+      <div class="page-title">
+        <h1>Задачник руководства</h1>
         <span class="preview-pill">Только для ГА</span>
       </div>
       <div class="identity">
         <div class="avatar" id="avatar">ГА</div>
-        <div><div class="identity-name" id="identity-name">ГА</div><div class="identity-role" id="identity-role">Полный доступ</div></div>
+        <div>
+          <div class="identity-name" id="identity-name">ГА</div>
+          <div class="identity-role" id="identity-role">Полный доступ</div>
+        </div>
         <select class="role-select" id="role-select" aria-label="Фильтр должности"></select>
       </div>
     </header>
-
     <section class="view active" id="view-board">
-      <header class="tracker-board-head"><div><div class="eyebrow">Руководство · эта неделя</div><h2>Командная доска</h2></div><span class="tracker-period" id="board-period"></span></header>
-      <div class="tracker-board-progress" id="board-week-summary" hidden>
-        <div class="tracker-board-progress-head">
-          <div class="tracker-progress-caption"><i class="tracker-progress-icon" data-tracker-icon="chart" aria-hidden="true"></i><span>Итоги недели</span></div>
-          <strong id="board-progress-count"></strong>
+      <div class="board-intro surface">
+        <header class="tracker-board-head">
+          <div><h2>Командная доска</h2></div>
+          <span class="tracker-period" id="board-period"></span>
+        </header>
+        <div class="tracker-board-progress" id="board-week-summary" hidden>
+          <div class="tracker-board-progress-head">
+            <div class="tracker-progress-caption">
+              <i class="tracker-progress-icon" data-tracker-icon="chart" aria-hidden="true"></i>
+              <span>Итоги недели</span>
+            </div>
+            <strong id="board-progress-count"></strong>
+          </div>
+          <div class="tracker-week-track" id="board-progress-bar" role="progressbar" aria-label="Выполнение задач за неделю" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" >
+            <span data-progress-part="done" hidden></span>
+            <span data-progress-part="risk" hidden></span>
+            <span data-progress-part="remaining" hidden></span>
+          </div>
+          <div class="tracker-progress-legend" id="board-progress-legend" aria-hidden="true"></div>
         </div>
-        <div class="tracker-week-track" id="board-progress-bar" role="progressbar" aria-label="Выполнение задач за неделю" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-          <span data-progress-part="done" hidden></span><span data-progress-part="risk" hidden></span><span data-progress-part="remaining" hidden></span>
+        <div class="tracker-board-filters">
+          <label>
+            <span>Ответственный</span>
+            <select id="board-role" aria-label="Ответственный на доске">
+              <option value="all">Все должности</option>
+            </select>
+          </label>
+          <button class="btn tracker-late" id="board-overdue" type="button" aria-pressed="false"></button>
+          <span class="section-note" id="board-count" aria-live="polite"></span>
+          <button class="btn tracker-board-refresh" id="board-refresh" type="button" hidden>Обновить</button>
         </div>
-        <div class="tracker-progress-legend" id="board-progress-legend" aria-hidden="true"></div>
       </div>
-      <div class="tracker-board-filters">
-        <label><span>Ответственный</span><select id="board-role" aria-label="Ответственный на доске"><option value="all">Все должности</option></select></label>
-        <button class="btn tracker-late" id="board-overdue" type="button" aria-pressed="false"></button>
-        <span class="section-note" id="board-count" aria-live="polite"></span>
-        <button class="btn tracker-board-refresh" id="board-refresh" type="button" hidden>Обновить</button>
-      </div>
+
       <div class="tracker-board" id="tracker-board"></div>
     </section>
-
     <section class="view" id="view-personal">
-      <div class="card toolbar tracker-week">
-        <div class="tracker-week-head"><div><span class="eyebrow">Неделя · МСК</span><h2 id="tracker-period">План недели</h2></div><button class="btn tracker-late" id="personal-overdue" type="button" aria-pressed="false"></button></div>
-        <div class="date-strip" id="date-strip" aria-label="Дни недели"></div>
-        <div class="tracker-week-foot"><button class="btn tracker-week-all" id="personal-week-all" type="button" aria-pressed="false">Вся неделя</button><span id="tracker-date-caption" class="section-note"></span></div>
-      </div>
-      <div class="card tracker-progress">
-        <div class="tracker-progress-main"><div><div class="eyebrow">Выполнение за неделю</div><strong id="tracker-progress-count">—</strong></div><div class="tracker-kpi" id="tracker-personal-kpi">—</div></div>
-        <div class="tracker-week-track" id="tracker-progress-bar" role="progressbar" aria-label="Выполнение задач за неделю" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-          <span data-progress-part="done" hidden></span><span data-progress-part="risk" hidden></span><span data-progress-part="remaining" hidden></span>
+      <div class="week-layout">
+        <div class="card toolbar tracker-week">
+          <div class="tracker-week-head">
+            <div><h2 id="tracker-period">План недели</h2></div>
+            <button class="btn tracker-late" id="personal-overdue" type="button" aria-pressed="false"></button>
+          </div>
+          <div class="date-strip" id="date-strip" aria-label="Дни недели"></div>
+          <div class="tracker-week-foot">
+            <button class="btn tracker-week-all" id="personal-week-all" type="button" aria-pressed="false">Вся неделя</button>
+            <span id="tracker-date-caption" class="section-note"></span>
+          </div>
         </div>
-        <div class="tracker-progress-legend" id="tracker-progress-legend" aria-hidden="true"></div>
-        <div class="tracker-sync" id="tracker-mark-state" role="status" hidden></div>
-        <div class="tracker-sync tracker-sync-error" id="tracker-mark-error" role="alert" hidden></div>
+        <div class="card tracker-progress">
+          <div class="tracker-progress-main">
+            <div><strong id="tracker-progress-count">—</strong></div>
+            <div class="tracker-kpi" id="tracker-personal-kpi">—</div>
+          </div>
+          <div class="tracker-week-track" id="tracker-progress-bar" role="progressbar" aria-label="Выполнение задач за неделю" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" >
+            <span data-progress-part="done" hidden></span>
+            <span data-progress-part="risk" hidden></span>
+            <span data-progress-part="remaining" hidden></span>
+          </div>
+          <div class="tracker-progress-legend" id="tracker-progress-legend" aria-hidden="true"></div>
+          <div class="tracker-sync" id="tracker-mark-state" role="status" hidden></div>
+          <div class="tracker-sync tracker-sync-error" id="tracker-mark-error" role="alert" hidden></div>
+        </div>
       </div>
+
       <section class="section tracker-agenda">
-        <div class="section-head"><h2 id="tasks-heading">Задачи</h2><span class="section-note" id="tasks-note" aria-live="polite"></span></div>
+        <div class="section-head">
+          <h2 id="tasks-heading">Задачи</h2>
+          <span class="section-note" id="tasks-note" aria-live="polite"></span>
+        </div>
         <div class="tasks" id="tasks-list"></div>
       </section>
     </section>
-
     <section class="view" id="view-progress">
       <article class="card owner-intro">
-        <div class="eyebrow">Общая картина</div><h2>Контроль руководства</h2>
+        <h2>Контроль руководства</h2>
         <p>Показатели всех должностей, задачи без результата и персональная динамика выбранного руководителя.</p>
       </article>
       <div class="summary-grid">
-        <article class="card metric"><div class="metric-label">Руководителей</div><div class="metric-value blue" id="team-total">5</div><div class="metric-note">с активными задачами</div></article>
-        <article class="card metric"><div class="metric-label">Закрыто</div><div class="metric-value green" id="team-done">0</div><div class="metric-note">за текущую неделю</div></article>
-        <article class="card metric"><div class="metric-label">Риск срока</div><div class="metric-value yellow" id="team-risk">0</div><div class="metric-note">требуют внимания</div></article>
+        <article class="card metric">
+          <div class="metric-label">Руководителей</div>
+          <div class="metric-value blue" id="team-total">5</div>
+          <div class="metric-note">с активными задачами</div>
+        </article>
+        <article class="card metric">
+          <div class="metric-label">Закрыто</div>
+          <div class="metric-value green" id="team-done">0</div>
+          <div class="metric-note">за текущую неделю</div>
+        </article>
+        <article class="card metric">
+          <div class="metric-label">Риск срока</div>
+          <div class="metric-value yellow" id="team-risk">0</div>
+          <div class="metric-note">требуют внимания</div>
+        </article>
       </div>
       <article class="card sync-card">
         <div class="sync-head">
-          <div><div class="eyebrow">Сохранение данных</div><h2>Синхронизация с таблицей</h2></div>
+          <div><h2>Синхронизация с таблицей</h2></div>
           <span class="sync-state" id="sync-state">Проверка</span>
         </div>
         <div class="sync-metrics">
-          <div><span>Не сохранено</span><strong id="sync-unsaved">0</strong></div>
-          <div><span>Повторные попытки</span><strong id="sync-errors">0</strong></div>
-          <div><span>Последний экспорт</span><strong id="sync-last">—</strong></div>
+          <div>
+            <span>Не сохранено</span>
+            <strong id="sync-unsaved">0</strong>
+          </div>
+          <div>
+            <span>Повторные попытки</span>
+            <strong id="sync-errors">0</strong>
+          </div>
+          <div>
+            <span>Последний экспорт</span>
+            <strong id="sync-last">—</strong>
+          </div>
         </div>
         <details class="sync-details">
           <summary>Журнал несохранённых операций</summary>
@@ -97,96 +150,220 @@
         <button class="btn sync-refresh" id="sync-refresh" type="button">Обновить состояние</button>
       </article>
       <section class="section">
-        <div class="section-head"><h2>Руководители</h2><span class="section-note">нажмите для подробного графика</span></div>
+        <div class="section-head">
+          <h2>Руководители</h2>
+          <span class="section-note">нажмите для подробного графика</span>
+        </div>
         <div class="leader-list" id="leader-list"></div>
       </section>
       <article class="card chart-card">
-        <div class="chart-summary"><div><div class="eyebrow">Статистика недели</div><div class="insight-title" id="chart-title">Основной заместитель ГА</div></div><div class="chart-kpi" id="weekly-kpi">0%<span>недельный КПД</span></div></div>
+        <div class="chart-summary">
+          <div><div class="insight-title" id="chart-title">Основной заместитель ГА</div></div>
+          <div class="chart-kpi" id="weekly-kpi">
+            0%
+            <span>недельный КПД</span>
+          </div>
+        </div>
         <div class="chart-wrap" id="progress-chart"></div>
       </article>
     </section>
-
     <section class="view" id="view-create">
       <article class="card owner-intro">
-        <div class="eyebrow">Новое поручение</div><h2>Постановка задачи</h2>
-        <p>Исполнитель закрепляется по должности. Приоритет определяет порядок, контроль срока и допустимость недельной ротации.</p>
+        <h2>Постановка задачи</h2>
+        <p>
+          Исполнитель закрепляется по должности. Приоритет определяет порядок, контроль срока и допустимость недельной ротации.
+        </p>
       </article>
       <article class="card form-card">
         <form id="master-task-form">
           <div class="form-grid">
-            <label class="field wide"><span>Название задачи</span><input id="task-title" maxlength="120" placeholder="Что необходимо выполнить" required></label>
-            <label class="field wide"><span>Описание и ожидаемый результат</span><textarea id="task-description" maxlength="600" placeholder="Что именно должно быть сделано и как проверить результат"></textarea></label>
+            <label class="field wide">
+              <span>Название задачи</span>
+              <input id="task-title" maxlength="120" placeholder="Что необходимо выполнить" required />
+            </label>
+            <label class="field wide">
+              <span>Описание и ожидаемый результат</span>
+              <textarea id="task-description" maxlength="600" placeholder="Что именно должно быть сделано и как проверить результат" ></textarea>
+            </label>
             <fieldset class="tracker-icon-field wide" data-icon-picker="task">
               <legend>Иконка задачи</legend>
               <div class="tracker-icon-picker" id="task-icon-picker"></div>
               <div class="tracker-icon-sample" id="task-icon-sample"></div>
             </fieldset>
-            <label class="field"><span>Должность</span><select id="task-role"></select></label>
-            <label class="field"><span>Приоритет</span><select id="task-priority"><option value="high">Критический</option><option value="medium">Высокий</option><option value="normal" selected>Плановый</option></select></label>
-            <label class="field"><span>Повторение</span><select id="task-repeat"><option value="weekly">Раз в неделю</option><option value="daily">Каждый день</option></select></label>
-            <label class="field" id="task-day-field"><span>День выполнения</span><select id="task-day"></select></label>
-            <label class="field"><span>Срок</span><input id="task-due" type="time" value="00:00"></label>
-            <label class="field"><span>Расчётное время, минут</span><input id="task-minutes" type="number" min="5" max="480" step="5" value="30"></label>
+            <label class="field">
+              <span>Должность</span>
+              <select id="task-role"></select>
+            </label>
+            <label class="field">
+              <span>Приоритет</span>
+              <select id="task-priority">
+                <option value="high">Критический</option>
+                <option value="medium">Высокий</option>
+                <option value="normal" selected>Плановый</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Повторение</span>
+              <select id="task-repeat">
+                <option value="weekly">Раз в неделю</option>
+                <option value="daily">Каждый день</option>
+              </select>
+            </label>
+            <label class="field" id="task-day-field">
+              <span>День выполнения</span>
+              <select id="task-day"></select>
+            </label>
+            <label class="field">
+              <span>Срок</span>
+              <input id="task-due" type="time" value="00:00" />
+            </label>
+            <label class="field">
+              <span>Расчётное время, минут</span>
+              <input id="task-minutes" type="number" min="5" max="480" step="5" value="30" />
+            </label>
           </div>
-          <label class="check-field" id="task-rotation-field"><input id="task-rotation" type="checkbox"><span>Разрешить менять день на следующей неделе. Ответственный руководитель не меняется.</span></label>
+          <label class="check-field" id="task-rotation-field">
+            <input id="task-rotation" type="checkbox" />
+            <span>Разрешить менять день на следующей неделе. Ответственный руководитель не меняется.</span>
+          </label>
           <p class="tracker-schedule-note" id="task-repeat-note" hidden></p>
           <div class="form-actions"><button class="btn primary" type="submit">Добавить задачу</button></div>
         </form>
       </article>
       <div class="priority-guide">
-        <article class="priority-item"><strong style="color:var(--red)">Критический</strong><span>Всегда наверху, фиксированный срок, требует результата.</span></article>
-        <article class="priority-item"><strong style="color:var(--yellow)">Высокий</strong><span>Контроль в течение назначенного дня и напоминание.</span></article>
-        <article class="priority-item"><strong style="color:var(--blue)">Плановый</strong><span>Обычная недельная задача, день можно ротировать.</span></article>
+        <article class="priority-item">
+          <strong style="color: var(--red)">Критический</strong>
+          <span>Всегда наверху, фиксированный срок, требует результата.</span>
+        </article>
+        <article class="priority-item">
+          <strong style="color: var(--yellow)">Высокий</strong>
+          <span>Контроль в течение назначенного дня и напоминание.</span>
+        </article>
+        <article class="priority-item">
+          <strong style="color: var(--blue)">Плановый</strong>
+          <span>Обычная недельная задача, день можно ротировать.</span>
+        </article>
       </div>
     </section>
-
     <section class="view" id="view-registry">
       <article class="card owner-intro">
-        <div class="eyebrow">Полный реестр</div><h2>Все задачи недели</h2>
+        <h2>Все задачи недели</h2>
         <p>Приоритет, должность, срок, статус и правило распределения каждой задачи.</p>
       </article>
       <div class="card registry-toolbar registry-filters">
-        <div class="registry-filter-summary"><div class="rule-name">Фильтры реестра</div><div class="rule-note" id="registry-count">0 задач</div></div>
-        <input id="master-search-filter" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию">
-        <select id="master-week-filter" aria-label="Неделя реестра"><option value="0">Эта неделя</option><option value="1">Следующая неделя</option></select>
-        <select id="master-role-filter" aria-label="Фильтр должности"><option value="all">Все должности</option></select>
-        <select id="master-priority-filter" aria-label="Фильтр приоритета"><option value="all">Все приоритеты</option><option value="high">Критические</option><option value="medium">Высокие</option><option value="normal">Плановые</option></select>
-        <select id="master-status-filter" aria-label="Фильтр статуса"><option value="all">Все статусы</option><option value="todo">К выполнению</option><option value="done">Выполнено</option><option value="failed">Не выполнено</option></select>
+        <div class="registry-filter-summary">
+          <div class="rule-name">Фильтры реестра</div>
+          <div class="rule-note" id="registry-count">0 задач</div>
+        </div>
+        <input id="master-search-filter" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" />
+        <select id="master-week-filter" aria-label="Неделя реестра">
+          <option value="0">Эта неделя</option>
+          <option value="1">Следующая неделя</option>
+        </select>
+        <select id="master-role-filter" aria-label="Фильтр должности">
+          <option value="all">Все должности</option>
+        </select>
+        <select id="master-priority-filter" aria-label="Фильтр приоритета">
+          <option value="all">Все приоритеты</option>
+          <option value="high">Критические</option>
+          <option value="medium">Высокие</option>
+          <option value="normal">Плановые</option>
+        </select>
+        <select id="master-status-filter" aria-label="Фильтр статуса">
+          <option value="all">Все статусы</option>
+          <option value="todo">К выполнению</option>
+          <option value="done">Выполнено</option>
+          <option value="failed">Не выполнено</option>
+        </select>
       </div>
       <div class="registry-list" id="master-registry"></div>
     </section>
   </main>
-
   <nav class="bottom-nav tracker-master-nav" aria-label="Разделы задачника">
-    <button class="nav-btn active" data-view="board" type="button" aria-current="page"><i data-tracker-icon="board" aria-hidden="true"></i>Команда</button>
-    <button class="nav-btn" data-view="personal" type="button"><i data-tracker-icon="calendar" aria-hidden="true"></i>По роли</button>
-    <button class="nav-btn" data-view="progress" type="button"><i data-tracker-icon="chart" aria-hidden="true"></i>КПД</button>
-    <button class="nav-btn" data-view="create" type="button"><i data-tracker-icon="plus" aria-hidden="true"></i>Поставить</button>
-    <button class="nav-btn" data-view="registry" type="button"><i data-tracker-icon="list" aria-hidden="true"></i>Реестр</button>
+    <button class="nav-btn active" data-view="board" type="button" aria-current="page">
+      <i data-tracker-icon="board" aria-hidden="true"></i>
+      Команда
+    </button>
+    <button class="nav-btn" data-view="personal" type="button">
+      <i data-tracker-icon="calendar" aria-hidden="true"></i>
+      По роли
+    </button>
+    <button class="nav-btn" data-view="progress" type="button">
+      <i data-tracker-icon="chart" aria-hidden="true"></i>
+      КПД
+    </button>
+    <button class="nav-btn" data-view="create" type="button">
+      <i data-tracker-icon="plus" aria-hidden="true"></i>
+      Поставить
+    </button>
+    <button class="nav-btn" data-view="registry" type="button">
+      <i data-tracker-icon="list" aria-hidden="true"></i>
+      Реестр
+    </button>
   </nav>
-
   <div class="modal-backdrop" id="master-task-modal" role="dialog" aria-modal="true" aria-labelledby="master-task-modal-title">
     <div class="modal">
       <div class="modal-head">
-        <div class="tracker-modal-heading"><span class="tracker-modal-icon" id="edit-task-heading-icon" aria-hidden="true"></span><div><div class="eyebrow">Редактирование задачи</div><h3 id="master-task-modal-title">Задача</h3></div></div>
+        <div class="tracker-modal-heading">
+          <span class="tracker-modal-icon" id="edit-task-heading-icon" aria-hidden="true"></span>
+          <div>
+            <div class="eyebrow">Редактирование задачи</div>
+            <h3 id="master-task-modal-title">Задача</h3>
+          </div>
+        </div>
         <button class="modal-close" data-close="master-task-modal" type="button">×</button>
       </div>
       <div class="form-grid modal-form-grid">
-        <label class="field wide"><span>Название</span><input id="edit-task-title" maxlength="120"></label>
-        <label class="field wide"><span>Описание и ожидаемый результат</span><textarea id="edit-task-description" maxlength="600"></textarea></label>
+        <label class="field wide">
+          <span>Название</span>
+          <input id="edit-task-title" maxlength="120" />
+        </label>
+        <label class="field wide">
+          <span>Описание и ожидаемый результат</span>
+          <textarea id="edit-task-description" maxlength="600"></textarea>
+        </label>
         <fieldset class="tracker-icon-field wide" data-icon-picker="edit-task">
           <legend>Иконка задачи</legend>
           <div class="tracker-icon-picker" id="edit-task-icon-picker"></div>
           <div class="tracker-icon-sample" id="edit-task-icon-sample"></div>
         </fieldset>
-        <label class="field"><span>Ответственный</span><select id="edit-task-role" disabled></select></label>
-        <label class="field"><span>Приоритет</span><select id="edit-task-priority"><option value="high">Критический</option><option value="medium">Высокий</option><option value="normal">Плановый</option></select></label>
-        <label class="field"><span>Дата</span><input id="edit-task-date" type="date"></label>
-        <label class="field"><span>Срок</span><input id="edit-task-due" type="time"></label>
-        <label class="field"><span>Расчётное время, минут</span><input id="edit-task-minutes" type="number" min="5" max="480" step="5"></label>
-        <label class="field"><span>Статус</span><select id="edit-task-status"><option value="todo">К выполнению</option><option value="done">Выполнено</option><option value="failed">Не выполнено</option></select></label>
+        <label class="field">
+          <span>Ответственный</span>
+          <select id="edit-task-role" disabled></select>
+        </label>
+        <label class="field">
+          <span>Приоритет</span>
+          <select id="edit-task-priority">
+            <option value="high">Критический</option>
+            <option value="medium">Высокий</option>
+            <option value="normal">Плановый</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Дата</span>
+          <input id="edit-task-date" type="date" />
+        </label>
+        <label class="field">
+          <span>Срок</span>
+          <input id="edit-task-due" type="time" />
+        </label>
+        <label class="field">
+          <span>Расчётное время, минут</span>
+          <input id="edit-task-minutes" type="number" min="5" max="480" step="5" />
+        </label>
+        <label class="field">
+          <span>Статус</span>
+          <select id="edit-task-status">
+            <option value="todo">К выполнению</option>
+            <option value="done">Выполнено</option>
+            <option value="failed">Не выполнено</option>
+          </select>
+        </label>
       </div>
-      <label class="check-field" id="edit-task-rotation-field"><input id="edit-task-rotation" type="checkbox"><span>Разрешить переносить задачу между днями. Ответственный руководитель остаётся прежним.</span></label>
+      <label class="check-field" id="edit-task-rotation-field">
+        <input id="edit-task-rotation" type="checkbox" />
+        <span>Разрешить переносить задачу между днями. Ответственный руководитель остаётся прежним.</span>
+      </label>
       <p class="tracker-schedule-note" id="edit-task-repeat-note" hidden>Ежедневно · отдельная отметка на каждый день.</p>
       <div class="history-block">
         <div class="history-title">История изменений</div>
@@ -201,24 +378,28 @@
       </div>
     </div>
   </div>
-
-  <div class="modal-backdrop" id="revoke-completion-modal" role="dialog" aria-modal="true" aria-labelledby="revoke-completion-title">
+  <div class="modal-backdrop" id="revoke-completion-modal" role="dialog" aria-modal="true" aria-labelledby="revoke-completion-title" >
     <div class="modal">
       <div class="modal-head">
-        <div><div class="eyebrow">Контроль результата</div><h3 id="revoke-completion-title">Отменить выполнение</h3></div>
+        <div>
+          <div class="eyebrow">Контроль результата</div>
+          <h3 id="revoke-completion-title">Отменить выполнение</h3>
+        </div>
         <button class="modal-close" data-close="revoke-completion-modal" type="button">×</button>
       </div>
       <div class="modal-note" id="revoke-completion-task">Задача будет отмечена невыполненной.</div>
-      <label class="field"><span>Причина отмены</span><textarea id="revoke-completion-reason" maxlength="1000" placeholder="Например: результат отсутствует или задача фактически не выполнена"></textarea></label>
+      <label class="field">
+        <span>Причина отмены</span>
+        <textarea id="revoke-completion-reason" maxlength="1000" placeholder="Например: результат отсутствует или задача фактически не выполнена" ></textarea>
+      </label>
       <div class="modal-actions">
         <button class="btn" data-close="revoke-completion-modal" type="button">Назад</button>
         <button class="btn danger" id="confirm-revoke-completion" type="button">Отменить выполнение</button>
       </div>
     </div>
   </div>
-
   <div class="toast" id="toast" aria-live="polite"></div>
-  <script src="leadership-task-marks.js?v=1"></script>
-  <script src="leadership-tasks-preview.js?v=20261203-1"></script>
+<script src="leadership-task-marks.js?v=1"></script>
+<script src="leadership-tasks-preview.js?v=4"></script>
 </body>
 </html>

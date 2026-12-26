@@ -202,32 +202,22 @@ test('late load events of removed frames cannot overwrite the current layout',()
   assert.equal(h.get('module-loading').hidden,true);
 });
 
-test('layout rules keep back and reload controls accessible and version their assets',()=>{
+test('shell styles retain accessible module controls and independent docks',()=>{
   const html=read('app.html'),css=read('admin-app.css');
   assert.match(html,/id="module-expand"[^>]+aria-pressed="false"[^>]+aria-controls="module-container"/);
-  assert.match(html,/admin-app\.css\?v=20261129-2/);assert.match(html,/admin-app\.js\?v=20261221-2/);assert.match(html,/admin-app-model\.js\?v=20261128-3/);
+  for(const name of ['ui/system.css','admin-app.css','admin-app-model.js','admin-app.js','motion/field.js'])assert.ok(html.includes(name+'?v='));
   assert.ok(html.indexOf('admin-app-viewport.js')<html.indexOf('src="admin-app.js'));
-  assert.match(css,/body\.module-open\{--app-header:0px\}/);
-  assert.match(css,/\.module-open \.app-header\{display:none\}/);
-  assert.match(css,/body\.module-expanded\{--app-dock:0px\}/);
-  assert.match(css,/body\.module-own-dock\{--app-dock:0px\}/);
-  assert.match(css,/\.module-own-dock \.app-dock\{display:none\}/);
-  assert.match(css,/@media\(pointer:coarse\)\{\.module-open \.module-toolbar \.icon-button\{width:40px;min-height:40px\}/);
+  assert.match(css,/\.module-open \.app-header,\.module-expanded \.app-dock,\.module-own-dock \.app-dock\{display:none/);
+  assert.match(css,/\.module-expanded,\.module-own-dock\{--dock:0px/);
   assert.doesNotMatch(css,/#module-(?:back|reload)\s*\{[^}]*display:none/);
-});
-
-test('dock snow is seasonal, non-interactive and uses different shapes on its rim',()=>{
-  const css=read('admin-app.css');
-  assert.match(css,/html\[data-ac-winter\] \.app-dock::before,\s*html\[data-ac-winter\] \.app-dock::after\{[^}]*position:absolute;[^}]*pointer-events:none/);
-  assert.match(css,/html\[data-ac-winter\] \.app-dock::before\{[^}]*clip-path:var\(--winter-bank\)/);
-  assert.match(css,/html\[data-ac-winter\] \.app-dock::after\{[^}]*clip-path:var\(--winter-broken\)/);
 });
 
 test('the home mark and task callout use the themed shell without granting task access',()=>{
   const h=harness();
   h.app.showView('home');
   const main=h.get('app-main');
-  assert.match(main.innerHTML,/class="home-brand"[^>]*><img src="yaroslavl-black-russia\.svg\?v=20261119-1"/);
+  assert.match(read("app.html"), /class="wordmark" src="yaroslavl-black-russia\.svg\?v=/);
+  assert.match(main.innerHTML, /data-contours="hero"/);
   assert.match(main.innerHTML,/class="home-feature" data-section="additional-tasks"/);
   h.app.state.data.sections.find(section=>section.id==='additional-tasks').allowed=false;
   h.app.showView('home');

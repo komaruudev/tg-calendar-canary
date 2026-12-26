@@ -11,7 +11,7 @@
   function leaveDecision(){try{return model.leaveDecision(state.frame?.contentWindow?.AdminControlEmbed?.getLeaveState());}catch{return 'allow';}}
   function guarded(action){const decision=leaveDecision();if(decision==='busy'){toast('Дождитесь завершения текущей операции.');return;}if(decision==='confirm'){if(!$('leave-dialog').open){leaveAction=action;$('leave-dialog').showModal();}return;}action();}
   const paths={
-    home:'M3 10 12 3l9 7v10H7V10m3 10v-7h4v7',user:'M20 21a8 8 0 0 0-16 0m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    diagonal:'M5 19 19 5M6 5h13v13',home:'M3 10 12 3l9 7v10h-6v-7H9v7H3z',user:'M20 21a8 8 0 0 0-16 0m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
     users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M13 3a4 4 0 0 1 0 8M11 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
     layout:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
     sparkles:'m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Zm7 0v4m-2-2h4',
@@ -73,7 +73,13 @@
   }
   function closeFrame({keepExpanded=false}={}){clearTimeout(frameTimer);frameTimer=null;if(state.frame){try{state.frame.contentWindow?.AdminControlEmbed?.dispose();}catch{}state.frame.remove();state.frame=null;}$('module-container').replaceChildren();$('module-view').hidden=true;state.section=null;state.moduleURL=null;setModuleDock(null);if(!keepExpanded){setModuleExpanded(false);viewport.leave();}document.body.classList.remove('module-open');}
   function lockSection(section){$('access-title').textContent=section?.title||'Раздел закрыт';$('access-reason').textContent=section?.reason||'Доступ к разделу не выдан вашей должности.';$('access-dialog').showModal();}
-  function tool(section){return `<button type="button" class="tool ${section.allowed?'':'locked'}" data-section="${esc(section.id)}"><span class="tool-top"><span class="tool-icon">${icon(section.icon)}</span><span class="tool-hint">${section.allowed?icon('arrow-right'):`${icon('lock')} Закрыт`}</span></span><b>${esc(section.title)}</b><small>${esc(section.description)}</small></button>`;}
+  function tool(section){
+    const access=section.allowed?icon('diagonal'):`${icon('lock')} Закрыт`;
+    return `<button class="tool surface ${section.allowed?'':'locked'}" data-section="${esc(section.id)}">
+      <span class="tool-icon">${icon(section.icon)}</span><span class="tool-hint">${access}</span>
+      <b>${esc(section.title)}</b><small>${esc(section.description)}</small>
+    </button>`;
+  }
   function listRow(title,description,glyph,attrs){return `<button type="button" class="list-row" ${attrs}><span class="tool-icon">${icon(glyph)}</span><span class="row-copy"><b>${esc(title)}</b><small>${esc(description)}</small></span>${icon('chevron')}</button>`;}
   function roleBadge(){return `<span class="role-badge">${icon('shield')}${esc(state.data.viewer.is_master?'Master ID':state.data.viewer.role_title)}</span>`;}
   function home(){
@@ -82,10 +88,17 @@
     const tasks=available.find(s=>s.id==='additional-tasks');
     const featured=model.pinned(state.data.sections,state.data.preferences.pinned_sections);
     const recent=state.recent.map(id=>available.find(s=>s.id===id)).filter(Boolean).slice(0,3);
-    return `<h1 class="home-brand" aria-label="Центр управления · BLACK RUSSIA"><img src="yaroslavl-black-russia.svg?v=20261119-1" width="1200" height="216" alt="BLACK RUSSIA"></h1>
-      ${tasks?`<button type="button" class="home-feature" data-section="${esc(tasks.id)}"><span class="tool-icon">${icon(tasks.icon)}</span><span class="row-copy"><b>Задания и награды</b><small>${esc(tasks.title)}</small></span><span class="home-feature-arrow">${icon('arrow-right')}</span></button>`:''}
-      <section class="home-intro"><button type="button" class="welcome" data-view="profile"><span class="avatar" data-avatar></span><span><b>${esc(viewer.nickname||[viewer.first_name,viewer.last_name].filter(Boolean).join(' ')||'Личный кабинет')}</b><small>${esc(viewer.role_title)}</small></span></button><span class="intro-meta"><i></i> Доступно разделов: ${available.length}</span></section>
-      <div class="section-head quick-head"><h2>Быстрый переход</h2><div class="quick-actions"><button type="button" class="text-button" data-view="quick-links" aria-label="Настроить закрепы">${icon('sliders')} Настроить</button><button type="button" class="text-button" data-view="catalog">Все разделы ${icon('arrow-right')}</button></div></div>
+    const name=viewer.nickname||[viewer.first_name,viewer.last_name].filter(Boolean).join(' ')||'Личный кабинет';
+    return `<section class="welcome surface">
+      <canvas data-contours="hero" aria-hidden="true"></canvas>
+      <div class="welcome-copy">
+        <button data-view="profile" class="role-badge">${icon('shield')}${esc(viewer.role_title)}</button>
+        <h1>${esc(name)}</h1>
+        <p>Доступно разделов <strong>${available.length}</strong></p>
+        ${tasks?`<button class="home-feature" data-section="${esc(tasks.id)}">${icon('sparkles')} Задания и награды ${icon('arrow-right')}</button>`:''}
+      </div>
+    </section>
+    <div class="section-head quick-head"><h2>Быстрый переход</h2><div class="quick-actions"><button type="button" class="text-button" data-view="quick-links" aria-label="Настроить закрепы">${icon('sliders')} Настроить</button><button type="button" class="text-button" data-view="catalog">Все разделы ${icon('arrow-right')}</button></div></div>
       ${featured.length?`<div class="tool-grid" id="quick-grid">${featured.map(tool).join('')}</div>`:'<p class="empty">Пока нет закрепов. Добавьте нужные разделы в настройках.</p>'}
       ${recent.length?`<div class="section-head"><h2>Недавно открытые</h2></div><div class="list-group">${recent.map(s=>listRow(s.title,s.description,s.icon,`data-section="${esc(s.id)}"`)).join('')}</div>`:''}
       <p class="home-note">${icon('lock')} Настройки системы доступны только Master ID.</p>`;
@@ -94,7 +107,7 @@
   function renderCatalogResults(){const rows=model.filter(state.data.sections,{group:state.group,search:state.search});$('catalog-results').innerHTML=rows.length?Object.entries(model.GROUPS).map(([id,title])=>{const selected=rows.filter(s=>s.group===id);return selected.length?`<section class="catalog-group"><h2>${title}</h2><div class="tool-grid">${selected.map(tool).join('')}</div></section>`:'';}).join(''):'<p class="empty">По вашему запросу ничего не найдено.</p>';}
   function preferenceRow(key,title,description,glyph){const checked=state.data.preferences[key]===true;return `<button type="button" class="list-row" role="switch" aria-checked="${checked}" data-preference="${key}" ${!state.data.preferences_available||state.preferenceBusy?'disabled':''}><span class="tool-icon">${icon(glyph)}</span><span class="row-copy"><b>${title}</b><small>${description}</small></span><span class="switch" aria-hidden="true"></span></button>`;}
   function preferences(){return `${!state.data.preferences_available?'<p class="preference-warning">Настройки профиля временно не загрузились. Изменение выключено, чтобы не перезаписать сохранённые значения.</p>':''}<div class="list-group">${preferenceRow('task_notifications','Дополнительные задания','Результаты проверок, прогресс и повышение уровня','sparkles')}${preferenceRow('norm_notifications','Сокращённый норматив','Личные уведомления о включении и отмене','bell')}${preferenceRow('reduce_motion','Уменьшить движение','Без анимации переходов и появления элементов','waves')}</div><p class="preference-note">Служебные ответы, обязательные сообщения безопасности и работа с заявлениями не отключаются. Эти переключатели не меняют ваши доступы.</p>`;}
-  function profile(){const v=state.data.viewer;return `<section class="profile-hero"><div class="avatar" data-avatar></div><h1>${esc(v.nickname||[v.first_name,v.last_name].filter(Boolean).join(' ')||'Личный кабинет')}</h1>${v.username?`<p>@${esc(v.username)}</p>`:''}${roleBadge()}<small>Telegram ID: ${v.telegram_id}</small></section><div class="profile-content"><div class="list-group">${listRow('Моя статистика','Личные показатели и норматив','chart','data-section="my-statistics"')}${listRow('Дополнительные задания','Бонусный баланс и история','sparkles','data-section="additional-tasks"')}${listRow('Все разделы','Каталог доступных и закрытых инструментов','layout','data-view="catalog"')}${v.is_master?listRow('Настройки системы','Нормативы, видимость и журнал','sliders','data-settings'):''}</div><div class="section-head"><h2>Личные настройки</h2></div><div class="list-group">${listRow('Закрепы на главной','Выберите разделы для быстрого перехода','pin','data-view="quick-links"')}</div>${preferences()}<p class="profile-footer">ADMIN CONTROL · YAROSLAVL 68</p></div>`;}
+  function profile(){const v=state.data.viewer;return `<section class="profile-hero"><div class="avatar" data-avatar></div><h1>${esc(v.nickname||[v.first_name,v.last_name].filter(Boolean).join(' ')||'Личный кабинет')}</h1>${v.username?`<p>@${esc(v.username)}</p>`:''}${roleBadge()}<small>Telegram ID: <code>${esc(v.telegram_id)}</code></small></section><div class="profile-content"><div class="list-group">${listRow('Моя статистика','Личные показатели и норматив','chart','data-section="my-statistics"')}${listRow('Дополнительные задания','Бонусный баланс и история','sparkles','data-section="additional-tasks"')}${listRow('Все разделы','Каталог доступных и закрытых инструментов','layout','data-view="catalog"')}${v.is_master?listRow('Настройки системы','Нормативы, видимость и журнал','sliders','data-settings'):''}</div><div class="section-head"><h2>Личные настройки</h2></div><div class="list-group">${listRow('Закрепы на главной','Выберите разделы для быстрого перехода','pin','data-view="quick-links"')}</div>${preferences()}<p class="profile-footer">Admin Control · ${esc(state.data.server.name)} ${esc(state.data.server.number)}</p></div>`;}
   function notifications(){return `<div class="profile-content"><p class="eyebrow">Личные настройки</p><h1 class="page-heading">Уведомления</h1><p class="page-description">Управляйте необязательными личными сообщениями и эффектами интерфейса.</p>${preferences()}</div>`;}
   function savedPins(){const value=state.data.preferences.pinned_sections;return Array.isArray(value)?value.slice():null;}
   function canEditPins(){return state.data.preferences_available&&Object.hasOwn(state.data.preferences,'pinned_sections')&&!state.preferenceBusy;}
@@ -139,7 +152,7 @@
     highlight.style.transform=`translateX(${index*100}%)`;
   }
   function updateNativeBack(show){try{if(show)tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
-  function showView(view){if(!state.data)return;closeFrame();state.view=['home','profile','notifications','catalog','quick-links'].includes(view)?view:'home';$('app-main').hidden=false;$('app-main').classList.remove('enter');$('app-main').innerHTML=state.view==='home'?home():state.view==='profile'?profile():state.view==='notifications'?notifications():state.view==='quick-links'?quickLinks():catalog();if(state.view==='catalog')renderCatalogResults();if(state.view==='quick-links'){state.pinDraft=savedPins();renderPinEditor();}avatars();void $('app-main').offsetWidth;$('app-main').classList.add('enter');updateDock(['notifications','quick-links'].includes(state.view)?'profile':state.view);updateNativeBack(state.view!=='home');window.scrollTo({top:0,behavior:'instant'});}
+  function showView(view){if(!state.data)return;closeFrame();state.view=['home','profile','notifications','catalog','quick-links'].includes(view)?view:'home';$('app-main').hidden=false;$('app-main').classList.remove('enter');$('app-main').innerHTML=state.view==='home'?home():state.view==='profile'?profile():state.view==='notifications'?notifications():state.view==='quick-links'?quickLinks():catalog();if(state.view==='catalog')renderCatalogResults();if(state.view==='quick-links'){state.pinDraft=savedPins();renderPinEditor();}avatars();window.Obsidian?.refresh();void $('app-main').offsetWidth;$('app-main').classList.add('enter');updateDock(['notifications','quick-links'].includes(state.view)?'profile':state.view);updateNativeBack(state.view!=='home');window.scrollTo({top:0,behavior:'instant'});}
   function resolveTarget(raw){return model.target(raw,state.data.sections,base,state.data.viewer);}
   function moduleBack(){try{const dialog=state.frame?.contentDocument?.querySelector('dialog[open]');if(dialog){dialog.close();return;}}catch{}guarded(()=>{if(state.moduleURL){const current=new URL(state.moduleURL);if(current.pathname.endsWith('/dashboard.html')&&current.searchParams.has('admin_id')&&state.data?.sections.some(s=>s.id==='administration'&&s.allowed)){void openSection('administration').catch(e=>toast(e.message));return;}}showView('catalog');});}
   function frameError(text){closeFrame();$('app-main').hidden=false;$('app-main').replaceChildren();const panel=document.createElement('div');panel.className='module-error';panel.textContent=text;const button=document.createElement('button');button.type='button';button.className='primary-button';button.textContent='К разделам';button.addEventListener('click',()=>showView('catalog'));panel.append(document.createElement('br'),button);$('app-main').append(panel);}
@@ -234,8 +247,9 @@
   window.addEventListener('beforeunload',event=>{if(leaveDecision()!=='allow'){event.preventDefault();event.returnValue='';}});
   for(const id of ['close-access','confirm-access'])$(id).addEventListener('click',()=>$('access-dialog').close());
   $('access-dialog').addEventListener('click',event=>{if(event.target===$('access-dialog'))$('access-dialog').close();});
-  tg?.ready();tg?.expand();try{tg?.setHeaderColor?.('#08080a');tg?.setBackgroundColor?.('#08080a');tg?.setBottomBarColor?.('#08080a');}catch{}
+  tg?.ready();tg?.expand();try{tg?.setHeaderColor?.('#050505');tg?.setBackgroundColor?.('#050505');tg?.setBottomBarColor?.('#050505');}catch{}
   tg?.onEvent?.('backButtonClicked',()=>{if($('leave-dialog').open){$('leave-dialog').close();return;}if($('access-dialog').open){$('access-dialog').close();return;}if(state.view==='module')moduleBack();else showView(state.view==='quick-links'?'profile':'home');});
   window.addEventListener('pagehide',()=>{bootstrapRequest?.abort();closeFrame();viewport.destroy();clearTimeout(toastTimer);});
+  window.Obsidian?.refresh();
   initIcons();void bootstrap();
 })();

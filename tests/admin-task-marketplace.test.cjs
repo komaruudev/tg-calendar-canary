@@ -71,8 +71,8 @@ test('leadership entry retry reuses one idempotency key', () => {
 test('take confirmation does not show an unnecessary comment field', () => {
   assert.match(script, /\$\('#reason-wrap'\)\.hidden = !reason/);
   assert.match(script, /title:'Взять задание\?'[^\n]+confirm:'Взять'/);
-  assert.match(css, /\[hidden\]\{display:none!important\}/);
-  assert.match(html, /admin-task-marketplace\.css\?v=20261119-1/);
+  assert.match(fs.readFileSync(path.join(__dirname,"../ui/system.css"),"utf8"), /\[hidden\][^{]*\{display:none!important\}/);
+  assert.match(html, /admin-task-marketplace\.css\?v=1/);
 });
 
 test('task levels show XP progress and are configurable by master', () => {
@@ -100,15 +100,15 @@ test('master can define and edit exact instructions for every task', () => {
 test('admin task cards do not expose internal verification mode labels', () => {
   const source = script.match(/function templateCard[\s\S]*?\n  }/)[0];
   assert.doesNotMatch(source, /typeLabel\(/);
-  assert.match(html, /admin-task-marketplace\.js\?v=20261221-2/);
+  assert.match(html, /admin-task-marketplace\.js\?v=4/);
 });
 
-test('hot cards use custom content, hide the player until take, and keep sparks running', () => {
-  const urgentCss = fs.readFileSync(path.join(__dirname, '../admin-task-marketplace-urgent.css'), 'utf8');
+test('hot cards use custom content, hide the player until take, and isolate their decoration from controls', () => {
+  const urgentCss = fs.readFileSync(path.join(__dirname, '../admin-task-marketplace.css'), 'utf8');
   assert.match(html, /id="create-urgent"/);
   assert.match(html, /id="create-player"/);
-  assert.match(urgentCss, /animation:hot-border-spark [^;{}]+infinite/);
-  assert.match(urgentCss, /prefers-reduced-motion:reduce/);
+  assert.match(urgentCss, /\.hot-sparks\{[^}]*pointer-events:none/);
+  assert.match(fs.readFileSync(path.join(__dirname,"../ui/system.css"),"utf8"), /prefers-reduced-motion:reduce/);
   const source = ['templateCard', 'urgentAssignmentDetails', 'urgentBadge'].map(name =>
     script.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n  }`))[0]).join('\n');
   const context = {

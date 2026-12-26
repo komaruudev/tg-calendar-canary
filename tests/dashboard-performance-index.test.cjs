@@ -15,9 +15,9 @@ test('dashboard shows the index composition and a separate help rating card', ()
   assert.match(html, /performance-fill-discipline/);
   assert.match(html, /performance-fill-violations/);
   assert.match(html, /id="performance-zone-badge">Нет данных/);
-  assert.match(html, /performance-card\.zone-green/);
-  assert.match(html, /performance-card\.zone-yellow/);
-  assert.match(html, /performance-card\.zone-red/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/dashboard.css'),'utf8'), /performance-card\.zone-green/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/dashboard.css'),'utf8'), /performance-card\.zone-yellow/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/dashboard.css'),'utf8'), /performance-card\.zone-red/);
   assert.doesNotMatch(html, /Основано на .*оценк/);
 });
 

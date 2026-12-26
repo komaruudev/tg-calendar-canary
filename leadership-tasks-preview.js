@@ -884,7 +884,7 @@
     const line = actualPoints.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
     const area = actualPoints.length ? `${line} L ${actualPoints[actualPoints.length - 1].x} 174 L ${actualPoints[0].x} 174 Z` : '';
     document.getElementById('progress-chart').innerHTML = `<svg viewBox="0 0 640 210" role="img" aria-label="Прогресс по дням недели">
-      <defs><linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa887" stop-opacity=".28"/><stop offset="1" stop-color="#3aa887" stop-opacity=".02"/></linearGradient></defs>
+      <defs><linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>
       ${[24, 74, 124, 174].map(y => `<line class="chart-grid" x1="36" y1="${y}" x2="602" y2="${y}"/>`).join('')}
       ${area ? `<path class="chart-area" d="${area}"/><path class="chart-line" d="${line}"/>` : ''}
       ${points.map(point => `<text class="chart-label" x="${point.x}" y="196" text-anchor="middle">${DAY_SHORT[point.index]}</text>${point.value === null ? `<text class="chart-value" x="${point.x}" y="166" text-anchor="middle">—</text>` : `<circle class="chart-point" cx="${point.x}" cy="${point.y}" r="4"/><text class="chart-value" x="${point.x}" y="${Math.max(15, point.y - 10)}" text-anchor="middle">${point.value}%</text>`}`).join('')}

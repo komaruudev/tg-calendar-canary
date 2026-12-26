@@ -102,10 +102,10 @@ test('protected player provides compact auto-hiding controls and an explicit ret
   assert.match(markup, /data-video-toggle/);
   assert.match(markup, /data-video-track/);
   assert.match(markup, /data-video-mute/);
-  assert.match(html, /native-video-fallback \.video-fullscreen-controls\{[^}]*display:grid/);
-  assert.match(html, /video-controls-hidden \.video-fullscreen-controls[^}]*\{opacity:0/);
-  assert.match(html, /grid-template-columns:36px minmax\(100px,1fr\) 36px/);
-  assert.match(html, /first-watch-detail\{display:none\}/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/training.css'),'utf8'), /native-video-fallback \.video-fullscreen-controls\{[^}]*display:grid/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/training.css'),'utf8'), /video-controls-hidden \.video-fullscreen-controls[^}]*\{opacity:0/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/training.css'),'utf8'), /grid-template-columns:36px minmax\(100px,1fr\) 36px/);
+  assert.match(fs.readFileSync(path.join(__dirname,'../ui/training.css'),'utf8'), /first-watch-detail\{display:none\}/);
 });
 
 test('fullscreen stays inside the Mini App instead of opening auto-hiding native UI', async () => {

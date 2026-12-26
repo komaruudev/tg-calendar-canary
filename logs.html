@@ -1,120 +1,95 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="module">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08080a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Логи · Admin Control BOT</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <style>
-    :root { --bg:var(--ac-bg); --card:var(--ac-surface); --line:var(--ac-line); --text:var(--ac-text); --sub:var(--ac-muted); --blue:#38bdf8; --green:#10b981; --yellow:#f59e0b; --red:#fb7185; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
-    main { max-width:780px; padding:16px; margin:0 auto; }
-    .hero,.summary,.entry,.empty,.error { background:var(--card); border:1px solid var(--line); border-radius:16px; }
-    .hero { padding:18px; margin-bottom:14px; }
-    .eyebrow { color:var(--blue); font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
-    h1 { margin:7px 0 0; font-size:23px; line-height:1.1; }
-    .subtitle { margin:9px 0 0; color:var(--sub); font-size:13px; line-height:1.45; }
-    .summary { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:13px 14px; margin-bottom:14px; }
-    .summary-label { color:var(--sub); font-size:12px; }
-    .summary-value { margin-top:4px; font-size:21px; font-weight:800; color:var(--blue); }
-    .summary-note { max-width:210px; color:var(--sub); font-size:11px; line-height:1.4; text-align:right; }
-    .controls { display:grid; gap:10px; margin-bottom:14px; }
-    #search { width:100%; min-height:45px; padding:12px 13px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:12px; outline:none; font-size:14px; }
-    #search:focus { border-color:rgba(255, 133, 133, 0.75); }
-    .filters { display:flex; gap:7px; overflow-x:auto; padding:2px 0; scrollbar-width:none; }
-    .filter { flex:none; padding:8px 11px; border:1px solid var(--line); border-radius:10px; color:var(--sub); background:var(--card); font-size:12px; cursor:pointer; }
-    .filter.active { color:var(--blue); border-color:rgba(255, 133, 133, 0.75); background:rgba(216, 14, 14, 0.08); }
-    .filter.problem.active { color:var(--red); border-color:rgba(251,113,133,.72); background:rgba(251,113,133,.08); }
-    .count { margin-left:4px; color:var(--text); font-weight:800; }
-    .control-label { margin:3px 2px -3px; color:var(--sub); font-size:11px; }
-    .result-title { margin:2px 2px 9px; color:var(--sub); font-size:12px; }
-    #list { display:grid; gap:9px; padding-bottom:12px; }
-    .entry { padding:13px; border-left:3px solid var(--blue); cursor:pointer; transition:border-color .16s ease, background .16s ease; }
-    .entry:active { background:rgba(255,255,255,.025); }
-    .entry[data-category="Заявки"] { border-left-color:var(--yellow); }
-    .entry[data-category="Обзвоны"] { border-left-color:var(--green); }
-    .entry[data-category="Жалобы"] { border-left-color:var(--red); }
-    .entry[data-category="Скорость ответа"] { border-left-color:#a78bfa; }
-    .entry[data-category="Команды"] { border-left-color:#f97316; }
-    .entry-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-    .category { color:var(--blue); font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
-    .status { margin-left:7px; padding:3px 7px; border:1px solid var(--line); border-radius:999px; color:var(--sub); font-size:10px; font-weight:750; white-space:nowrap; }
-    .status-confirmed { color:var(--green); border-color:rgba(52,211,153,.34); background:rgba(52,211,153,.07); }
-    .status-pending { color:var(--yellow); border-color:rgba(250,204,21,.34); background:rgba(250,204,21,.07); }
-    .status-rejected,.status-cancelled { color:var(--red); border-color:rgba(251,113,133,.34); background:rgba(251,113,133,.07); }
-    .timestamp { flex:none; color:var(--sub); font-size:11px; white-space:nowrap; }
-    .action { margin-top:6px; font-size:15px; font-weight:720; line-height:1.32; }
-    .actor { display:inline; margin:8px 0 0; padding:0; color:var(--sub); background:none; border:0; font:inherit; font-size:12px; line-height:1.4; overflow-wrap:anywhere; cursor:pointer; text-align:left; }
-    .actor:hover { color:var(--blue); }
-    .entry-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:9px; }
-    .expand-hint { color:var(--sub); font-size:11px; }
-    .chevron { color:var(--blue); font-size:15px; transition:transform .16s ease; }
-    .entry.open .chevron { transform:rotate(180deg); }
-    .details { display:none; margin-top:12px; padding-top:11px; border-top:1px solid var(--line); }
-    .entry.open .details { display:block; }
-    .detail-row { display:grid; grid-template-columns:1fr; gap:3px; padding:7px 0; color:#d6d4d7; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
-    .detail-row + .detail-row { border-top:1px solid rgba(148,163,184,.1); }
-    .details-empty { color:var(--sub); font-size:12px; }
-    .empty,.error { padding:25px 17px; color:var(--sub); line-height:1.45; text-align:center; }
-    .error strong { display:block; margin-bottom:7px; color:var(--red); }
-    #loading { padding:54px 20px; color:var(--sub); text-align:center; font-size:14px; }
-    body{background-color:var(--bg);background-image:linear-gradient(rgba(119,140,163,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(119,140,163,.055) 1px,transparent 1px),radial-gradient(900px 420px at 100% -120px,rgba(216, 14, 14, 0.12),transparent 65%);background-size:28px 28px,28px 28px,auto}.ui-block-disabled{display:none!important}
-  </style>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body>
-  <main>
-    <div id="loading">Загружаю журнал…</div>
-    <section id="content" hidden>
-      <header class="hero">
-        <div class="eyebrow">Admin Control BOT</div>
-        <h1>Логи</h1>
-        <p class="subtitle">Все зафиксированные действия, сгруппированные по категориям. Личные тексты сообщений в журнал не попадают.</p>
+<body data-page="logs">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю журнал…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Логи</h1>
+          <p>Все зафиксированные действия, сгруппированные по категориям. Личные тексты сообщений в журнал не попадают.</p>
+        </div>
+        <div class="page-meta"></div>
       </header>
-      <section class="summary" data-ui-block="summary" aria-label="Сводка журнала">
-        <div><div class="summary-label">Событий в выборке</div><div class="summary-value" id="total">0</div></div>
-        <div class="summary-note">Время новых событий указывается по Москве (МСК).</div>
+      <section class="summary measures" data-ui-block="summary" aria-label="Сводка журнала">
+        <div class="metric-tile">
+          <div class="summary-label">Событий в выборке</div>
+          <div class="summary-value" id="total">0</div>
+        </div>
+        <div class="summary-note metric-tile">Время новых событий указывается по Москве (МСК).</div>
       </section>
-      <section class="controls" data-ui-block="filters">
-        <input id="search" type="search" autocomplete="off" placeholder="Поиск по нику, ID или событию">
-        <div class="control-label">Категория</div>
-        <div class="filters" role="tablist" aria-label="Категории">
-          <button class="filter active" data-category="all" type="button">Все <span class="count" id="count-all">0</span></button>
-          <button class="filter" data-category="Запуски" type="button">Запуски <span class="count" id="count-starts">0</span></button>
-          <button class="filter" data-category="Заявки" type="button">Заявки <span class="count" id="count-requests">0</span></button>
-          <button class="filter" data-category="Обзвоны" type="button">Обзвоны <span class="count" id="count-calls">0</span></button>
-          <button class="filter" data-category="Жалобы" type="button">Жалобы <span class="count" id="count-complaints">0</span></button>
-          <button class="filter" data-category="Настройки" type="button">Настройки <span class="count" id="count-settings">0</span></button>
-          <button class="filter" data-category="Команды" type="button">Команды <span class="count" id="count-commands">0</span></button>
-          <button class="filter" data-category="Скорость ответа" type="button">Скорость <span class="count" id="count-speed">0</span></button>
-        </div>
-        <div class="control-label">Статус</div>
-        <div class="filters" role="tablist" aria-label="Статусы">
-          <button class="filter active" data-status="all" type="button">Все статусы</button>
-          <button class="filter" data-status="confirmed" type="button">Подтверждённые</button>
-          <button class="filter" data-status="pending" type="button">Ожидают</button>
-          <button class="filter" data-status="rejected" type="button">Отклонённые</button>
-          <button class="filter" data-status="cancelled" type="button">Отменённые</button>
-          <button class="filter problem" data-status="problem" type="button">Проблемные</button>
-        </div>
-        <div class="control-label">Период</div>
-        <div class="filters" role="tablist" aria-label="Период">
-          <button class="filter active" data-period="all" type="button">Всё время</button>
-          <button class="filter" data-period="today" type="button">Сегодня</button>
-          <button class="filter" data-period="week" type="button">7 дней</button>
-        </div>
-      </section>
-      <div class="result-title" id="result-title" data-ui-block="entries"></div>
+      <div class="query-region">
+        <section class="controls filter-bar" data-ui-block="filters">
+          <input id="search" type="search" autocomplete="off" placeholder="Поиск по нику, ID или событию" aria-label="Поиск по нику, ID или событию" />
+          <div class="control-label">Категория</div>
+          <div class="filters" role="tablist" aria-label="Категории">
+            <button class="filter active" data-category="all" type="button">
+              Все
+              <span class="count" id="count-all">0</span>
+            </button>
+            <button class="filter" data-category="Запуски" type="button">
+              Запуски
+              <span class="count" id="count-starts">0</span>
+            </button>
+            <button class="filter" data-category="Заявки" type="button">
+              Заявки
+              <span class="count" id="count-requests">0</span>
+            </button>
+            <button class="filter" data-category="Обзвоны" type="button">
+              Обзвоны
+              <span class="count" id="count-calls">0</span>
+            </button>
+            <button class="filter" data-category="Жалобы" type="button">
+              Жалобы
+              <span class="count" id="count-complaints">0</span>
+            </button>
+            <button class="filter" data-category="Настройки" type="button">
+              Настройки
+              <span class="count" id="count-settings">0</span>
+            </button>
+            <button class="filter" data-category="Команды" type="button">
+              Команды
+              <span class="count" id="count-commands">0</span>
+            </button>
+            <button class="filter" data-category="Скорость ответа" type="button">
+              Скорость
+              <span class="count" id="count-speed">0</span>
+            </button>
+          </div>
+          <div class="control-label">Статус</div>
+          <div class="filters" role="tablist" aria-label="Статусы">
+            <button class="filter active" data-status="all" type="button">Все статусы</button>
+            <button class="filter" data-status="confirmed" type="button">Подтверждённые</button>
+            <button class="filter" data-status="pending" type="button">Ожидают</button>
+            <button class="filter" data-status="rejected" type="button">Отклонённые</button>
+            <button class="filter" data-status="cancelled" type="button">Отменённые</button>
+            <button class="filter problem" data-status="problem" type="button">Проблемные</button>
+          </div>
+          <div class="control-label">Период</div>
+          <div class="filters" role="tablist" aria-label="Период">
+            <button class="filter active" data-period="all" type="button">Всё время</button>
+            <button class="filter" data-period="today" type="button">Сегодня</button>
+            <button class="filter" data-period="week" type="button">7 дней</button>
+          </div>
+        </section>
+        <div class="result-title" id="result-title" data-ui-block="entries"></div>
+      </div>
+
       <section id="list" data-ui-block="entries"></section>
     </section>
   </main>
-  <script>
+<script>
     const tg = window.Telegram?.WebApp;
     const BACKEND_URL = 'https://tg-admin-bot-1k1g.onrender.com';
     const MOSCOW_TIMEZONE = 'Europe/Moscow';

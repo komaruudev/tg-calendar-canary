@@ -1,0 +1,280 @@
+{
+  "mode": "Playwright • Telegram SDK and API fixtures",
+  "sources": {
+    "admin-app-bridge.js": "f9c4a8a2be966280b6e2d66f7b1f67830fe6cee47ac2e640acbec3371ee4423d",
+    "admin-app-model.js": "d5d6bab505ee231750b0c6a2beaf0e4b1c6a06c23a3b1d084bc5b73c4f09da06",
+    "admin-app-modules.css": "f00d25b1becd520b712e22d4aad2c61f682942db2689c9131546e02aa4363bb9",
+    "admin-app-viewport.js": "476ba25eac42162960f99f519169b41caf3e11e8c9df1cb859a0ab7add3511e9",
+    "admin-app.css": "c7a62745727a982b1995014c01f8acb9c74223be0784d4ca4da010d70ca21c50",
+    "admin-app.js": "40172d83761fcacf3812d0841933323cb1ab4294db4ed4b72d426e5d4c6ec4b8",
+    "admin-overview-layout-test.html": "b5446f20c1a74d8ee68410dd85f3b559caa4add8999fc7b944672b047c584f8c",
+    "admin-overview.html": "b59db04e5a21b16fd3386b9e632bf5b342644680da7772234e32aa82c665537e",
+    "admin-stats-runtime.js": "696c787de97ee61e53fb10a5212d711f96bda58ca869d1962717deb9110d8038",
+    "admin-task-marketplace.css": "86845bc21ad75e497a2190808daf36284b367fde3a6cdb27bc4d948b9e63ba49",
+    "admin-task-marketplace.html": "92c5a9c1d65252c773e2a69cf54060d55dcb9366f55e45415e7be56267487ca8",
+    "admin-task-marketplace.js": "ddca9a2de4c24def292a88f3ec345342bc758369bb5b99e7174660b858e1cc08",
+    "app.html": "0c3410c73b03b77129702777c17160b2389007332dd4e49d419a711ddc392001",
+    "calls-calendar.html": "ea352ccc344d98e6c9eea8d8d4ad0a2971b28c0de8ceee205939d6d11be099a8",
+    "calls-statistics.html": "86675365a79f2b1bb4bd199a0c9aacc1dbd574dd39153f591572401c2ffe46f2",
+    "candidate-center.html": "c078fa6b36ed2000dce83cb9dafcc3075826ccf53a2809dd643f91fb7262bd12",
+    "complaints.html": "cd2256dee6298d6840d52dd7a4182d39c2b1d351bed1fb65574c04f47e771a63",
+    "dashboard.html": "2751854f80587c70e43dc61bfc6d327638675cffe32f42d2f9f8a21fd5a4dd6a",
+    "duties.html": "c2c8a3b46f3641f32eca96f4d3e1a906ad3961ad2724e4e829e7e9d4bfd8da8b",
+    "inactive-calendar.js": "a2a0955402a2d2e0aed711e90f2da54cd09d69b1cd35cedfdc7f6524111112e4",
+    "inactive-overview-layout-test.html": "6333e5424963b0fce71d8113b4a11865fc2c1baa11fa211214aca990441847b3",
+    "inactive-overview-test.html": "86578c3fbba02ba468eb9e252205a6f6bb7a7fb5931e3b3754ed58bb1c0b7254",
+    "inactive-overview.html": "ff13a437331badf1be4759781182cff289ae71acde01357c28eeb5be834875c5",
+    "index.html": "222c114637127a1cbd59b8facf344daa8d0d2ad348fb94f1f20e7472e91928cb",
+    "leadership-task-marks.js": "58493194b98fa9c2d16d7128563ae703c41c368bfc9f538aa4ae465856d80d31",
+    "leadership-tasks-master-preview.html": "3881dd5b82165f6dc5643f89a9f93ac1b3a0da7b127e8eeb49ddc53da88b6826",
+    "leadership-tasks-preview.html": "370fcd22430a3f29ac584311103cd2fec2ec5e4777d8c377d4b72071dea5379d",
+    "leadership-tasks-preview.js": "0f8f03d2e23dde97d8a7c9b05a144d5aaf3f02ce1287cc61b1d132d3b8f04c04",
+    "leadership-tasks-team-preview.html": "18bc2e17ccf1c5581d028e2faf4760f0c2089bc3cf2b96522dbd13781de7b184",
+    "logs.html": "5cde27d0218dd23e48167972c889e5dd68410a9c93fe5c4528b6d2658b51db6b",
+    "norm-check-lifecycle.js": "42a9a1a4d72dcc6df7e6ba97ea831cf5f685ecac81f17604aa5c3223d7e0f827",
+    "norm-check-model.js": "962369ec60e8a187e4d7995668270756c706c9734d7de95b3d58b15caa289754",
+    "norm-check.css": "3114020988aa16a7a86deb226440f177a6574a8de189b1d0e6127bf145731a84",
+    "norm-check.html": "e5456a102679e992794fa937821deb98a18d23b74e42b5182984f3f7e72dc815",
+    "norm-check.js": "4505acb54b1144d9470d1aee6abae7c356e8e3a845ac22a22a10f3aa3ed28bef",
+    "norm-settings.html": "0a31b8402937861e46b16c37e6e01c3d24c8378fe8367dc13d04c6676a3e2a47",
+    "recruitment-analytics.html": "dcaba0658275f642308210ee7f1789bc1082974d0f30e6f3b06841f00b8a4622",
+    "supervisor-payouts.js": "1878b48488f9892a440118ab916fb09a30a10f566505b9944df8b4e6edb3c126",
+    "supervisors.html": "757a103699fe75ef9a8076b3076bacefd5b725a18bc6fabf321fbdc8d550cfd1",
+    "training-api.js": "e1b7e4d0bfda9af1fce5d341790304596885960c44f8e48e9a23a9d52e88148a",
+    "training-case-branch.js": "a68df875df823b87640ab94d4e2361af956e1073c82c3154d5e38daaa2f2d9ae",
+    "training-center.html": "09dfdcefb14fc5bec6bf0af36bca40222f88c4061f9bba023c98a66cbdc6fd0d",
+    "training-curator.html": "06171caa3c9926f0720447758ceef1986e48d0a684abf5bf59df93259c50cb4a",
+    "training-editor.html": "3054f3ade69395bbc3d909985f2bb4207a101f5f1b2a131a605f11bcc2ef808c",
+    "violations.html": "aae6201b711f6f027e481ede8aaf90e6c34f609ac24e12e30cd337c177ad43c9",
+    "webapp-settings.html": "aae2512198d5c05f348ede2ac31c5c017e08c0a02c9bbd472a9704b61f0ed674",
+    "webapp-watermark.js": "b652a384a37c19edf55d1dee24583c5a253760689cafa6284a2a0161340d7754",
+    "yaroslavl-black-russia.svg": "a193247851096d77f6cea3220cc8f87b580dc377e38a2ddc4984cc3e407aad51",
+    "motion/effects.js": "d5a9d7a9c9ac41d43fa5d2cb2b6a2e81a0eb4ad01896d6429e2dd126e2f46415",
+    "motion/field.js": "fecfd99a6878cfa1b69c9f1115e5054f8d28d5d80a518e88ab237eda3cf3f2a3",
+    "motion/obsidian.png": "9b9abfcab1908e07b854f05a9ad48640070f9de1e86c66a3a78ed481e0dc8ad3",
+    "ui/dashboard.css": "88ec0eb54090a165cb8a926bd3490853c0b67e5b99cd22e62b81f8523de622b0",
+    "ui/leadership.css": "37c273304fbc2050a215d5bf91db3ed6b74313e3cfc81b3c2fef8b865f94b250",
+    "ui/modules.css": "6b44a13000013e43bf41b1ad8ee8f3cf210a37aaf4dd83621601063dfa1cfd01",
+    "ui/system.css": "181f460bc263331bdd1bf7242d39b151fb87c37829f46c587b41cc26a90dae25",
+    "ui/training.css": "52d1e3a40766bf5a11abdcc16a45dd25afe56c3fe099c6b8ac84df0fb32cf4cb",
+    "fonts/inter-cyrillic.woff2": "0d5174e53fd0f68a521bda9803aaf8a0ad223f3093c2c7a7fc3c9e261b2f47e9",
+    "fonts/inter-latin.woff2": "a2e46a1e7f9840d0f73f82010cb9acc0dd4e625de19e29b5b0ecf7ad14d27750",
+    "fonts/jetbrains-mono-cyrillic.woff2": "fd32e1a6f7fac1d8ce6b6f97e03ec3c2491349eaba52b52ad4754a4c11180bc6",
+    "fonts/jetbrains-mono-latin.woff2": "3fe4453ed73fca8f94de7261a605f10019667ed2ecc4433cd9bf8cce852c9eae"
+  },
+  "checks": [
+    "1440 bootstrap and pins",
+    "1440 calendar and history",
+    "1440 norm dirty leave",
+    "1440 task deck and search",
+    "1440 weekly activity and navigation",
+    "1440 weekly chart, activity and dock",
+    "390 bootstrap and pins",
+    "390 calendar and history",
+    "390 error and retry",
+    "390 leadership-tasks-master-preview",
+    "390 leadership-tasks-team-preview",
+    "390 norm dirty leave",
+    "390 remaining entry points",
+    "390 task deck and search",
+    "390 training-center",
+    "390 training-curator",
+    "390 training-editor",
+    "390 unauthenticated SDK and motion preference",
+    "390 weekly activity and navigation",
+    "390 weekly chart, activity and dock"
+  ],
+  "captures": [
+    {
+      "file": "tests/screenshots/activity-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "colored": 0,
+      "sha256": "5b04e786d811608da7cf3e16112cb61d38933bcffbe3d61fa148453b75e8b3d3"
+    },
+    {
+      "file": "tests/screenshots/activity-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "038ff574f3bfb8d071a45e05eb42736534ca1b732ab62239dee64a421b6df25b"
+    },
+    {
+      "file": "tests/screenshots/gate-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "dc8521b430036ffc73f887b389f7bbc8ffac4bf3d6a589a909313fc4fb68a5aa"
+    },
+    {
+      "file": "tests/screenshots/home-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "colored": 0,
+      "sha256": "c7d744228438e30e201debba99aa320abe634678eec1748d091d491c4edff7e3"
+    },
+    {
+      "file": "tests/screenshots/home-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "36a84b289c8e9e879ff36f154d0b8dc7d3d1778ac59e5bcf155995d321a8e951"
+    },
+    {
+      "file": "tests/screenshots/leadership-tasks-master-preview-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "afae18b40cf1cfd1d56e91f189b90e5249f4c9e89aafd081d003ce5ceb7e8743"
+    },
+    {
+      "file": "tests/screenshots/norm-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "colored": 0,
+      "sha256": "a445c129223f42eb4671f1adece76643cbea8a87152ce394a1bed839ecf3e099"
+    },
+    {
+      "file": "tests/screenshots/norm-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "d0bee6722db7ab43e7c26c07642188fc8568f656accb87a3c817f60daf28c452"
+    },
+    {
+      "file": "tests/screenshots/recruitment-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "1bc9d967420e2bb8ff79e4ce0faacbe1ae7c9b37efb844f5241393edc40ac406"
+    },
+    {
+      "file": "tests/screenshots/statistics-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "colored": 0,
+      "sha256": "09b57a75a5e1bda5db649fe106f6b51dc653fa50113418740a47ff9ceeff3356"
+    },
+    {
+      "file": "tests/screenshots/statistics-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "dd330dfa2aaec8558c852c8bc5bac001a9bc94405221cde46585cd2110c6c3e6"
+    },
+    {
+      "file": "tests/screenshots/tasks-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "colored": 0,
+      "sha256": "bbad96f568abb2a9e07158d1b79de970e6a88553e66ddc4530123bacd3c29013"
+    },
+    {
+      "file": "tests/screenshots/tasks-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "7fd31524bf69b7398f285257fdbfdeabe9310f2e8d95a47ccaf447ba0e127f82"
+    },
+    {
+      "file": "tests/screenshots/training-center-390.png",
+      "width": 390,
+      "height": 844,
+      "colored": 0,
+      "sha256": "38f6fdd943b5b573b1c00fcc97b0aea428b0b13f039e2b1f11e778dfdce204e3"
+    }
+  ],
+  "requests": [
+    [
+      "/api/admin/dashboard/202",
+      "POST",
+      ""
+    ],
+    [
+      "/api/admin/overview",
+      "POST",
+      ""
+    ],
+    [
+      "/api/admin/tasks",
+      "POST",
+      "bootstrap"
+    ],
+    [
+      "/api/app",
+      "POST",
+      "bootstrap"
+    ],
+    [
+      "/api/app",
+      "POST",
+      "save_preferences"
+    ],
+    [
+      "/api/calls/statistics",
+      "POST",
+      ""
+    ],
+    [
+      "/api/candidates",
+      "POST",
+      "snapshot"
+    ],
+    [
+      "/api/complaints/statistics",
+      "POST",
+      ""
+    ],
+    [
+      "/api/dashboard/101",
+      "GET",
+      ""
+    ],
+    [
+      "/api/duties/statistics",
+      "POST",
+      ""
+    ],
+    [
+      "/api/inactive/overview",
+      "POST",
+      ""
+    ],
+    [
+      "/api/logs/interactions",
+      "POST",
+      ""
+    ],
+    [
+      "/api/norms",
+      "POST",
+      "bootstrap"
+    ],
+    [
+      "/api/recruitment/analytics",
+      "POST",
+      ""
+    ],
+    [
+      "/api/supervisors",
+      "POST",
+      ""
+    ],
+    [
+      "/api/violations/statistics",
+      "POST",
+      ""
+    ],
+    [
+      "/api/webapp/settings",
+      "POST",
+      ""
+    ],
+    [
+      "/api/webapp/viewer",
+      "POST",
+      ""
+    ]
+  ],
+  "errors": []
+}

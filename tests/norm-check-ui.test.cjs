@@ -136,5 +136,5 @@ test('the published page includes the shared theme and panel without demo data',
   assert.match(html,/norm-check-model.js/);
   assert.match(html,/norm-check.js/);
   assert.doesNotMatch(html+read('norm-check.js'),/Вымышленные данные|Ivan_Ray/);
-  assert.match(read('norm-check.css'),/color-mix\(in srgb,currentColor 10%,transparent\)/);
+  assert.match(read('norm-check.css'),/\.fail \.bar i[^}]+repeating-linear-gradient/);
 });

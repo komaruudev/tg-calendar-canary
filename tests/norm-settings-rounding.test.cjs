@@ -17,8 +17,8 @@ test('norm settings round every configurable metric before display and save', ()
 test('master can edit partial thresholds for every role', () => {
   assert.match(html, /partial_reports_deficit/);
   assert.match(html, /partial_minutes_deficit/);
-  assert.match(html, /Натяг<br>репортов/);
-  assert.match(html, /Натяг<br>минут/);
+  assert.match(html, /Натяг\s*<br\s*\/?\s*>\s*репортов/);
+  assert.match(html, /Натяг\s*<br\s*\/?\s*>\s*минут/);
   assert.match(html, /action:'save_rules'/);
 });
 

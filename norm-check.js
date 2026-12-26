@@ -17,9 +17,7 @@ function notify(s){clearTimeout(timeout);$('toast').hidden=false;$('toast').text
 function summary(){
  const eligible=roster.filter(a=>!a.locked),checked=eligible.filter(a=>a.saved),left=eligible.length-checked.length;
  const kinds=['good','extra','partial','fail'],counts=kinds.map(k=>checked.filter(a=>state(a).k===k).length);
- const decor=$('hero').querySelector('.ac-winter-banner-garland');
  $('hero').innerHTML=totals(eligible,counts,checked,kinds);
- if(decor)$('hero').append(decor);
 }
 const search=()=>`<label class="search">${icon('search')}<input type="search" aria-label="Поиск по нику" id="search" placeholder="Поиск по нику" oninput="q=this.value;renderList()"></label>`;
 const tabs=()=>`<div class="tabs">${['Все','Осталось','Проверены'].map((txt,i)=>`<button onclick="filter=${i};renderList()" class="${filter===i?'active':''}">${txt}</button>`).join('')}</div>`;
@@ -90,7 +88,7 @@ function totals(eligible,counts,checked,kinds){
 function dial(a){
  const {done,pct,k,r,mp,over}=state(a);
  const exportFailed=a.saved?.export_status==='failed';
- const marks=Array.from({length:51},(_,i)=>`<path transform="rotate(${(i-25)*3.6} 120 118)" d="M120 15v${i%5===0?21:15}" stroke="${done&&i<Math.round(pct*.51)?'currentColor':'#464448'}" stroke-linecap="round" stroke-width="3.3"/>`).join('');
+ const marks=Array.from({length:51},(_,i)=>`<path transform="rotate(${(i-25)*3.6} 120 118)" d="M120 15v${i%5===0?21:15}" stroke="${done&&i<Math.round(pct*.51)?'currentColor':'#525252'}" stroke-linecap="round" stroke-width="3.3"/>`).join('');
  return `<div class="between"><b>Итог проверки</b><small>${a.saved?'Сохранено':'Предпросмотр'}</small></div><div class="dial ${k}"><svg viewBox="0 0 240 136" fill="none" aria-hidden="true">${marks}<text x="120" y="106" fill="white" text-anchor="middle" style="font-size:43px;letter-spacing:-2px;font-weight:600">${done?pct+'%':'—'}</text></svg><h3>${!done?'Заполните показатели':k==='extra'?'Перенорма':'Норма '+labels[k].toLowerCase()}</h3></div><div class="bill"><div class="between">Репорты по факту<b>${a.v[0]!==''?r:'—'}</b></div><div class="between">За дополнительные МП<b>${a.v[2]?('+'+mp):'—'}</b></div><div class="between">За перенорму${a.multiplier>100&&!a.saved?' ×'+String(a.multiplier/100).replace('.',','):''}<b>${done?'+'+over:'—'}</b></div><div class="between sum">Итого в таблицу<b>${done?r+mp+over:'—'}</b></div></div> ${k==='partial'&&!a.saved?`<small class="note">Допустимый недобор до ${a.limits[0]} репортов и ${a.limits[1]} минут.</small>`:''}${exportFailed?'<small class="export-failed">Экспорт в таблицу не подтверждён</small>':""}${warning(a)}<div class="actions">${action(a)}</div>`
 }
 function included(a){return a&&a.admin.nickname.toLowerCase().includes(q.trim().toLowerCase())&&(filter===0||filter===1&&!a.saved&&!a.locked||filter===2&&a.saved||filter===3&&a.locked)}

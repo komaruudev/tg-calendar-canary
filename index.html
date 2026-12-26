@@ -1,248 +1,34 @@
-<!DOCTYPE html>
-<html lang="ru" data-ac-theme="module">
+<!doctype html>
+<html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Заявление на неактив</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="webapp-watermark.js" defer></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
-
-  <style>
-    :root {
-      --bg-color:var(--ac-bg);
-      --card-bg:var(--ac-surface);
-      --border-color:var(--ac-line);
-      --text-main:var(--ac-text);
-      --text-muted:var(--ac-muted);
-      --accent-color: #3182ce;
-      --accent-alpha: rgba(49, 130, 206, 0.25);
-    }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      box-sizing: border-box;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 360px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 18px;
-      box-sizing: border-box;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    .header {
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .header h1 {
-      font-size: 15px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin: 0 0 4px 0;
-      color: #ffffff;
-    }
-
-    .header p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    /* Быстрые пресеты */
-    .presets {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .preset-btn {
-      flex: 1;
-      background: #141619;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 6px 0;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .preset-btn:active {
-      background: var(--accent-color);
-      border-color: var(--accent-color);
-      color: #fff;
-    }
-
-    /* Календарь */
-    .flatpickr-calendar {
-      background: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-      margin: 0 auto;
-      width: 100% !important;
-    }
-
-    .flatpickr-months {
-      background: #141619 !important;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      margin-bottom: 10px;
-      padding: 2px 0;
-    }
-
-    .flatpickr-months .flatpickr-month {
-      color: #ffffff !important;
-      fill: #ffffff !important;
-      height: 36px !important;
-    }
-
-    .flatpickr-current-month {
-      padding-top: 6px !important;
-      font-size: 14px !important;
-    }
-
-    .flatpickr-weekdays {
-      background: transparent !important;
-      padding: 0 4px !important;
-    }
-
-    .flatpickr-weekdaycontainer {
-      max-width: 100% !important;
-      justify-content: space-around;
-    }
-
-    .flatpickr-weekday {
-      background: transparent !important;
-      color: var(--text-muted) !important;
-      font-weight: 600 !important;
-      font-size: 12px !important;
-      text-transform: uppercase;
-    }
-
-    .flatpickr-days {
-      width: 100% !important;
-    }
-
-    .dayContainer {
-      width: 100% !important;
-      min-width: 100% !important;
-      max-width: 100% !important;
-      justify-content: space-around;
-    }
-
-    .flatpickr-day {
-      color: var(--text-main) !important;
-      border-radius: 6px !important;
-      height: 36px !important;
-      line-height: 36px !important;
-    }
-
-    /* ПОЛНОСТЬЮ СКРЫВАЕМ ДНИ ДРУГИХ МЕСЯЦЕВ */
-    .flatpickr-day.prevMonthDay,
-    .flatpickr-day.nextMonthDay {
-      visibility: hidden !important;
-      pointer-events: none !important;
-    }
-
-    .flatpickr-day.selected,
-    .flatpickr-day.startRange,
-    .flatpickr-day.endRange {
-      background: var(--accent-color) !important;
-      border-color: var(--accent-color) !important;
-      color: #ffffff !important;
-      font-weight: 700;
-    }
-
-    .flatpickr-day.inRange {
-      background: var(--accent-alpha) !important;
-      box-shadow: -5px 0 0 var(--accent-alpha), 5px 0 0 var(--accent-alpha) !important;
-    }
-
-    .flatpickr-day.flatpickr-disabled {
-      color: #2e343d !important;
-      opacity: 0.3;
-    }
-
-    /* Сводка выбора */
-    .summary-box {
-      margin-top: 14px;
-      padding: 10px 12px;
-      background: #141619;
-      border: 1px dashed var(--border-color);
-      border-radius: 6px;
-      font-size: 12px;
-      display: none;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
-    .summary-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .summary-label {
-      color: var(--text-muted);
-    }
-
-    .summary-value {
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .days-count {
-      color: var(--accent-color);
-      font-weight: 700;
-    }
-    body{background-color:#171618;background-image:linear-gradient(rgba(119,140,163,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(119,140,163,.055) 1px,transparent 1px),radial-gradient(900px 420px at 100% -120px,rgba(216, 14, 14, 0.12),transparent 65%);background-size:28px 28px,28px 28px,auto}
-  </style>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
 </head>
-<body>
-
+<body data-page="index">
   <div class="container">
     <div class="header">
       <h1>Период неактива</h1>
       <p>Выберите даты в календаре или используйте быстрый выбор</p>
     </div>
 
-    <!-- Кнопки быстрого выбора -->
     <div class="presets">
       <button class="preset-btn" onclick="selectToday()">Сегодня</button>
       <button class="preset-btn" onclick="selectDays(3)">На 3 дня</button>
       <button class="preset-btn" onclick="selectDays(7)">На неделю</button>
     </div>
 
-    <!-- Контейнер календаря -->
     <div id="calendar-container"></div>
 
-    <!-- Сводка с рассчётом дней -->
     <div id="summary" class="summary-box">
       <div class="summary-row">
         <span class="summary-label">Период:</span>
@@ -254,7 +40,6 @@
       </div>
     </div>
   </div>
-
-  <script src="inactive-calendar.js?v=20261026-1"></script>
+<script src="inactive-calendar.js?v=4"></script>
 </body>
 </html>

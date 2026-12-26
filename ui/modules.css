@@ -1,0 +1,191 @@
+/* Common module frame, native forms and analytics */
+html{filter:grayscale(1)}
+.workspace-main{max-width:calc(1080px + 2 * var(--gutter));margin:auto;padding:clamp(20px,4vw,48px) var(--gutter) calc(36px + var(--safe))}
+.workspace-main,.module-body,.view.active,.query-region,.filter-bar,.list,.people,.bar-list,.records,.directions,.calls,.conductors,.attention,.staff,.days,.current,.history,.pages,.admins,.candidates,.level-list,.source-list,.rejection-list,.toolbar,.form,.stack{
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--gap)
+}
+.page-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:12px 0}
+.page-title{flex:1 1 400px}
+.page-title>p{max-width:68ch;color:#aaa;margin-top:8px;font-size:14px}
+.page-meta{display:grid;justify-items:start;gap:9px}
+.page-meta:empty,.view:not(button,.active),.custom:not(.visible),[data-page=complaints] .period-dates:not(.visible),.page:not(.open) .page-body,
+:is(.candidate,.conductor-card,.call-card):not(.expanded) .details,:is(.admin-card,.entry):not(.open) .details,
+:is([data-page=candidate-center],[data-page=webapp-settings],[data-page=norm-settings],.tracker-workspace) .toast:not(.show),
+.modal-backdrop:not(.open),.week-problem.is-empty :is(.problem-summary-label,.problem-detail-grid){display:none}
+#loading,.loader{align-content:center;text-align:center;color:#ddd;padding:12vh 0}
+#loading:empty{padding:0}
+#loading:not(:has(.error,.stats-error))::before,.spinner{
+  content:"";display:block;width:28px;height:28px;border-radius:50%;border:2px solid #fff3;border-top-color:white;margin:0 auto 15px;animation:rotate 1s linear infinite
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.modal-wrap,.modal-backdrop,.confirm-overlay{
+  position:fixed;inset:0;display:grid;place-items:center;z-index:60;padding:12px
+}
+.modal-wrap>.modal,.modal-backdrop>.modal,.confirm-card,.modal-card{
+  background:var(--matte);background-color:#101010;border:1px solid var(--edge);border-radius:22px;padding:var(--pad);width:min(560px,100%);max-height:calc(100dvh - 24px);overflow:auto
+}
+.modal>*+*,.confirm-card>*+*,.drawer-card>*+*,dialog form>*+*,.modal-card>*+*,.field+.field{margin-top:12px}
+.drawer{padding:0}.drawer-close{float:right}
+:is(.card,.panel,.hero,.workspace,.metric-tile,.profile-hero,.module-error,.stats-error){padding:var(--pad)}
+.panel-head,.section-head,.head,.top-line,.week-problem-head,.level-row-head,.compare-line,.review-batches-head,.entry-top,.entry-footer,.conductor-top,.candidate-top,.call-top,.record-top,.direction-top,.page-head,.block,.page-actions,.source-top,.rejection-top,.admin-top,.person-top,.day-top,.candidate-foot,.case-head,.history-top,.payout-row,.capacity-row,.current-row,.item,.payout-banner,.payout-recipient,.person-top,.detail-row{
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px
+}
+.panel-head,.section-head,.head,.review-batches-head{margin-bottom:16px}
+.panel-head>span,.section-head>span,.head>span,.result,.legend,.chart-legend,.period-error,.problem-detail-label,.week-problem-period,.week-problem-meta,.block-note,.page-status,.metric-label,.kpi-label,.kpi-note,.metric-note,.summary-label,.summary-note,.metric-tile>span,.insight,.insights,.person-role,.attention-detail,.admin-meta,.candidate-sub,.conductor-sub,.call-sub,.source-meta,.rejection-meta,.time-meta,.record-sub,.history-meta,.retention-note,.conversion,.compare,.step-date,.expand-hint,.caption,.actor,.meta,.timestamp,.slot-label,.status,.entry-footer,.zone,.case-date,.partial-note,.payout-note,.hint,.control-label,.panel small{
+  color:var(--silver);font-size:13px;font-weight:450
+}
+.insight,.note,.compare,.partial-note,.notice,.level-lead,.application-range,.source-insight,.payout-feedback:not(:empty),.week-problem-summary,.history-reason,.readonly-note{
+  margin-top:14px;background:var(--smoke);padding:14px;border-radius:12px
+}
+.insight strong{color:#eee}
+.measures,.summary-grid,.summary:has(>.metric),.metrics,.mini-grid,.detail-grid,.details-grid,.cohort-metrics,.retention-grid,.person-grid,.admin-stats,.problem-detail-grid,.outcome-summary,.application-summary,.detail-tags,.partial-grid,.form-grid,.mini,.mini-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:var(--gap)
+}
+.measures{grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr))}
+.metric-tile,.summary>.metric,.summary-grid>.metric{display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:114px}
+.reading,.metric-tile>b,.metric-tile>strong,.summary-value,.metric-value,.summary>.metric b,.level-lead-value,.application-stat>b,.retention-value,.small-value,.outcome-card strong,.problem-detail>b,.week-problem-title,.kpi .between>b{
+  display:block;font-size:clamp(26px,3vw,38px);font-weight:585;letter-spacing:-.055em;line-height:1.16;color:#fff;
+  background:var(--metal);background-clip:text;-webkit-text-fill-color:transparent
+}
+.analysis-grid,.access-grid,.form-grid,.form,.mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.full,.wide,.form .actions,.form button[type=submit],.analysis-grid .empty{grid-column:1/-1}
+.insights,.toolbar,.filter-bar,.period-dates,.custom,.partial-group,.payout-banner,.case-card,.history-row,.shift,.gap,.step,.cohort,.application-stat,.rejection-row,.source-row,.time,.retention-card,.direction,.capacity-row,.problem-detail,.level-row,.mini-metric,.outcome-card,.small-card,.person-metric,.detail-item,.platform-row,.person-grid .metric,.record .details,.timeline,.entry .details{
+  background:#ffffff08;border:1px solid #ffffff0f;border-radius:12px;padding:14px
+}
+.insights,.details,.custom,.history,.level-list,.case-card,.mini-grid,.detail-grid,.details-grid,.timeline,.candidate-foot,.entry-footer,.cohort-metrics,.problem-detail-grid,.person-grid,.mini,.records,.section-label,.platforms,.chart-legend,.admin-stats,.period-dates,.payout-banner,.severity,.bar,.filter-bar{margin-top:14px}
+.details{padding-top:12px;border-top:1px solid var(--line)}
+.filter-bar{gap:8px}
+.period-dates,.custom,.capacity-row,.platform-row,.source-row,.attention-row,.student,.attention-main,.metric-line,.step,.candidate-progress,.badges,.sync,.metric-row,.funnel-row,.day-body{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.period-dates,.custom{align-items:flex-end}
+:is(.period-dates,.custom)>:is(input,label),.capacity-field,.platform-name,.source-row>div:first-of-type,.attention-main,.metric-line>.metric,.main,.row-copy,.candidate-progress .step,.block-main,.page-main{flex:1 1 120px}
+:is(.panel,.card,.workspace) :is(.filter-bar,.toolbar){padding:0;background:none;border:0}
+:is(.source-name,.rejection-name,.name,.time-name,.candidate-name,.call-title,.conductor-name,.record-name,.entry .action,.person-name,.nickname,.attention-name,.page-name,.block-name,.direction-name,.event-title,.level-name,.day-date,.list-title,.result-title,.candidate .identity,.item b,.case-text){font-weight:600;letter-spacing:-.02em;font-size:16px}
+.person,.candidate,.entry,.admin-card,.call-card,.conductor-card,.day:has(.day-top),.admin,.record,.page,.event,.item,.access-card,.cohort,.week-problem{
+  text-decoration:none;background:var(--matte);border-radius:18px;border:1px solid var(--rim);border-top-color:var(--edge);padding:var(--pad);width:100%;text-align:left
+}
+button:is(.person,.entry,.admin-card,.conductor-card,.call-card,.candidate),.expand-button,.candidate-main,.entry>button,.page-head{
+  display:block;width:100%;text-align:left;white-space:normal
+}
+.expand-button,.candidate-main,.entry>button,.page-head{background:none;border:none;padding:0;border-radius:12px}
+.page-head{display:flex;flex-wrap:nowrap}
+:is(.person,.candidate,.entry,.admin-card,.call-card,.conductor-card,.attention-row)[tabindex],.entry{cursor:pointer}
+.person-top,.attention-row{flex-wrap:nowrap}
+.attention-row{width:100%;border-radius:12px;text-align:left;background:var(--smoke);padding:14px}
+.attention-main{display:grid;gap:2px}
+.avatar,.page-icon{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff24;font-weight:580;flex:none}
+.person-metric,.person-grid .metric,.metric,.mini-metric,.small-card,.detail-item,.small,.cohort-metric,.block-main,.page-main,.application-stat,.outcome-card,.payout-recipient{display:grid;gap:5px}
+.person-metric,.person-grid .metric,.mini-metric,.entry-footer,.small-card,.detail-item,.step,.metric-line,.cohort-metric,.mini,.person-grid,.metric-label{font-size:13px;color:var(--silver)}
+:is(.person-grid,.detail-item,.mini-metric,.metric-line,.mini,.cohort-metric,.platform-meta,.step,.person-metric,.small) b{font-size:16px;color:#fff}
+.person-score,.conductor-rate,.impact,.candidate .identity strong{font-weight:610;font-size:19px}
+.person-score,.badge,.impact{flex-shrink:0;max-width:48%}
+.norm-tag,.risk,.details>p,.source-name,.cases-title,.entry .action,.section-label,.status,.payout-buttons,.step-date{margin-block:8px}
+.metric-row,.funnel-row,.metric-line{justify-content:space-between}
+.metric-row>span,.funnel-row>b:first-child{flex:1}
+.track,.mini-track,.level-bar,.bar:has(>i),.bar:has(>.fill),.load-line,.distribution-track,.progress,.level-progress,.help-rating-track,.progress-bar-bg,.tracker-week-track,.platform-strip,.zone-strip{
+  display:flex;width:100%;height:7px;background:#ffffff14;border-radius:999px;overflow:hidden
+}
+:is(.track,.mini-track,.level-bar,.bar,.load-line,.distribution-track,.progress,.level-progress,.help-rating-track,.progress-bar-bg)>:is(i,span,div){display:block;height:100%;background:linear-gradient(90deg,#999,#fff);border-radius:inherit}
+.mini-track,.level-bar,.level-row-meta,.funnel-row+.funnel-row,.source-list,.step+ .step{margin-top:9px}
+.legend,.chart-legend{display:flex;gap:15px;flex-wrap:wrap;margin-block:12px}
+.legend span,.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i,.chart-legend b,.source-color,.dot,.sync i{display:inline-block;width:10px;height:10px;border-radius:50%;background:white;flex:none}
+.zone-strip,.platform-strip{height:16px;margin-block:24px 12px}
+.zone-strip i,.platform-strip i,.slot.inactive{background:#fff}
+.zone-strip .red,[data-page^=admin-overview] .legend i:not([class]),.platform-strip .unknown,.dot.unknown,.gap{
+  background:repeating-linear-gradient(130deg,#999 0 2px,#151515 2px 5px)
+}
+.zone-strip .yellow,.legend .yellow,.platform-strip .discord,.dot.discord,.slot.free,.legend .free,.chart-legend .free{background:#777}
+.platform-strip .vk,.dot.vk{background:white}
+.person-score{max-width:40%;text-align:right}
+.person-score span,.impact span{display:block;color:var(--silver);font-weight:450;font-size:12px}
+.attention-row.green .badge{background:white;color:var(--void)}
+.attention-row.green .badge::before{background:currentColor}
+.attention-row.red .badge{border:1px solid #ffffff8c;background:#111}
+.attention-row.red .badge::before{content:"!";height:auto;width:auto;border:none;font-weight:700}
+.person.red .person-score::before{content:"!";font-size:13px;border:1px solid #ffffff8c;border-radius:999px;margin-right:6px;padding:1px 6px}
+.person.green .person-score::before,.person.yellow .person-score::before{content:"";display:inline-block;width:8px;height:8px;border:1px solid white;border-radius:50%;margin-right:7px}
+.person.green .person-score::before{background:white}
+.person .open{color:#ddd;margin-top:12px;font-size:13px}
+.attention-row[data-id]{cursor:pointer}
+.feature-symbol:empty{display:none}
+#activity-gauge{margin-top:12px}
+.status.status-success{color:#050505}
+
+.legend .today,.slot.today{outline:1px solid white;outline-offset:2px}
+.gap{background-size:6px 100%;background-repeat:no-repeat}
+.pulse,.chart:has(.bar-col){display:flex;gap:6px;min-height:212px;font-size:12px;color:#bbb;text-align:center}
+.pulse-col,.bar-col{flex:1;display:grid;gap:4px;grid-template-rows:1fr auto auto}
+.pulse-bar-wrap,.bars{height:168px;display:flex;justify-content:center;align-items:end;gap:3px;background:repeating-linear-gradient(to top,#fff1 0 1px,transparent 1px 25%)}
+.pulse-bar,.bars .bar,.review-day-bar,.ta-bar{
+  width:65%;max-width:36px;border-radius:10px 10px 0 0;background:linear-gradient(#fff,#ffffff2e 80%,transparent);border-top:1px solid #fff
+}
+.pulse-value{color:white;font-weight:600}
+.bars .bar{margin:0;width:38%}.bars .free{background:repeating-linear-gradient(130deg,#777 0 2px,#333 2px 5px);border-color:#aaa}
+.schedule{display:grid;grid-template-columns:minmax(74px,1fr) repeat(7,minmax(15px,.32fr));align-items:center;gap:8px;text-align:center}
+.schedule .name{text-align:left;font-size:13px}
+.schedule .day,.week{color:#aaa;font-size:11px}
+.slot{display:block;height:22px;background:#ffffff0b;border-radius:10px}
+.review-batches{margin-top:24px}
+.review-batches-head{align-items:baseline}
+.review-batches-head>span{font-size:13px;color:var(--silver)}
+.review-chart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-block:28px 14px}
+.review-axis,.review-day{display:flex;flex-direction:column;justify-content:space-between;text-align:center;gap:6px;font-size:12px;color:#bbb}
+.review-axis{height:180px;margin-top:20px}
+.review-scroll{overflow:auto}
+.review-series{list-style:none;padding:20px 0 6px;display:grid;grid-template-columns:repeat(var(--review-days),minmax(40px,1fr))}
+.review-day-plot{height:180px;display:flex;align-items:end;justify-content:center;background:repeating-linear-gradient(to top,#fff2 0 1px,transparent 1px calc(100% / var(--review-steps)));position:relative}
+.review-day-bar{height:var(--review-height)}
+.application-stat strong{font-size:26px;letter-spacing:-.04em}
+.application-stat.primary{background:#ffffff10;color:white;border:1px solid #fff3;box-shadow:none}
+.application-stat .note{padding:0;margin:0;background:none}
+.insights:empty{display:none}
+.review-day-value{position:absolute;bottom:var(--review-height);color:white}
+.source-layout{display:grid;grid-template-columns:1fr 2fr;gap:22px;align-items:center}
+.source-donut,.source-donut-center{display:grid;place-items:center;text-align:center;aspect-ratio:1;border-radius:50%;width:min(100%,240px);margin:auto}
+.source-donut-center{width:77%;background:#141414;align-content:center;color:#aaa}
+.source-donut-center b{color:#fff;font-size:26px}
+.source-row,.platform-row,.current-row,.block,.detail-row{border-bottom:1px solid var(--line);padding-block:14px}
+.page-actions{margin-block:12px}
+.switch{display:inline-flex;align-items:center;cursor:pointer}
+.switch input{width:42px;height:23px;border-radius:999px;background:#555;appearance:none;padding:3px}
+.switch input::before{content:"";display:block;background:white;width:17px;height:17px;border-radius:50%}
+.switch input:checked{background:white}
+.switch input:checked::before{background:black;translate:19px 0}
+[data-page=norm-settings] table :is(input,select){min-width:88px}
+[data-page=norm-settings] :is(.card,.partial-group){display:grid;gap:14px}
+[data-page=norm-settings] .card+.card,.form,.field+.field{margin-top:14px}
+[data-page=norm-settings] .form .field{margin:0}
+.appointment,[data-page=index] .container{width:min(100%,480px);margin:5vh auto;padding:var(--pad)}
+.appointment .value,.summary-box{display:block;margin:20px 0 8px;font-weight:600;font-size:18px}
+.summary-box{display:none}
+.presets,.summary-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;margin-block:16px}
+#calendar-container{display:grid;justify-content:center;overflow:auto}
+#calendar-container .flatpickr-calendar{background:#111;border-radius:18px;box-shadow:none;padding-block:12px;width:min(100%,320px)}
+#calendar-container .flatpickr-day:is(.selected,.startRange,.endRange){background:white;color:black;border-color:#fff}
+.flatpickr-day:is(.prevMonthDay,.nextMonthDay){visibility:hidden}
+@media(max-width:850px){
+  .analysis-grid,.access-grid{grid-template-columns:minmax(0,1fr)}
+  .measures,.summary:has(>.metric),.summary-grid,.metrics,.mini-grid,.detail-grid,.details-grid,.cohort-metrics,.person-grid,.admin-stats,.problem-detail-grid,.application-summary,.outcome-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .form-grid,.form,.source-layout{grid-template-columns:minmax(0,1fr)}
+  .source-donut{width:170px}
+  .page-top{padding:4px 0;gap:10px}
+  .panel-head{align-items:start;gap:5px}
+  .panel-head span{font-size:12px}
+  .metric-tile{padding:14px;border-radius:18px}
+  .metric-tile>span,.kpi-label,.kpi-note,.metric-note,.label,.page-title>p{font-size:12px}
+  .attention-row{padding:10px;gap:8px}
+  .attention-row .avatar{width:30px;height:30px;font-size:12px}
+  .attention-name{font-size:14px}
+  .badge{font-size:11px}
+  .chart:has(.bar-col){gap:3px}
+  .week,.review-day{font-size:10px}
+  .schedule{gap:5px}
+  .pulse{font-size:11px;gap:4px}
+  .page-head .page-icon{display:none}
+  .period-dates,.custom{padding:10px}
+  .measures:has(>.metric-tile:last-child:nth-child(odd))>.metric-tile:last-child{grid-column:1/-1}
+}

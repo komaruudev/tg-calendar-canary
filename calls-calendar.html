@@ -1,39 +1,33 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="module">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Дата и время обзвона</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: #131214; color: #f2f5f8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { max-width: 440px; margin: 0 auto; padding: 24px 18px 34px; }
-    .card { background: #1f1e20; border: 1px solid #343335; border-radius: 16px; padding: 20px; box-shadow: 0 12px 36px #0008; }
-    h1 { margin: 0 0 8px; font-size: 20px; }
-    p { margin: 0 0 20px; color: #bab8bb; font-size: 14px; line-height: 1.45; }
-    label { display: block; margin: 0 0 8px; color: #e0dee1; font-size: 13px; font-weight: 650; }
-    input { width: 100%; padding: 14px; border: 1px solid #464547; border-radius: 10px; background: #151416; color: #fff; font: inherit; color-scheme: dark; }
-    .value { margin-top: 16px; padding: 12px; border-radius: 10px; background: #151416; color: #ff8585; font-weight: 650; text-align: center; }
-    .hint { margin-top: 14px; color: #969497; font-size: 12px; text-align: center; }
-    body{background-color:#131214;background-image:linear-gradient(rgba(119,140,163,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(119,140,163,.05) 1px,transparent 1px);background-size:28px 28px}
-  </style>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body>
-  <main><section class="card">
-    <h1>Дата и время обзвона</h1>
-    <p>Выберите планируемую дату и время. После подтверждения бот подставит значение автоматически.</p>
-    <label for="callDateTime">Дата и время</label>
-    <input id="callDateTime" type="datetime-local" required>
-    <div class="value" id="preview">Выберите дату и время</div>
-    <div class="hint">Часовой пояс — время на вашем устройстве</div>
-  </section></main>
-  <script>
+<body data-page="calls-calendar">
+  <main class="workspace-main">
+    <article class="surface appointment">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Дата и время обзвона</h1>
+          <p>Выберите планируемую дату и время. После подтверждения бот подставит значение автоматически.</p>
+        </div>
+      </header>
+      <div class="date-control">
+        <label for="callDateTime">Дата и время</label>
+        <input id="callDateTime" type="datetime-local" required />
+      </div>
+      <output class="value" id="preview" for="callDateTime">Выберите дату и время</output>
+      <div class="hint">Часовой пояс — время на вашем устройстве</div>
+    </article>
+  </main>
+<script>
     const tg = window.Telegram.WebApp;
     const input = document.getElementById('callDateTime');
     const preview = document.getElementById('preview');
@@ -56,7 +50,7 @@
       else tg.MainButton.hide();
     }
     input.addEventListener('input', refresh);
-    tg.MainButton.setParams({ text: 'ПОДТВЕРДИТЬ ВЫБОР', color: '#3182ce', text_color: '#ffffff' });
+    tg.MainButton.setParams({ text: 'ПОДТВЕРДИТЬ ВЫБОР', color: '#ffffff', text_color: '#050505' });
     tg.onEvent('mainButtonClicked', () => {
       const value = toBotValue(input.value);
       if (!value) return;

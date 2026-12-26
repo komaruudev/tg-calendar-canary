@@ -1,55 +1,80 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="tasks">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08080a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Дополнительные задания</title>
-  <link rel="stylesheet" href="admin-task-marketplace.css?v=20261119-1">
-  <link rel="stylesheet" href="admin-task-marketplace-policy.css?v=20261119-1">
-  <link rel="stylesheet" href="admin-task-marketplace-catalog.css?v=20261119-1">
-  <link rel="stylesheet" href="admin-task-marketplace-urgent.css?v=20261110-1">
-  <link rel="stylesheet" href="admin-task-analytics.css?v=20261119-1">
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <link rel="stylesheet" href="admin-task-marketplace.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <link rel="stylesheet" href="motion/effects.css?v=3">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="motion/field.js?v=1" defer></script>
 </head>
-<body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <main class="shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><div><b>Дополнительные задания</b><small>ADMIN CONTROL BOT</small></div></div>
+<body data-page="admin-task-marketplace">
+  <main class="workspace-main">
+    <header class="page-top">
+      <h1>Дополнительные задания</h1>
       <span class="closed-badge" id="task-access-badge">Для администраторов</span>
     </header>
-
     <section class="gate card" id="loading-gate">
       <span class="loader"></span>
       <h1>Загружаем задания</h1>
       <p>Проверяем подпись Telegram и доступ к заданиям.</p>
     </section>
-
     <section class="gate card" id="closed-gate" hidden>
-      <span class="gate-icon">⌁</span>
       <h1>Раздел недоступен</h1>
       <p id="closed-message">Откройте раздел в Telegram с аккаунта действующего администратора.</p>
     </section>
-
-    <div id="app" hidden>
+    <section id="app" hidden>
       <nav class="role-switch" id="role-switch" hidden>
         <button class="active" data-role="admin">Мои задания</button>
         <button data-role="leader">Проверка</button>
         <button data-role="settings" id="settings-role" hidden>Настройки</button>
       </nav>
-
       <section id="admin-view">
-        <section id="task-stage" class="feature-stage" hidden>
+        <section class="task-focus" id="task-focus" aria-label="Текущее задание" aria-live="polite"></section>
+        <nav class="tabs" id="admin-tabs">
+          <button class="active" data-tab="available">
+            Доступные
+            <span id="available-count" class="tab-count">0</span>
+          </button>
+          <button data-tab="active">
+            В работе
+            <span id="active-count" class="tab-count">0</span>
+          </button>
+          <button data-tab="history">
+            История
+            <span id="history-count" class="tab-count">0</span>
+          </button>
+          <button data-tab="ranking">Рейтинг</button>
+        </nav>
+        <section id="task-stage" hidden>
           <div class="feature-heading">
-            <div><h1>Задания</h1><p id="task-hint">Листайте карточки, чтобы выбрать задание</p></div>
-            <span id="deck-counter" aria-live="polite"></span>
+          <h2>Каталог заданий <span id="deck-counter" aria-live="polite"></span></h2>
+          <span class="slot-label" id="catalog-slot">1 свободный слот</span>
+          <p id="task-hint">Листайте карточки, чтобы выбрать задание</p>
+        </div>
+        <div class="catalog-tools" id="catalog-tools">
+          <div class="catalog-controls">
+              <label class="catalog-search">
+                <span class="sr-only">Поиск задания</span>
+                <input id="catalog-search" type="search" placeholder="Найти задание" autocomplete="off" maxlength="100" aria-label="Найти задание" />
+              </label>
+              <label class="catalog-sort">
+                <span class="sr-only">Сортировка заданий</span>
+                <select id="catalog-sort">
+                  <option value="default">По порядку</option>
+                  <option value="reports">Больше репортов</option>
+                  <option value="index">Больше индекса</option>
+                  <option value="xp">Больше XP</option>
+                </select>
+              </label>
+            </div>
+            <p class="catalog-lock" id="catalog-lock" hidden></p>
           </div>
+          <section class="list catalog-grid" id="available-list" aria-label="Каталог заданий"></section>
           <div class="deck-nav" role="group" aria-label="Перелистывание заданий" hidden>
             <button type="button" aria-label="Предыдущее задание">←</button>
             <span class="deck-dots" aria-hidden="true"></span>
@@ -58,63 +83,90 @@
           <div class="feature-links">
             <button class="feature-row" type="button" id="deck-bank">
               <span class="feature-symbol bolt" aria-hidden="true"></span>
-              <span><b>Бонусный банк</b><small>Баланс и вывод</small></span><strong></strong>
+              <span>
+                <b>Бонусный банк</b>
+                <small>Баланс и вывод</small>
+              </span>
+              <strong></strong>
             </button>
             <button class="feature-row" type="button" id="deck-level">
               <span class="feature-symbol star" aria-hidden="true"></span>
-              <span><b></b><small></small></span><strong></strong>
+              <span>
+                <b></b>
+                <small></small>
+              </span>
+              <strong></strong>
             </button>
           </div>
         </section>
-        <div class="hero">
-          <p class="eyebrow">Личная подборка</p>
-          <h1>Задания и награды</h1>
-          <p>Берите задания, следите за прогрессом и копите бонусные репорты.</p>
+        <section class="list" id="active-list" hidden></section>
+        <section class="list" id="history-list" hidden></section>
+        <section id="ranking-list" aria-label="Рейтинг дополнительных заданий" aria-live="polite" hidden></section>
+        <section class="bank surface">
+          <div class="wallet-grid">
+            <div>
+              <small>Бонусный банк</small>
+              <strong>
+                <span id="wallet-reports">0</span>
+                <i>реп.</i>
+              </strong>
+            </div>
+            <div>
+              <small>Бонус к индексу</small>
+              <strong>
+                +
+                <span id="wallet-index">0</span>
+                <i>п.п.</i>
+              </strong>
+              <small class="index-policy-note" id="wallet-index-rule">Максимум +3 п.п. · 7 дней</small>
+            </div>
+          </div>
           <div class="level-card">
-            <div class="level-head"><div><small>Уровень заданий</small><strong id="level-title">Новичок</strong></div><span id="level-multiplier">×1,00</span></div>
+            <div class="level-head">
+              <div>
+                <small>Уровень заданий</small>
+                <strong id="level-title">Новичок</strong>
+              </div>
+              <span id="level-multiplier">×1,00</span>
+            </div>
             <div class="level-progress"><i id="level-progress"></i></div>
-            <div class="level-meta"><span id="level-xp">0 XP</span><span id="level-next">До следующего уровня: 100 XP</span></div>
+            <div class="level-meta">
+              <span id="level-xp">0 XP</span>
+              <span id="level-next">До следующего уровня: 100 XP</span>
+            </div>
             <div class="level-foot" id="level-approved">Выполнено заданий: 0</div>
           </div>
-          <div class="wallet-grid">
-            <div><small>Бонусный банк</small><strong><span id="wallet-reports">0</span> <i>реп.</i></strong></div>
-            <div><small>Бонус к индексу</small><strong>+<span id="wallet-index">0</span><i>п.п.</i></strong><small class="index-policy-note" id="wallet-index-rule">Максимум +3 п.п. · 7 дней</small></div>
-          </div>
           <details class="wallet-week bank-details">
-            <summary><span>Вывод на этой неделе</span><b id="wallet-week-label">0 / 1000 реп.</b><span class="bank-chevron" aria-hidden="true">⌄</span></summary>
+            <summary>
+              <span>Вывод на этой неделе</span>
+              <b id="wallet-week-label">0 / 1000 реп.</b>
+              <span class="bank-chevron" aria-hidden="true">⌄</span>
+            </summary>
             <div class="bank-details-body">
-            <div class="progress"><i id="wallet-week-progress"></i></div>
-            <p id="wallet-week-remaining"></p><small id="wallet-week-reset"></small>
+              <div class="progress"><i id="wallet-week-progress"></i></div>
+              <p id="wallet-week-remaining"></p>
+              <small id="wallet-week-reset"></small>
             </div>
           </details>
           <p id="wallet-debt" hidden></p>
           <button class="button secondary" id="withdraw-button">Вывести репорты</button>
-        </div>
-
-        <section class="task-focus" id="task-focus" aria-label="Текущее задание" aria-live="polite"></section>
-        <nav class="tabs" id="admin-tabs">
-          <button class="active" data-tab="available">Доступные <span id="available-count" class="tab-count">0</span></button>
-          <button data-tab="active">В работе <span id="active-count" class="tab-count">0</span></button>
-          <button data-tab="history">История <span id="history-count" class="tab-count">0</span></button>
-          <button data-tab="ranking">Рейтинг</button>
-        </nav>
-        <div class="catalog-tools" id="catalog-tools">
-          <div class="catalog-heading"><div><p class="eyebrow">Следующий шаг</p><h2>Каталог заданий</h2></div><span class="slot-label" id="catalog-slot">1 свободный слот</span></div>
-          <div class="catalog-controls"><label class="catalog-search"><span class="sr-only">Поиск задания</span><input id="catalog-search" type="search" placeholder="Найти задание" autocomplete="off" maxlength="100"></label><label class="catalog-sort"><span class="sr-only">Сортировка заданий</span><select id="catalog-sort"><option value="default">По порядку</option><option value="reports">Больше репортов</option><option value="index">Больше индекса</option><option value="xp">Больше XP</option></select></label></div>
-          <p class="catalog-lock" id="catalog-lock" hidden></p>
-        </div>
-        <section class="list catalog-grid" id="available-list" aria-label="Каталог заданий"></section>
-        <section class="list" id="active-list" hidden></section>
-        <section class="list" id="history-list" hidden></section>
-        <section id="ranking-list" aria-label="Рейтинг дополнительных заданий" aria-live="polite" hidden></section>
+        </section>
       </section>
-
       <section id="leader-view" hidden>
         <div class="leader-hero">
           <p class="eyebrow">Панель руководства</p>
           <h1>Контроль выполнения</h1>
           <p>Все задания в одной очереди: засчитывайте входы и проверяйте отчёты здесь.</p>
-          <div class="mini-stats"><div><b id="queue-count">0</b><span>в общей очереди</span></div><div><b id="review-count">0</b><span>ожидают решения</span></div></div>
+          <div class="mini-stats">
+            <div>
+              <b id="queue-count">0</b>
+              <span>в общей очереди</span>
+            </div>
+            <div>
+              <b id="review-count">0</b>
+              <span>ожидают решения</span>
+            </div>
+          </div>
           <p class="time-hint" id="overdue-summary" hidden></p>
         </div>
         <section class="list" id="review-queue-list" aria-label="Общая очередь проверки заданий"></section>
@@ -123,13 +175,15 @@
           <section class="list" id="decisions-list"></section>
         </details>
       </section>
-
       <section id="settings-view" hidden>
         <div class="leader-hero settings-hero">
           <p class="eyebrow">Только Master ID</p>
           <h1>Настройки заданий</h1>
           <p>Создавайте задания, задавайте правила, награды, лимиты выполнений и уровни системы.</p>
-          <p class="index-settings-note">Бонусы индекса действуют 7 дней после подтверждения. Общая прибавка — не более +3 п.п.; коэффициенты уровней меняют только репорты.</p>
+          <p class="index-settings-note">
+            Бонусы индекса действуют 7 дней после подтверждения. Общая прибавка — не более +3 п.п.; коэффициенты уровней меняют
+            только репорты.
+          </p>
         </div>
         <nav class="tabs" id="settings-tabs">
           <button id="task-analytics-tab" data-tab="task-analytics" hidden>Статистика</button>
@@ -140,11 +194,19 @@
         </nav>
         <section id="task-analytics-list" aria-label="Статистика выполнения заданий" hidden>
           <div class="task-card ta-heading">
-            <div><p class="eyebrow">Дополнительные задания</p><h2>Статистика выполнения</h2></div>
-            <label>Период<select id="task-analytics-period">
-              <option value="week">Эта неделя</option><option value="previous_week">Прошлая неделя</option>
-              <option value="month">Этот месяц</option><option value="previous_month">Прошлый месяц</option>
-            </select></label>
+            <div>
+              <p class="eyebrow">Дополнительные задания</p>
+              <h2>Статистика выполнения</h2>
+            </div>
+            <label>
+              Период
+              <select id="task-analytics-period">
+                <option value="week">Эта неделя</option>
+                <option value="previous_week">Прошлая неделя</option>
+                <option value="month">Этот месяц</option>
+                <option value="previous_month">Прошлый месяц</option>
+              </select>
+            </label>
             <button class="button secondary" id="task-analytics-refresh" type="button">Обновить</button>
           </div>
           <p id="task-analytics-status" class="ta-status" role="status" hidden></p>
@@ -155,113 +217,270 @@
         <section class="list" id="members-list" hidden>
           <div class="settings-note">Ручное управление доступно только Master ID. Оно не выдаёт доступ к разделу. История операций сохраняется.</div>
           <div class="task-card owner-controls">
-            <label>Найти участника<input id="member-query" placeholder="Ник или Telegram ID"><button class="button secondary" id="find-members">Найти</button></label>
-            <label>Участники<select id="member-select"><option value="">Выберите участника или введите ID ниже</option></select></label>
-            <label>Telegram ID<input id="member-id" inputmode="numeric" placeholder="ID администратора"></label>
+            <label>
+              Найти участника
+              <input id="member-query" placeholder="Ник или Telegram ID" />
+              <button class="button secondary" id="find-members">Найти</button>
+            </label>
+            <label>
+              Участники
+              <select id="member-select">
+                <option value="">Выберите участника или введите ID ниже</option>
+              </select>
+            </label>
+            <label>
+              Telegram ID
+              <input id="member-id" inputmode="numeric" placeholder="ID администратора" />
+            </label>
             <button class="button secondary" id="load-member">Открыть профиль</button>
           </div>
           <div class="task-card owner-controls" id="member-profile" hidden>
-            <h3 id="member-name"></h3><p id="member-stats"></p>
-            <label>Уровень<select id="member-level"><option value="">Автоматически по XP</option><option value="novice">Новичок</option><option value="active">Активный</option><option value="experienced">Опытный</option><option value="expert">Эксперт</option></select></label>
+            <h3 id="member-name"></h3>
+            <p id="member-stats"></p>
+            <label>
+              Уровень
+              <select id="member-level">
+                <option value="">Автоматически по XP</option>
+                <option value="novice">Новичок</option>
+                <option value="active">Активный</option>
+                <option value="experienced">Опытный</option>
+                <option value="expert">Эксперт</option>
+              </select>
+            </label>
             <button class="button secondary" data-member-action="set_level">Изменить уровень</button>
-            <div class="owner-danger"><p>Операции сброса требуют причины и отдельного подтверждения. История и репорты в Google-таблице сохранятся.</p>
+            <div class="owner-danger">
+              <p>Операции сброса требуют причины и отдельного подтверждения. История и репорты в Google-таблице сохранятся.</p>
               <button class="button danger" data-member-action="reset_bank">Обнулить банк и бонус индекса</button>
               <button class="button danger" data-member-action="reset_progress">Сбросить XP, уровень и незавершённые задания</button>
             </div>
           </div>
         </section>
         <section class="list" id="wallet-settings-list" hidden>
-          <div class="settings-note">Лимит действует с понедельника 00:00 по МСК. В него входят выплаты в очереди и завершённые выводы. Накопленный остаток не сгорает.</div>
-          <div class="task-card owner-controls"><label>Вывод репортов в неделю<input id="weekly-withdrawal-limit" type="number" min="1" max="100000" value="1000"></label><button class="button primary" id="save-wallet-settings">Сохранить лимит</button></div>
+          <div class="settings-note">
+            Лимит действует с понедельника 00:00 по МСК. В него входят выплаты в очереди и завершённые выводы. Накопленный
+            остаток не сгорает.
+          </div>
+          <div class="task-card owner-controls">
+            <label>
+              Вывод репортов в неделю
+              <input id="weekly-withdrawal-limit" type="number" min="1" max="100000" value="1000" />
+            </label>
+            <button class="button primary" id="save-wallet-settings">Сохранить лимит</button>
+          </div>
         </section>
       </section>
-    </div>
+    </section>
   </main>
-
   <dialog id="decision-dialog">
     <form method="dialog" class="dialog-card" id="decision-form">
-      <button class="dialog-close" value="cancel" formnovalidate aria-label="Закрыть">×</button>
+      <button class="dialog-close" value="cancel" formnovalidate="" aria-label="Закрыть">×</button>
       <p class="eyebrow" id="dialog-eyebrow">Решение</p>
       <h2 id="dialog-title">Подтвердить действие</h2>
       <p id="dialog-text"></p>
-      <label id="reason-wrap" hidden><span id="dialog-reason-label">Причина</span><textarea id="dialog-reason" rows="3" placeholder="Обязательный комментарий"></textarea></label>
-      <label id="comment-wrap" hidden>Комментарий<textarea id="dialog-comment" rows="3" maxlength="1500" placeholder="Необязательно"></textarea></label>
-      <div class="dialog-actions"><button class="button secondary" value="cancel" formnovalidate>Отмена</button><button class="button primary" id="dialog-confirm" value="default">Подтвердить</button></div>
+      <label id="reason-wrap" hidden>
+        <span id="dialog-reason-label">Причина</span>
+        <textarea id="dialog-reason" rows="3" placeholder="Обязательный комментарий"></textarea>
+      </label>
+      <label id="comment-wrap" hidden>
+        Комментарий
+        <textarea id="dialog-comment" rows="3" maxlength="1500" placeholder="Необязательно"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <button class="button secondary" value="cancel" formnovalidate="">Отмена</button>
+        <button class="button primary" id="dialog-confirm" value="default">Подтвердить</button>
+      </div>
     </form>
   </dialog>
-
   <dialog id="withdraw-dialog" aria-labelledby="withdraw-title">
-    <form method="dialog" class="dialog-card" id="withdraw-form" novalidate>
+    <form method="dialog" class="dialog-card" id="withdraw-form" novalidate="">
       <button class="dialog-close" id="withdraw-close" type="button" aria-label="Закрыть">×</button>
       <p class="eyebrow">Бонусный банк</p>
       <h2 id="withdraw-title">Вывести репорты</h2>
       <p id="withdraw-available"></p>
       <label for="withdraw-amount">Количество репортов</label>
-      <input id="withdraw-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" required aria-describedby="withdraw-error">
+      <input id="withdraw-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" required aria-describedby="withdraw-error" />
       <p class="withdraw-hint">Репорты будут поставлены в очередь на вывод в таблицу. Остаток банка сохранится.</p>
       <p id="withdraw-error" class="withdraw-error" role="alert" hidden></p>
-      <div class="dialog-actions"><button class="button secondary" id="withdraw-cancel" type="button">Отмена</button><button class="button primary" id="withdraw-confirm" type="submit">Вывести</button></div>
+      <div class="dialog-actions">
+        <button class="button secondary" id="withdraw-cancel" type="button">Отмена</button>
+        <button class="button primary" id="withdraw-confirm" type="submit">Вывести</button>
+      </div>
     </form>
   </dialog>
-
   <dialog id="create-dialog">
     <form method="dialog" class="dialog-card form-grid" id="create-form">
       <button class="dialog-close" type="button" id="create-close" aria-label="Закрыть">×</button>
-      <p class="eyebrow" id="template-dialog-eyebrow">Новый шаблон</p><h2 id="template-dialog-title">Создать задание</h2>
-      <input id="template-id" type="hidden">
-      <label class="wide">Название<input id="create-title" required maxlength="160"></label>
-      <label class="wide hot-toggle" id="create-urgent-wrap" hidden><input id="create-urgent" type="checkbox"> Горящее задание</label>
-      <label class="wide">Краткое описание<textarea id="create-description" rows="2" required maxlength="500" placeholder="Коротко отображается в карточке задания"></textarea></label>
-      <label class="wide">Подробное описание и правила<textarea id="create-instructions" rows="6" required maxlength="4000" placeholder="Что именно нужно сделать, что считается выполнением и как проходит проверка"></textarea></label>
+      <p class="eyebrow" id="template-dialog-eyebrow">Новый шаблон</p>
+      <h2 id="template-dialog-title">Создать задание</h2>
+      <input id="template-id" type="hidden" />
+      <label class="wide">
+        Название
+        <input id="create-title" required maxlength="160" />
+      </label>
+      <label class="wide hot-toggle" id="create-urgent-wrap" hidden>
+        <input id="create-urgent" type="checkbox" />
+        Горящее задание
+      </label>
+      <label class="wide">
+        Краткое описание
+        <textarea id="create-description" rows="2" required maxlength="500" placeholder="Коротко отображается в карточке задания" ></textarea>
+      </label>
+      <label class="wide">
+        Подробное описание и правила
+        <textarea id="create-instructions" rows="6" required maxlength="4000" placeholder="Что именно нужно сделать, что считается выполнением и как проходит проверка" ></textarea>
+      </label>
       <fieldset class="wide hot-settings" id="create-hot-details" hidden>
         <legend>Видно после принятия</legend>
-        <label>Ник игрока<input id="create-player" maxlength="32" placeholder="Nick_Name" autocomplete="off" spellcheck="false"></label>
-        <label>Закрытые детали<textarea id="create-private-details" rows="3" maxlength="4000"></textarea></label>
+        <label>
+          Ник игрока
+          <input id="create-player" maxlength="32" placeholder="Nick_Name" autocomplete="off" spellcheck="false" />
+        </label>
+        <label>
+          Закрытые детали
+          <textarea id="create-private-details" rows="3" maxlength="4000"></textarea>
+        </label>
         <small>Заполняй, если нужно. Ник и детали увидят исполнитель и проверяющие. Не добавляй их в открытое описание.</small>
       </fieldset>
-      <label class="wide">Проверка<select id="create-mode"><option value="leadership_counter">Отметки руководства</option><option value="manual_review">Ручная проверка</option><option value="evidence_review">Ручная проверка со скринами</option></select></label>
-      <label>Цель внутри задания<input id="create-target" type="number" min="1" max="100" value="1"></label>
-      <label>Срок, часов<input id="create-deadline" type="number" min="1" max="744" value="24"></label>
-      <label>Репорты<input id="create-reports" type="number" min="0" value="50"></label>
-      <label>Индекс, п.п.<input id="create-index" type="number" min="0" max="25" step="0.5" value="1"></label>
-      <label>Опыт, XP<input id="create-xp" type="number" min="1" max="1000" value="10"></label>
-      <label>Лимит выполнений<input id="create-limit" type="number" min="0" max="1000" value="0"><small>0 — без ограничений</small></label>
-      <label>Период лимита<select id="create-limit-period"><option value="none">Без периода</option><option value="day">За сутки</option><option value="week">За неделю</option><option value="night">За ночь</option></select></label>
-      <label>Общее число мест<input id="create-global-limit" type="number" min="0" max="10000" value="0"><small id="create-global-limit-hint">0 — без ограничения. Отказ освобождает место; подтверждённое выполнение занимает его.</small></label>
-      <label>Минимальный уровень<select id="create-min-level"><option value="novice">Новичок — доступно всем</option><option value="active">Активный</option><option value="experienced">Опытный</option><option value="expert">Эксперт</option></select></label>
-      <label>Начало публикации, МСК<input id="create-publish-from" type="datetime-local"><small>Пусто — без даты начала</small></label>
-      <label>Конец публикации, МСК<input id="create-publish-until" type="datetime-local"><small>Уже взятые задания сохранятся</small></label>
-      <label>Срок проверки, часов<input id="create-review-hours" type="number" min="1" max="744" value="24"></label>
-      <label>Срок доработки, часов<input id="create-revision-hours" type="number" min="1" max="744" value="24"></label>
-      <fieldset class="wide night-settings" id="create-night-settings"><legend>Награда ночного дежурства по часам</legend>
-        <label><input id="create-stepped" type="checkbox"> Использовать почасовую лестницу</label>
-        <div class="hour-tariffs"><label>Первый час<input id="create-hour-1" type="number" min="1" max="10000" value="150"></label><label>Второй час<input id="create-hour-2" type="number" min="1" max="10000" value="250"></label><label>Третий час<input id="create-hour-3" type="number" min="1" max="10000" value="350"></label></div>
-        <small>Суммы складываются: 150 / 400 / 750. Коэффициент уровня применяется к итогу. Часы подтверждает куратор; таймер не запускается. Индекс и XP начисляются за принятый отчёт.</small>
+      <label class="wide">
+        Проверка
+        <select id="create-mode">
+          <option value="leadership_counter">Отметки руководства</option>
+          <option value="manual_review">Ручная проверка</option>
+          <option value="evidence_review">Ручная проверка со скринами</option>
+        </select>
+      </label>
+      <label>
+        Цель внутри задания
+        <input id="create-target" type="number" min="1" max="100" value="1" />
+      </label>
+      <label>
+        Срок, часов
+        <input id="create-deadline" type="number" min="1" max="744" value="24" />
+      </label>
+      <label>
+        Репорты
+        <input id="create-reports" type="number" min="0" value="50" />
+      </label>
+      <label>
+        Индекс, п.п.
+        <input id="create-index" type="number" min="0" max="25" step="0.5" value="1" />
+      </label>
+      <label>
+        Опыт, XP
+        <input id="create-xp" type="number" min="1" max="1000" value="10" />
+      </label>
+      <label>
+        Лимит выполнений
+        <input id="create-limit" type="number" min="0" max="1000" value="0" />
+        <small>0 — без ограничений</small>
+      </label>
+      <label>
+        Период лимита
+        <select id="create-limit-period">
+          <option value="none">Без периода</option>
+          <option value="day">За сутки</option>
+          <option value="week">За неделю</option>
+          <option value="night">За ночь</option>
+        </select>
+      </label>
+      <label>
+        Общее число мест
+        <input id="create-global-limit" type="number" min="0" max="10000" value="0" />
+        <small id="create-global-limit-hint">
+          0 — без ограничения. Отказ освобождает место; подтверждённое выполнение занимает его.
+        </small>
+      </label>
+      <label>
+        Минимальный уровень
+        <select id="create-min-level">
+          <option value="novice">Новичок — доступно всем</option>
+          <option value="active">Активный</option>
+          <option value="experienced">Опытный</option>
+          <option value="expert">Эксперт</option>
+        </select>
+      </label>
+      <label>
+        Начало публикации, МСК
+        <input id="create-publish-from" type="datetime-local" />
+        <small>Пусто — без даты начала</small>
+      </label>
+      <label>
+        Конец публикации, МСК
+        <input id="create-publish-until" type="datetime-local" />
+        <small>Уже взятые задания сохранятся</small>
+      </label>
+      <label>
+        Срок проверки, часов
+        <input id="create-review-hours" type="number" min="1" max="744" value="24" />
+      </label>
+      <label>
+        Срок доработки, часов
+        <input id="create-revision-hours" type="number" min="1" max="744" value="24" />
+      </label>
+      <fieldset class="wide night-settings" id="create-night-settings">
+        <legend>Награда ночного дежурства по часам</legend>
+        <label>
+          <input id="create-stepped" type="checkbox" />
+          Использовать почасовую лестницу
+        </label>
+        <div class="hour-tariffs">
+          <label>
+            Первый час
+            <input id="create-hour-1" type="number" min="1" max="10000" value="150" />
+          </label>
+          <label>
+            Второй час
+            <input id="create-hour-2" type="number" min="1" max="10000" value="250" />
+          </label>
+          <label>
+            Третий час
+            <input id="create-hour-3" type="number" min="1" max="10000" value="350" />
+          </label>
+        </div>
+        <small>
+          Суммы складываются: 150 / 400 / 750. Коэффициент уровня применяется к итогу. Часы подтверждает куратор; таймер не
+          запускается. Индекс и XP начисляются за принятый отчёт.
+        </small>
       </fieldset>
       <button class="button primary wide" id="template-submit" value="default">Создать шаблон</button>
     </form>
   </dialog>
-
   <dialog id="level-up-dialog" class="level-up-dialog">
     <section class="level-up-card">
       <div class="level-particles" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
       </div>
       <div class="level-emblem" aria-hidden="true">✦</div>
       <p class="eyebrow">Новый уровень</p>
       <h2 id="level-up-title">Активный</h2>
-      <p class="level-up-route"><span id="level-up-from">Новичок</span><b>→</b><strong id="level-up-to">Активный</strong></p>
+      <p class="level-up-route">
+        <span id="level-up-from">Новичок</span>
+        <b>→</b>
+        <strong id="level-up-to">Активный</strong>
+      </p>
       <p id="level-up-message">Новые задания теперь приносят больше бонусных репортов.</p>
       <div class="level-up-rewards">
-        <span><small>Опыт</small><b id="level-up-xp">100 XP</b></span>
-        <span><small>Коэффициент</small><b id="level-up-multiplier">×1,25</b></span>
+        <span>
+          <small>Опыт</small>
+          <b id="level-up-xp">100 XP</b>
+        </span>
+        <span>
+          <small>Коэффициент</small>
+          <b id="level-up-multiplier">×1,25</b>
+        </span>
       </div>
       <button class="button primary" id="level-up-confirm" type="button">Продолжить</button>
     </section>
   </dialog>
-
   <div class="toast" id="toast" hidden></div>
-  <script src="motion/effects.js?v=3"></script>
-  <script src="admin-task-marketplace.js?v=20261221-2"></script>
+<script src="motion/effects.js?v=4"></script>
+<script src="admin-task-marketplace.js?v=4"></script>
 </body>
 </html>

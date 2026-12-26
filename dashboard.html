@@ -1,906 +1,297 @@
-<!DOCTYPE html>
-<html lang="ru" data-ac-theme="module">
+<!doctype html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дашборд Администратора</title>
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="admin-app-bridge.js?v=20261119-2"></script>
-    <script src="admin-stats-runtime.js?v=20261215-1"></script>
-    <link rel="stylesheet" href="admin-stats.css?v=20261026-1">
-    <script src="webapp-watermark.js" defer></script>
-    <!-- Chart.js для графика -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --bg-color:var(--ac-bg);
-            --card-bg:var(--ac-surface);
-            --accent-color: var(--ac-red-light);
-            --text-main:var(--ac-text);
-            --text-sub:var(--ac-muted);
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --success: #10b981;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 16px;
-            box-sizing: border-box;
-        }
-
-        .header {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .back-to-overview {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            margin: 0 0 13px;
-            padding: 8px 11px;
-            border: 1px solid rgba(255, 133, 133, 0.42);
-            border-radius: 10px;
-            color: var(--accent-color);
-            background: rgba(216, 14, 14, 0.08);
-            font: inherit;
-            font-size: 12px;
-            font-weight: 650;
-            cursor: pointer;
-        }
-
-        .back-to-overview:active {
-            transform: scale(.98);
-            background: rgba(216, 14, 14, 0.15);
-        }
-
-        .marketplace-entry {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            margin-top: 14px;
-            padding: 10px 12px;
-            border: 1px solid rgba(255, 133, 133, 0.42);
-            border-radius: 11px;
-            color: #f1eff2;
-            background: rgba(216, 14, 14, 0.09);
-            font: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .marketplace-entry:active {
-            transform: scale(.98);
-            background: rgba(216, 14, 14, 0.16);
-        }
-
-        .marketplace-entry[hidden] { display: none; }
-
-        .marketplace-entry-icon {
-            display: grid;
-            place-items: center;
-            width: 23px;
-            height: 23px;
-            border-radius: 8px;
-            color: #ff8585;
-            background: rgba(216, 14, 14, 0.14);
-        }
-
-        .ui-block-disabled { display: none !important; }
-
-        .user-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin: 0 0 4px 0;
-            color: var(--accent-color);
-        }
-
-        .user-role {
-            font-size: 14px;
-            color: var(--text-sub);
-            margin: 0;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .card {
-            background: var(--ac-card);
-            border-radius: 12px;
-            padding: 14px;
-            border: 1px solid var(--ac-line);
-        }
-
-        .card-label {
-            font-size: 12px;
-            color: var(--text-sub);
-            margin-bottom: 6px;
-        }
-
-        .card-value {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        .performance-card {
-            --performance-rgb: 148, 163, 184;
-            margin-bottom: 16px;
-            overflow: hidden;
-            position: relative;
-            padding: 16px;
-            border-color: rgba(var(--performance-rgb), 0.3);
-            background:
-                linear-gradient(135deg, rgba(var(--performance-rgb), 0.1), transparent 52%),
-                var(--card-bg);
-            box-shadow: inset 3px 0 0 rgba(var(--performance-rgb), 0.72);
-            transition: border-color .3s ease, background .3s ease, box-shadow .3s ease;
-        }
-
-        .performance-card.zone-green { --performance-rgb: 52, 211, 153; }
-        .performance-card.zone-yellow { --performance-rgb: 245, 158, 11; }
-        .performance-card.zone-red { --performance-rgb: 248, 113, 113; }
-        .performance-card.zone-unknown { --performance-rgb: 148, 163, 184; }
-
-        .performance-title-row {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .performance-zone-badge {
-            padding: 4px 8px;
-            border: 1px solid rgba(var(--performance-rgb), 0.34);
-            border-radius: 999px;
-            background: rgba(var(--performance-rgb), 0.11);
-            color: rgb(var(--performance-rgb));
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .performance-card::after {
-            content: "";
-            position: absolute;
-            width: 120px;
-            height: 120px;
-            top: -70px;
-            right: -45px;
-            border-radius: 50%;
-            border: 18px solid rgba(var(--performance-rgb), 0.07);
-            pointer-events: none;
-            transition: border-color .3s ease;
-        }
-
-        .performance-index-head {
-            display: flex;
-            align-items: flex-end;
-            margin: 10px 0 14px;
-        }
-
-        .performance-value {
-            font-size: 34px;
-            line-height: 1;
-            font-weight: 600;
-            color: rgb(var(--performance-rgb));
-            text-shadow: 0 0 18px rgba(var(--performance-rgb), 0.16);
-            transition: color .3s ease, text-shadow .3s ease;
-        }
-
-        .performance-strip {
-            display: flex;
-            width: 100%;
-            height: 42px;
-            overflow: hidden;
-            border-radius: 10px;
-        }
-
-        .performance-factor {
-            position: relative;
-            display: grid;
-            place-items: center;
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .performance-factor-fill {
-            position: absolute;
-            inset: 0 auto 0 0;
-            width: 0;
-            transition: width .45s ease;
-        }
-
-        .performance-factor span {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            place-items: center;
-            min-width: 0;
-            color: #f8fbff;
-            font-size: clamp(8px, 2.6vw, 11px);
-            font-weight: 700;
-        }
-
-        .performance-part-norm { width: 40%; background: rgba(108, 107, 109, 0.22); }
-        .performance-part-rating { width: 25%; background: rgba(170, 124, 44, .22); }
-        .performance-part-meeting { width: 20%; background: rgba(111, 110, 112, 0.22); }
-        .performance-part-discipline { width: 10%; background: rgba(63, 128, 109, .22); }
-        .performance-part-violations { width: 5%; background: rgba(103, 102, 104, 0.22); }
-        .performance-part-norm .performance-factor-fill { background: #247eaa; }
-        .performance-part-rating .performance-factor-fill { background: #aa7c2c; }
-        .performance-part-meeting .performance-factor-fill { background: #55729c; }
-        .performance-part-discipline .performance-factor-fill { background: #3f806d; }
-        .performance-part-violations .performance-factor-fill { background: #6b5f8f; }
-
-        .performance-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 14px;
-            margin-top: 12px;
-            color: var(--text-sub);
-            font-size: 12px;
-        }
-
-        .performance-legend b {
-            color: var(--text-main);
-            font-weight: 600;
-        }
-
-        .performance-task-note {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(255, 133, 133, 0.16);
-            color: var(--text-sub);
-            font-size: 11px;
-            line-height: 1.6;
-        }
-
-        .help-rating-card {
-            margin-bottom: 16px;
-            padding: 16px;
-            border-color: rgba(255, 133, 133, 0.24);
-        }
-
-        .help-rating-layout {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .help-rating-value {
-            color: #f8bd4d;
-            font-size: 32px;
-            font-weight: 600;
-            line-height: 1;
-            white-space: nowrap;
-        }
-
-        .help-rating-value small {
-            color: var(--text-sub);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .help-rating-title {
-            margin-bottom: 8px;
-            color: var(--text-main);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .help-rating-track {
-            width: 100%;
-            height: 7px;
-            overflow: hidden;
-            border-radius: 999px;
-            background: var(--ac-line);
-        }
-
-        .help-rating-fill {
-            width: 0;
-            height: 100%;
-            border-radius: inherit;
-            background: #e3ad45;
-            transition: width .45s ease;
-        }
-
-        .help-rating-level {
-            min-width: 66px;
-            padding: 10px 11px;
-            border-radius: 11px;
-            background: rgba(93, 92, 94, 0.34);
-            color: var(--accent-color);
-            text-align: center;
-        }
-
-        .help-rating-level span,
-        .help-rating-level strong {
-            display: block;
-        }
-
-        .help-rating-level span {
-            margin-bottom: 6px;
-            font-size: 11px;
-        }
-
-        .help-rating-level strong {
-            font-size: 13px;
-        }
-
-        @media (max-width: 380px) {
-            .help-rating-layout {
-                gap: 10px;
-            }
-
-            .help-rating-value {
-                font-size: 28px;
-            }
-
-            .help-rating-level {
-                min-width: 60px;
-                padding-inline: 8px;
-            }
-        }
-
-        .reduced-norm-card {
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 16px;
-            padding: 15px;
-            border: 1px solid rgba(52, 211, 153, 0.32);
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(216, 14, 14, 0.07));
-        }
-
-        .reduced-norm-card {
-            background: radial-gradient(ellipse at 0 0, #16503f42, transparent 70%), var(--ac-card);
-            border-radius: 18px;
-        }
-        .reduced-norm-title { display:flex; align-items:center; gap:7px; }
-        .reduced-norm-title::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
-        .green-benefits:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-        .green-data { min-width:0; display:grid; gap:5px; background:#ffffff06; border:1px solid var(--ac-line); padding:11px; border-radius:13px; }
-        .green-data span, .green-series span { color:var(--ac-muted); font-weight:500; font-size:11px; line-height:1.35; }
-        .green-data strong { font-size:18px; font-variant-numeric:tabular-nums; }
-        .green-series { grid-column:1/-1; display:grid; gap:6px; margin-top:3px; }
-        .green-series b { font-size:12px; }
-        .green-series progress { appearance:none; border:none; height:6px; width:100%; overflow:hidden; border-radius:6px; background:#ffffff14; accent-color:var(--ac-positive); }
-        .green-series progress::-webkit-progress-bar { background:#ffffff14; }
-        .green-series progress::-webkit-progress-value { background:var(--ac-positive); border-radius:6px; }
-        .green-series progress::-moz-progress-bar { background:var(--ac-positive); }
-        .green-series progress[hidden] { display:none; }
-        .reduced-norm-card:not(.locked):not(.standard) .green-data strong { color:var(--ac-positive); }
-
-        .reduced-norm-card.locked {
-            border-color: rgba(245, 158, 11, 0.32);
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(148, 163, 184, 0.06));
-        }
-
-        .reduced-norm-card.locked::after {
-            content: none;
-            color: rgba(253, 230, 138, 0.08);
-        }
-
-        .reduced-norm-card.locked .reduced-norm-title {
-            color: #fde68a;
-        }
-
-        .reduced-norm-card.locked .reduced-norm-badge {
-            border-color: rgba(245, 158, 11, 0.35);
-            color: #fcd34d;
-            background: rgba(245, 158, 11, 0.1);
-        }
-
-        .reduced-norm-card.standard {
-            border-color: var(--ac-line, rgba(148, 163, 184, 0.25));
-            background: linear-gradient(135deg, rgba(216, 14, 14, 0.08), rgba(148, 163, 184, 0.06));
-        }
-
-        .reduced-norm-card.standard::after { content: none; }
-        .reduced-norm-grid[hidden] { display: none; }
-        .reduced-norm-card.standard .reduced-norm-title,
-        .reduced-norm-card.standard .reduced-norm-badge { color: var(--ac-text, #ede9eb); }
-        .reduced-norm-card.standard .reduced-norm-badge {
-            border-color: var(--ac-line, rgba(148, 163, 184, 0.25));
-            background: rgba(148, 163, 184, 0.09);
-        }
-
-        .reduced-norm-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .reduced-norm-title {
-            color: #a7f3d0;
-            font-size: 15px;
-            font-weight: 800;
-        }
-
-        .reduced-norm-badge {
-            flex: none;
-            padding: 5px 8px;
-            border: 1px solid rgba(52, 211, 153, 0.35);
-            border-radius: 999px;
-            color: #6ee7b7;
-            background: rgba(16, 185, 129, 0.1);
-            font-size: 10px;
-            font-weight: 800;
-        }
-
-        .reduced-norm-caption {
-            position: relative;
-            z-index: 1;
-            margin: 7px 0 12px;
-            color: #d6d4d7;
-            font-size: 12px;
-            line-height: 1.45;
-        }
-
-        .reduced-norm-grid {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 7px;
-        }
-
-        .reduced-norm-metric {
-            min-width: 0;
-            padding: 8px;
-            border: 1px solid rgba(167, 243, 208, 0.12);
-            border-radius: 9px;
-            background: rgba(23, 22, 24, 0.24);
-        }
-
-        .reduced-norm-metric span {
-            display: block;
-            overflow: hidden;
-            color: var(--text-sub);
-            font-size: 9px;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .reduced-norm-metric b {
-            display: block;
-            margin-top: 4px;
-            color: #ecfdf5;
-            font-size: 14px;
-        }
-
-        @media (max-width: 420px) {
-            .reduced-norm-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        .chart-container {
-            background: var(--ac-card);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            border: 1px solid var(--ac-line);
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 160px;
-            width: 100%;
-        }
-
-        .progress-bar-bg {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            height: 12px;
-            width: 100%;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-
-        .progress-bar-fill {
-            background: linear-gradient(90deg, var(--ac-red), #ff6454);
-            height: 100%;
-            width: 0%;
-            transition: width 0.5s ease-in-out;
-        }
-
-        .promo-admission {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            line-height: 1.4;
-            color: var(--text-sub);
-        }
-        .promo-admission svg { flex: none; }
-        .promo-admission[data-state="approved"] { color: var(--ac-positive); }
-        .promo-admission[data-state="denied"] { color: var(--accent-color); }
-        .promo-admission[data-state="approved"] .promo-minus,
-        .promo-admission:not([data-state="approved"]) .promo-check { display: none; }
-
-        .complaint-card { margin-bottom: 16px; padding: 0; }
-        .complaint-card [hidden] { display: none !important; }
-        .complaint-card button {
-            appearance: none;
-            border: 0;
-            background: none;
-            color: inherit;
-            font: inherit;
-            cursor: pointer;
-            min-height: 44px;
-        }
-        .complaint-card .complaint-toggle {
-            display: flex;
-            width: 100%;
-            align-items: center;
-            gap: 10px;
-            text-align: left;
-            border-radius: inherit;
-            padding: 15px 14px;
-            font-variant-numeric: tabular-nums;
-        }
-        .complaint-toggle:disabled { cursor: default; opacity: 1; }
-        .complaint-toggle:disabled svg { display: none; }
-        .complaint-toggle:not(:disabled):active { background: #ffffff08; }
-        .complaint-heading { flex: 1; font-size: 15px; font-weight: 650; }
-        #complaints-summary {
-            display: block;
-            margin-top: 5px;
-            font-size: 12px;
-            font-weight: 400;
-            color: var(--text-sub);
-        }
-        #complaints-percent { font-size: 19px; letter-spacing: -.025em; }
-        .complaint-toggle svg { color: var(--text-sub); flex: none; }
-        .complaint-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-        #complaints-panel { padding: 0 14px 8px; }
-        #complaints-filters {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 12px;
-            padding: 3px;
-            border-radius: 14px;
-            background: var(--ac-input);
-        }
-        #complaints-filters button, #complaints-more {
-            flex: 1;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-sub);
-            border-radius: 11px;
-        }
-        #complaints-filters [aria-pressed="true"], #complaints-more {
-            background: #ffffff0f;
-            color: var(--text-main);
-        }
-        #complaints-more { width: 100%; margin-bottom: 6px; }
-        #complaints-title { font-size: 13px; font-weight: 600; margin: 0 0 10px; }
-        #complaints-list { list-style: none; padding: 0; margin: 0; }
-        #complaints-list li { border-top: 1px solid var(--ac-line); padding: 14px 0 6px; }
-        .complaint-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 12px;
-            color: var(--text-sub);
-        }
-        .complaint-repeat {
-            margin-left: auto;
-            font-size: 11px;
-            font-weight: 600;
-            color: #ffbf78;
-            background: #ffac421a;
-            border-radius: 7px;
-            padding: 3px 7px;
-        }
-        .complaint-reason {
-            font-size: 14px;
-            line-height: 1.5;
-            margin: 6px 0 0;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
-        }
-        .complaint-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            min-height: 44px;
-            color: var(--accent-color);
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        a.complaint-link::after { content: '↗'; font-size: 16px; }
-        a.complaint-link:hover { text-decoration: underline; }
-        span.complaint-link { color: var(--text-sub); font-weight: 400; }
-        .blocked-badge {
-            display: inline-block;
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--warning);
-            border: 1px solid var(--warning);
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 12px;
-            margin-top: 8px;
-        }
-
-        #loading {
-            text-align: center;
-            padding: 30px 15px;
-            font-size: 15px;
-            color: var(--text-sub);
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .error-title {
-            color: var(--danger);
-            font-weight: bold;
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-        body{background-color:var(--bg-color);background-image:linear-gradient(rgba(119,140,163,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(119,140,163,.055) 1px,transparent 1px),radial-gradient(900px 420px at 100% -120px,rgba(216, 14, 14, 0.12),transparent 65%);background-size:28px 28px,28px 28px,auto}
-    </style>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <link rel="stylesheet" href="motion/effects.css?v=3">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Дашборд Администратора</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <link rel="stylesheet" href="ui/dashboard.css?v=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="admin-stats-runtime.js?v=20261215-1"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="motion/field.js?v=1" defer></script>
 </head>
-<body>
-
+<body data-page="dashboard">
+  <main class="workspace-main">
     <div id="loading">Загрузка данных...</div>
-
-    <div id="content" style="display: none;">
-        <section id="stats-hero" class="feature-stage" aria-label="Моя статистика" hidden>
-            <div class="feature-heading">
-                <div><h1>Моя статистика</h1><p id="stats-byline"></p></div>
-                <span id="stats-avatar" aria-hidden="true"></span>
+    <div id="content" class="dashboard" style="display: none">
+      <header class="identity-heading">
+        <button id="back-to-admin-overview" class="back-to-overview" type="button" hidden>← К списку администрации</button>
+        <h1 class="user-title" id="nickname">-</h1>
+        <p class="user-role" id="role">-</p>
+        <button class="marketplace-entry" id="admin-task-marketplace-entry" type="button" hidden>
+          <span>Дополнительные задания</span>
+        </button>
+      </header>
+      <section id="stats-hero" class="surface" aria-label="Моя статистика" hidden>
+        <canvas data-contours="stats" aria-hidden="true"></canvas>
+        <div class="score-main">
+          <div class="between">
+            <div>
+              <h1>Моя статистика</h1>
+              <p id="stats-byline"></p>
             </div>
-            <button type="button" class="stats-orb" aria-label="Переключить индекс и норматив">
-                <span class="stats-art" aria-hidden="true"></span>
-                <span class="stats-reading" aria-live="polite">
-                    <span class="stats-big"><strong></strong><sup>%</sup></span>
-                    <span class="stats-caption"></span>
-                </span>
-                <span id="stats-zone"></span>
+            <span id="stats-avatar" aria-hidden="true"></span>
+          </div>
+          <button class="stats-orb" type="button" aria-label="Переключить индекс и норматив">
+            <span class="stats-caption"></span>
+            <span class="stats-big" aria-live="polite">
+              <strong></strong>
+              <sup>%</sup>
+            </span>
+            <span id="stats-zone"></span>
+          </button>
+          <div class="stats-modes" role="group" aria-label="Показатель">
+            <button type="button" aria-pressed="false">Норматив</button>
+            <button type="button" aria-pressed="true">Индекс</button>
+          </div>
+        </div>
+        <div class="score-more">
+          <div class="stats-summary"></div>
+          <div class="feature-links">
+            <button type="button" class="feature-row" id="stats-details">
+              <span class="feature-symbol" aria-hidden="true"></span>
+              <span>
+                <b></b>
+                <small></small>
+              </span>
             </button>
-            <div class="stats-modes" role="group" aria-label="Показатель">
-                <button type="button" aria-pressed="false">Норматив</button>
-                <button type="button" aria-pressed="true">Индекс</button>
-            </div>
-            <div class="stats-summary"></div>
-            <div class="feature-links">
-                <button type="button" class="feature-row" id="stats-details">
-                    <span class="feature-symbol" aria-hidden="true"></span>
-                    <span><b></b><small></small></span>
-                </button>
-                <button type="button" class="feature-row" id="stats-tasks" hidden>
-                    <span class="feature-symbol star" aria-hidden="true"></span>
-                    <span><b>Задания и награды</b><small>Выбрать задание</small></span>
-                </button>
-            </div>
-        </section>
-        <!-- Хедер админа -->
-        <div class="header">
-            <button id="back-to-admin-overview" class="back-to-overview" type="button" hidden>
-                ← К списку администрации
+            <button type="button" class="feature-row" id="stats-tasks" hidden>
+              <span class="feature-symbol star" aria-hidden="true"></span>
+              <span>
+                <b>Задания и награды</b>
+                <small>Выбрать задание</small>
+              </span>
             </button>
-            <h1 class="user-title" id="nickname">-</h1>
-            <p class="user-role" id="role">-</p>
-            <button class="marketplace-entry" id="admin-task-marketplace-entry" type="button" hidden>
-                <span class="marketplace-entry-icon">✦</span>
-                <span>Дополнительные задания</span>
-            </button>
+          </div>
         </div>
-
-        <section class="reduced-norm-card" id="reduced-norm-card" hidden>
-            <div class="reduced-norm-head">
-                <div>
-                    <div class="reduced-norm-title" id="reduced-norm-title">Зелёная зона</div>
-                    <div class="card-label" id="reduced-norm-category">Зелёная зона</div>
-                </div>
-                <div class="reduced-norm-badge" id="reduced-norm-badge">−50%</div>
-            </div>
-            <p class="reduced-norm-caption" id="reduced-norm-caption">
-                Показатели соответствуют условиям зелёной зоны. Ниже указан действующий дневной норматив.
-            </p>
-            <div class="reduced-norm-grid" id="daily-norm-values">
-                <div class="reduced-norm-metric"><span>Репорты</span><b id="reduced-reports">—</b></div>
-                <div class="reduced-norm-metric"><span>Минуты</span><b id="reduced-minutes">—</b></div>
-                <div class="reduced-norm-metric"><span>Мероприятия</span><b id="reduced-events">—</b></div>
-                <div class="reduced-norm-metric"><span>Реагирования</span><b id="reduced-reactions">—</b></div>
-            </div>
-            <div class="green-benefits" id="green-benefits" hidden>
-                <div class="green-data">
-                    <span id="green-multiplier">Бонус за перенорму</span>
-                    <strong id="green-reward"></strong>
-                    <span id="green-threshold"></span>
-                </div>
-                <div class="green-data">
-                    <span>Освобождения за неделю</span>
-                    <strong id="green-used"></strong>
-                    <span id="green-left"></span>
-                </div>
-                <div class="green-series">
-                    <b id="green-streak"></b>
-                    <progress id="green-progress" aria-label="Прогресс до повышенного лимита"></progress>
-                    <span id="green-description"></span>
-                </div>
-            </div>
-        </section>
-
-        <div class="card performance-card zone-unknown" id="performance-card" data-ui-block="performance_index">
-            <div class="performance-title-row">
-                <div class="card-label" style="margin-bottom: 0;">Индекс успеваемости</div>
-                <div class="performance-zone-badge" id="performance-zone-badge">Нет данных</div>
-            </div>
-            <div class="performance-index-head">
-                <div class="performance-value" id="performance-value">—</div>
-            </div>
-            <div class="performance-strip" aria-label="Структура индекса успеваемости">
-                <div class="performance-factor performance-part-norm"><div class="performance-factor-fill" id="performance-fill-norm"></div><span>40%</span></div>
-                <div class="performance-factor performance-part-rating"><div class="performance-factor-fill" id="performance-fill-rating"></div><span>25%</span></div>
-                <div class="performance-factor performance-part-meeting"><div class="performance-factor-fill" id="performance-fill-meetings"></div><span>20%</span></div>
-                <div class="performance-factor performance-part-discipline"><div class="performance-factor-fill" id="performance-fill-discipline"></div><span>10%</span></div>
-                <div class="performance-factor performance-part-violations"><div class="performance-factor-fill" id="performance-fill-violations"></div><span>5%</span></div>
-            </div>
-            <div class="performance-legend">
-                <span><b>Норма</b> <span id="performance-points-norm">— из 40%</span></span>
-                <span><b>Рейтинг</b> <span id="performance-points-rating">— из 25%</span></span>
-                <span><b>Собрания</b> <span id="performance-points-meetings">— из 20%</span></span>
-                <span><b>Дисциплина</b> <span id="performance-points-discipline">— из 10%</span></span>
-                <span><b>Нарушения</b> <span id="performance-points-violations">— из 5%</span></span>
-            </div>
-            <div class="performance-task-note" id="performance-task-note" hidden></div>
+      </section>
+      <section class="surface weekly" data-ui-block="weekly_reports" aria-labelledby="weekly-title">
+        <h2 id="weekly-title">Репорты за неделю</h2>
+        <figure>
+          <div class="plot">
+            <canvas id="reportsChart" role="img" aria-label="Репорты с понедельника по воскресенье" aria-describedby="reports-data" ></canvas>
+          </div>
+          <ol id="reports-data"></ol>
+        </figure>
+      </section>
+      <section class="readings">
+        <div class="card" data-ui-block="total_reports">
+          <div class="card-label">Всего репортов</div>
+          <div class="card-value" id="reports-week">0</div>
         </div>
-
-        <div class="card help-rating-card" data-ui-block="performance_index">
-            <div class="help-rating-layout">
-                <div class="help-rating-value"><span id="help-rating-value">—</span><small>/5</small></div>
-                <div>
-                    <div class="help-rating-title">Рейтинг качества помощи</div>
-                    <div class="help-rating-track">
-                        <div class="help-rating-fill" id="help-rating-fill"></div>
-                    </div>
-                </div>
-                <div class="help-rating-level">
-                    <span>Уровень</span>
-                    <strong id="help-rating-level">Нет данных</strong>
-                </div>
-            </div>
+        <div class="card" data-ui-block="norm_completion">
+          <div class="card-label">Выполнение нормы</div>
+          <div class="card-value" id="activity-coef">0%</div>
+          <progress id="activity-gauge" max="100" aria-label="Выполнение нормы" hidden></progress>
         </div>
-
-        <!-- Прогресс повышения -->
-        <div class="card" style="margin-bottom: 16px;" data-ui-block="promotion">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="card-label">Прогресс повышения</span>
-                <span id="promo-percent" style="font-weight: bold; color: var(--accent-color);">0%</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="promo-fill"></div>
-            </div>
-            <div class="promo-admission" id="promo-admission" data-state="unknown">
-                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="10" cy="10" r="8" />
-                    <path class="promo-check" d="m6.5 10 2.4 2.5 4.8-5"/>
-                    <path class="promo-minus" d="M7 10h6"/>
-                </svg>
-                <span id="promo-admission-label">Допуск к повышению не указан</span>
-            </div>
-            <div id="promo-blocked" style="display: none;" class="blocked-badge"></div>
+        <div class="card" data-ui-block="remaining_reports">
+          <div class="card-label">Осталось репортов</div>
+          <div class="card-value" id="reports-left">0</div>
         </div>
-
-        <!-- График активности репортов ПН-ВС -->
-        <div class="chart-container" data-ui-block="weekly_reports">
-            <div class="card-label">Репорты за неделю (ПН - ВС)</div>
-            <div class="chart-wrapper">
-                <canvas id="reportsChart"></canvas>
-            </div>
+        <div class="card" data-ui-block="days_without_norm">
+          <div class="card-label">Дни без нормы</div>
+          <div class="card-value" id="days-without-norm">0</div>
         </div>
-
-        <!-- Результаты аттестаций -->
-        <div class="card" style="margin-bottom: 16px;" data-ui-block="test_results">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <span class="card-label" style="margin-bottom: 0;">Результат тестирований</span>
-                <span id="tests-average" style="font-weight: bold; color: var(--success);">—</span>
-            </div>
-            <div id="tests-latest" class="card-value" style="margin-top: 10px; font-size: 16px;">Нет результатов</div>
-            <div id="tests-levels" class="card-label" style="margin-top: 8px; margin-bottom: 0; line-height: 1.45;"></div>
+        <div class="card" data-ui-block="days_in_role">
+          <div class="card-label">Дней на должности</div>
+          <div class="card-value" id="days-on-role">0</div>
         </div>
-
-        <section class="card complaint-card" data-ui-block="complaints">
-            <button type="button" class="complaint-toggle" id="complaints-toggle" aria-controls="complaints-panel" aria-expanded="false" disabled>
-                <span class="complaint-heading">Повторные жалобы
-                    <span id="complaints-summary">Одобренных жалоб нет</span>
-                </span>
-                <strong id="complaints-percent"></strong>
-                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
-            </button>
-            <div id="complaints-panel" hidden>
-                <div id="complaints-filters" role="group" aria-label="Какие жалобы показать" hidden>
-                    <button type="button" id="complaints-all" aria-pressed="true">Все</button>
-                    <button type="button" id="complaints-repeated" aria-pressed="false">Повторные</button>
-                </div>
-                <h3 id="complaints-title">Причины одобрения</h3>
-                <ol id="complaints-list" aria-labelledby="complaints-title"></ol>
-                <button type="button" id="complaints-more" hidden>Показать ещё</button>
-            </div>
-        </section>
-
-        <!-- Основная статистика -->
-        <div class="grid-2">
-            <div class="card" data-ui-block="total_reports">
-                <div class="card-label">Всего репортов</div>
-                <div class="card-value" id="reports-week">0</div>
-            </div>
-            <div class="card" data-ui-block="days_in_role">
-                <div class="card-label">Дней на должности</div>
-                <div class="card-value" id="days-on-role">0</div>
-            </div>
-            <div class="card" data-ui-block="remaining_reports">
-                <div class="card-label">Осталось репортов</div>
-                <div class="card-value" id="reports-left">0</div>
-            </div>
-            <div class="card" data-ui-block="days_since_promotion">
-                <div class="card-label">Дни с момента повышения</div>
-                <div class="card-value" id="days-left">0</div>
-            </div>
-            <div class="card" data-ui-block="days_without_norm">
-                <div class="card-label">Дни без нормы</div>
-                <div class="card-value" style="color: var(--warning);" id="days-without-norm">0</div>
-            </div>
-            <div class="card" data-ui-block="norm_completion">
-                <div class="card-label">Выполнение нормы</div>
-                <div class="card-value" style="color: var(--success);" id="activity-coef">0%</div>
-            </div>
+        <div class="card" data-ui-block="days_since_promotion">
+          <div class="card-label">Дни с момента повышения</div>
+          <div class="card-value" id="days-left">0</div>
         </div>
-
-        <div class="card" id="transfer-reports-card" data-ui-block="transfer_reports" hidden style="margin-top: 16px;">
-            <div class="card-label">Репорты к переносу на следующую должность</div>
-            <div class="card-value" style="color: var(--success);" id="transfer-reports">0</div>
+        <div class="card" data-ui-block="punishments">
+          <div class="card-label">Выговоры / Предупреждения</div>
+          <div class="card-value" id="punishments">0 / 0</div>
         </div>
-
-        <!-- Взыскания и Собрания -->
-        <div class="grid-2">
-            <div class="card" data-ui-block="punishments">
-                <div class="card-label">Выговоры / Предупреждения</div>
-                <div class="card-value" style="color: var(--danger);" id="punishments">0 / 0</div>
-            </div>
-            <div class="card" data-ui-block="attendance">
-                <div class="card-label">Посещаемость собраний</div>
-                <div class="card-value" id="meeting-percent">0%</div>
-            </div>
+        <div class="card" data-ui-block="attendance">
+          <div class="card-label">Посещаемость собраний</div>
+          <div class="card-value" id="meeting-percent">0%</div>
         </div>
+      </section>
+      <div class="card" id="transfer-reports-card" data-ui-block="transfer_reports" hidden>
+        <div class="card-label">Репорты к переносу на следующую должность</div>
+        <div class="card-value" id="transfer-reports">0</div>
+      </div>
+      <div class="card performance-card zone-unknown" id="performance-card" data-ui-block="performance_index">
+        <div class="performance-title-row">
+          <div class="card-label">Индекс успеваемости</div>
+          <div class="performance-zone-badge" id="performance-zone-badge">Нет данных</div>
+        </div>
+        <div class="performance-index-head">
+          <div class="performance-value" id="performance-value">—</div>
+        </div>
+        <div class="performance-strip" aria-label="Структура индекса успеваемости">
+          <div class="performance-factor performance-part-norm">
+            <div class="performance-factor-fill" id="performance-fill-norm"></div>
+            <span>40%</span>
+          </div>
+          <div class="performance-factor performance-part-rating">
+            <div class="performance-factor-fill" id="performance-fill-rating"></div>
+            <span>25%</span>
+          </div>
+          <div class="performance-factor performance-part-meeting">
+            <div class="performance-factor-fill" id="performance-fill-meetings"></div>
+            <span>20%</span>
+          </div>
+          <div class="performance-factor performance-part-discipline">
+            <div class="performance-factor-fill" id="performance-fill-discipline"></div>
+            <span>10%</span>
+          </div>
+          <div class="performance-factor performance-part-violations">
+            <div class="performance-factor-fill" id="performance-fill-violations"></div>
+            <span>5%</span>
+          </div>
+        </div>
+        <div class="performance-legend">
+          <span>
+            <b>Норма</b>
+            <span id="performance-points-norm">— из 40%</span>
+          </span>
+          <span>
+            <b>Рейтинг</b>
+            <span id="performance-points-rating">— из 25%</span>
+          </span>
+          <span>
+            <b>Собрания</b>
+            <span id="performance-points-meetings">— из 20%</span>
+          </span>
+          <span>
+            <b>Дисциплина</b>
+            <span id="performance-points-discipline">— из 10%</span>
+          </span>
+          <span>
+            <b>Нарушения</b>
+            <span id="performance-points-violations">— из 5%</span>
+          </span>
+        </div>
+        <div class="performance-task-note" id="performance-task-note" hidden></div>
+      </div>
+      <div class="card help-rating-card" data-ui-block="performance_index">
+        <div class="help-rating-layout">
+          <div class="help-rating-value">
+            <span id="help-rating-value">—</span>
+            <small>/5</small>
+          </div>
+          <div>
+            <div class="help-rating-title">Рейтинг качества помощи</div>
+            <div class="help-rating-track">
+              <div class="help-rating-fill" id="help-rating-fill"></div>
+            </div>
+          </div>
+          <div class="help-rating-level">
+            <span>Уровень</span>
+            <strong id="help-rating-level">Нет данных</strong>
+          </div>
+        </div>
+      </div>
+      <section class="reduced-norm-card" id="reduced-norm-card" hidden>
+        <div class="reduced-norm-head">
+          <div>
+            <div class="reduced-norm-title" id="reduced-norm-title">Зелёная зона</div>
+            <div class="card-label" id="reduced-norm-category">Зелёная зона</div>
+          </div>
+          <div class="reduced-norm-badge" id="reduced-norm-badge">−50%</div>
+        </div>
+        <p class="reduced-norm-caption" id="reduced-norm-caption">
+          Показатели соответствуют условиям зелёной зоны. Ниже указан действующий дневной норматив.
+        </p>
+        <div class="reduced-norm-grid" id="daily-norm-values">
+          <div class="reduced-norm-metric">
+            <span>Репорты</span>
+            <b id="reduced-reports">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Минуты</span>
+            <b id="reduced-minutes">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Мероприятия</span>
+            <b id="reduced-events">—</b>
+          </div>
+          <div class="reduced-norm-metric">
+            <span>Реагирования</span>
+            <b id="reduced-reactions">—</b>
+          </div>
+        </div>
+        <div class="green-benefits" id="green-benefits" hidden>
+          <div class="green-data">
+            <span id="green-multiplier">Бонус за перенорму</span>
+            <strong id="green-reward"></strong>
+            <span id="green-threshold"></span>
+          </div>
+          <div class="green-data">
+            <span>Освобождения за неделю</span>
+            <strong id="green-used"></strong>
+            <span id="green-left"></span>
+          </div>
+          <div class="green-series">
+            <b id="green-streak"></b>
+            <progress id="green-progress" aria-label="Прогресс до повышенного лимита"></progress>
+            <span id="green-description"></span>
+          </div>
+        </div>
+      </section>
+      <div class="card" data-ui-block="promotion">
+        <div class="between">
+          <span class="card-label">Прогресс повышения</span>
+          <span id="promo-percent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="promo-fill"></div>
+        </div>
+        <div class="promo-admission" id="promo-admission" data-state="unknown">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" >
+            <circle cx="10" cy="10" r="8"></circle>
+            <path class="promo-check" d="m6.5 10 2.4 2.5 4.8-5"></path>
+            <path class="promo-minus" d="M7 10h6"></path>
+          </svg>
+          <span id="promo-admission-label">Допуск к повышению не указан</span>
+        </div>
+        <div id="promo-blocked" style="display: none" class="blocked-badge"></div>
+      </div>
+      <div class="card" data-ui-block="test_results">
+        <div class="between">
+          <span class="card-label">Результат тестирований</span>
+          <span id="tests-average">—</span>
+        </div>
+        <div id="tests-latest" class="card-value">Нет результатов</div>
+        <div id="tests-levels" class="card-label"></div>
+      </div>
+      <section class="card complaint-card" data-ui-block="complaints">
+        <button type="button" class="complaint-toggle" id="complaints-toggle" aria-controls="complaints-panel" aria-expanded="false" disabled >
+          <span class="complaint-heading">
+            Повторные жалобы
+            <span id="complaints-summary">Одобренных жалоб нет</span>
+          </span>
+          <strong id="complaints-percent"></strong>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" >
+            <path d="m5 8 5 5 5-5"></path>
+          </svg>
+        </button>
+        <div id="complaints-panel" hidden>
+          <div id="complaints-filters" role="group" aria-label="Какие жалобы показать" hidden>
+            <button type="button" id="complaints-all" aria-pressed="true">Все</button>
+            <button type="button" id="complaints-repeated" aria-pressed="false">Повторные</button>
+          </div>
+          <h3 id="complaints-title">Причины одобрения</h3>
+          <ol id="complaints-list" aria-labelledby="complaints-title"></ol>
+          <button type="button" id="complaints-more" hidden>Показать ещё</button>
+        </div>
+      </section>
     </div>
-
-    <script src="motion/effects.js?v=3"></script>
-    <script>
+  </main>
+<script src="motion/effects.js?v=4"></script>
+<script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // 🟢 Ссылка на твой Render
-        const RAW_BACKEND_URL = "https://tg-admin-bot-1k1g.onrender.com";
+                const RAW_BACKEND_URL = "https://tg-admin-bot-1k1g.onrender.com";
         const BACKEND_URL = RAW_BACKEND_URL.replace(/\/+$/, "");
 
         let myChartInstance = null;
@@ -1012,19 +403,18 @@
                             blockBadge.innerText = d.promotion.block_reason;
                         }
 
-                        // Если проблема именно с посещаемостью — красим шкалу в предупреждающий жёлтый цвет (#f59e0b)
-                        if (d.promotion.block_reason.includes("Посещаемость")) {
-                            fillElement.style.background = "linear-gradient(90deg, #d97706, #f59e0b)";
+                                                if (d.promotion.block_reason.includes("Посещаемость")) {
+                            fillElement.style.background = "repeating-linear-gradient(120deg,#fff 0 4px,#666 4px 7px)";
                         }
                     }
                 }
 
-                // Рендерим новый красивый график
-                renderChart(d.reports_daily || [0,0,0,0,0,0,0]);
-
-                // Переключаем блоки
+                const activity = document.getElementById('activity-gauge');
+                activity.hidden = d.activity_coef == null || !Number.isFinite(Number(d.activity_coef));
+                if (!activity.hidden) activity.value = Number(d.activity_coef);
                 loadingEl.style.display = 'none';
-                document.getElementById('content').style.display = 'block';
+                document.getElementById('content').style.display = 'grid';
+                if (d.ui_config?.weekly_reports !== false) renderChart(d.reports_daily);
                 if (!isAdminView) globalThis.AdminMotion?.statistics(d);
 
             } catch (err) {
@@ -1222,14 +612,14 @@
 
             if (!testResults?.has_results) {
                 averageElement.innerText = "Нет данных";
-                averageElement.style.color = "var(--text-sub)";
+                averageElement.style.color = "var(--silver)";
                 latestElement.innerText = "Результаты тестов не найдены";
                 levelsElement.innerText = "Совпадение выполняется по NickName.";
                 return;
             }
 
             averageElement.innerText = `Средний: ${formatTestPercent(testResults.average_percent)}`;
-            averageElement.style.color = "var(--success)";
+            averageElement.style.color = "var(--silver)";
             const firstPercent = testResults.first_percent ?? testResults.latest_percent;
             const firstLevel = testResults.first_level || testResults.latest_level || "Уровень не указан";
             latestElement.innerText = `Первая попытка: ${formatTestPercent(firstPercent)} · ${firstLevel}`;
@@ -1329,14 +719,26 @@
         }
 
         function renderChart(dailyData) {
-            if (typeof Chart !== 'function') {
-                const fallback = document.createElement('p');
-                fallback.className = 'card-label';
-                fallback.textContent = 'График временно недоступен. Остальные показатели загружены.';
-                document.getElementById('reportsChart').replaceWith(fallback);
+            const labels = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+            const values = labels.map((_, i) => {
+                const value = dailyData?.[i];
+                return value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+            });
+            const canvas = document.getElementById('reportsChart');
+            const list = document.getElementById('reports-data');
+            list.replaceChildren(...labels.map((day,i) => {
+                const row = document.createElement('li');
+                const value = document.createElement('strong');
+                value.textContent = values[i] ?? '—';
+                row.append(day, value);
+                return row;
+            }));
+            canvas.hidden = values.every(v => v === null) || typeof Chart !== 'function';
+            if (canvas.hidden) {
+                list.classList.add('chart-fallback');
                 return;
             }
-            const ctx = document.getElementById('reportsChart').getContext('2d');
+            const ctx = canvas.getContext('2d');
 
             if (myChartInstance) {
                 myChartInstance.destroy();
@@ -1344,41 +746,51 @@
 
             myChartInstance = new Chart(ctx, {
                 type: 'line',
+                plugins: [{
+                    id: 'reportLabels',
+                    afterLayout(chart) {
+                        const { left, right } = chart.chartArea;
+                        list.style.setProperty('--left', left + 'px');
+                        list.style.setProperty('--right', (chart.width - right) + 'px');
+                    }
+                }],
                 data: {
-                    labels: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'],
+                    labels,
                     datasets: [{
                         label: 'Репорты',
-                        data: dailyData,
-                        borderColor: '#38bdf8',
-                        borderWidth: 3,
-                        tension: 0.4,
+                        data: values,
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        cubicInterpolationMode: 'monotone',
                         fill: true,
                         backgroundColor: function(context) {
                             const chart = context.chart;
                             const {ctx, chartArea} = chart;
                             if (!chartArea) return null;
                             const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                            gradient.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
-                            gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+                            gradient.addColorStop(0, 'rgba(255,255,255,0.18)');
+                            gradient.addColorStop(1, 'rgba(255,255,255,0)');
                             return gradient;
                         },
-                        pointRadius: 4,
+                        pointRadius: 3.5,
                         pointHoverRadius: 6,
-                        pointBackgroundColor: '#38bdf8',
-                        pointBorderColor: '#1e293b',
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#171717',
                         pointBorderWidth: 2
                     }]
                 },
                 options: {
                     animation: document.documentElement.classList.contains('admin-app-reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? false : undefined,
                     responsive: true,
+                    interaction: { intersect: false, mode: 'index' },
+                    layout: {padding: 8},
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#38bdf8',
+                            backgroundColor: '#050505',
+                            titleColor: '#eeeeee',
+                            bodyColor: '#ffffff',
                             borderColor: 'rgba(255, 255, 255, 0.1)',
                             borderWidth: 1,
                             displayColors: false,
@@ -1389,12 +801,15 @@
                     },
                     scales: {
                         y: {
+                            beginAtZero: true,
                             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#94a3b8' }
+                            ticks: { color: '#a1a1a1' }
                         },
                         x: {
+                            offset: true,
+                            display: false,
                             grid: { display: false },
-                            ticks: { color: '#94a3b8' }
+                            ticks: { color: '#a1a1a1' }
                         }
                     }
                 }

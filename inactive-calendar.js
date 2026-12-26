@@ -5,7 +5,7 @@
   let selectedStart='',selectedEnd='',submitting=false;
   const daysBack=new Date();daysBack.setDate(daysBack.getDate()-2);
   tg?.ready();tg?.expand();
-  tg?.MainButton?.setParams({text:'ПОДТВЕРДИТЬ ВЫБОР',color:'#3182ce',text_color:'#ffffff',is_visible:false});
+  tg?.MainButton?.setParams({text:'ПОДТВЕРДИТЬ ВЫБОР',color:'#ffffff',text_color:'#050505',is_visible:false});
   const picker=flatpickr('#calendar-container',{
     inline:true,mode:'range',locale:'ru',dateFormat:'d.m.Y',minDate:daysBack,
     onChange(dates,_text,instance){

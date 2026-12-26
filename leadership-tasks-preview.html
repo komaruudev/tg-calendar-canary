@@ -1,41 +1,38 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="paper">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Задачник руководства</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <link rel="stylesheet" href="ui/leadership.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <link rel="stylesheet" href="leadership-tasks-preview.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body>
-  <main class="portal-main">
-    <header class="card hero portal-hero">
-      <div class="eyebrow">Admin Control BOT</div>
-      <h1>Задачник руководства</h1>
-      <p class="hero-sub">Выберите рабочее окно. Режим руководителя для ГА открывается только для просмотра.</p>
+<body data-page="leadership-tasks-preview">
+  <main class="workspace-main">
+    <header class="page-top">
+      <div class="page-title">
+        <h1>Задачник руководства</h1>
+        <p class="hero-sub">Выберите рабочее окно. Режим руководителя для ГА открывается только для просмотра.</p>
+      </div>
     </header>
-
     <div class="access-grid">
       <a class="card access-card" data-index="01" href="leadership-tasks-team-preview.html?v=20261009-1">
-        <div class="eyebrow">Для ЗГА и кураторов</div>
         <div class="access-title">Мой задачник</div>
         <span class="access-link">Открыть окно руководителя</span>
       </a>
 
       <a class="card access-card master" data-index="02" href="leadership-tasks-master-preview.html?v=20261016-2">
-        <div class="eyebrow">Только для ГА</div>
         <div class="access-title">Центр контроля задач</div>
         <span class="access-link">Открыть окно ГА</span>
       </a>
     </div>
-
   </main>
-  <script>
+<script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
   </script>

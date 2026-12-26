@@ -1,0 +1,80 @@
+.dashboard{gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.identity-heading,#stats-hero,.weekly,.readings,.reduced-norm-card,.complaint-card,.performance-card,.help-rating-card,#transfer-reports-card{grid-column:1/-1}
+.identity-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.identity-heading .marketplace-entry{margin-left:auto}
+#stats-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.04fr 1fr;gap:24px;padding:var(--pad);overflow:hidden;background:radial-gradient(ellipse at 42% 0%,#2a2a2a,transparent 58%),linear-gradient(130deg,#171717,#080808)}
+#stats-hero canvas{z-index:-1;mask-image:linear-gradient(100deg,transparent 0%,#000 38%,#0007 80%)}
+#stats-hero h1{font-size:clamp(23px,3vw,32px)}
+#stats-byline{max-width:48ch;color:#bbb;font-size:13px;margin-top:6px}
+#stats-avatar{display:none}
+.stats-orb{display:flex;flex-direction:column;align-items:start;gap:3px;margin:22px 0;padding:0;border:none;text-align:left;background:none;border-radius:12px;opacity:1;text-shadow:0 2px 12px #000}
+.stats-caption{font-size:14px;color:#cecece}
+.stats-big{display:flex;align-items:baseline;line-height:1.05;letter-spacing:-.07em;font-size:clamp(58px,8vw,88px)}
+.stats-big strong,.card-value,.performance-value,.help-rating-value,.stats-summary b,.reduced-norm-metric b{
+  color:#fff;background:var(--metal);background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;font-weight:590
+}
+.stats-big sup{font-size:.52em;font-weight:450;color:#bbb}
+#stats-zone{display:flex;gap:6px;align-items:center}
+#stats-zone::before{content:"";width:7px;height:7px;background:white;border-radius:50%}
+.dashboard:has(.zone-red) #stats-zone::before{content:"!";height:auto;width:auto;background:none;font-size:15px}
+.dashboard:has(.zone-yellow) #stats-zone::before{background:none;border:1px solid #fff}
+.feature-links{display:grid;gap:8px}
+.feature-row{width:100%;text-align:left;justify-content:space-between;padding-inline:16px}
+.feature-row>span:nth-child(2){display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.feature-row::after{content:"→";font-size:18px}
+.feature-symbol{display:none}
+.score-more{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.stats-summary,.reduced-norm-grid,.green-benefits,.performance-legend,.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats-summary{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+.stats-summary>span,.reduced-norm-metric,.green-data,.green-series,.performance-legend>span{display:grid;align-content:center;gap:5px;font-size:12px;color:#c3c3c3}
+.stats-summary b,.reduced-norm-metric b,.green-data strong{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.045em;line-height:1.2}
+.stats-summary b{font-weight:550}
+.weekly{padding:var(--pad)}
+.plot{position:relative;height:clamp(185px,24vw,260px);margin-top:16px}
+.plot:has(canvas[hidden]){display:none}
+#reports-data{display:grid;grid-template-columns:repeat(7,1fr);margin:2px var(--right,8px) 0 var(--left,28px);padding:0;gap:0;list-style:none;text-align:center;color:#aaa;font-size:12px}
+#reports-data strong{display:block;color:white;font-size:16px;letter-spacing:-.02em}
+.readings{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.card-label{font-size:14px;color:#bbb;font-weight:490}
+.card-value,.performance-value,.help-rating-value{font-size:clamp(24px,3vw,34px);line-height:1.2;letter-spacing:-.05em;margin-top:8px}
+#tests-latest{font-size:19px;margin:16px 0}
+progress{display:block;appearance:none;border:0;border-radius:999px;background:#282828;color:white;width:100%;height:6px;overflow:hidden;margin-block:8px}
+progress::-webkit-progress-bar{background:#282828}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#999,#fff);border-radius:999px}
+.reduced-norm-head,.performance-title-row,.complaint-toggle,.promo-admission,.help-rating-layout{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.performance-value{font-size:44px}
+.performance-card.zone-green .performance-zone-badge{background:white}
+.performance-card.zone-yellow .performance-zone-badge{background:#ffffff0f}
+.performance-card.zone-red .performance-zone-badge{border-color:#ffffff8c}
+.performance-strip,.performance-legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.performance-factor{position:relative;isolation:isolate;overflow:hidden;border-radius:10px;padding:10px 4px;background:#ffffff0b;text-align:center;border:1px solid var(--line);font-size:13px}
+.performance-factor-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffffff45,#ffffff20);z-index:-1}
+.performance-legend b{color:#eee}
+.performance-task-note,.reduced-norm-caption,.promo-admission,#promo-blocked,.progress-bar-bg,.reduced-norm-grid,.green-benefits,.help-rating-track,#complaints-panel,#complaints-title{margin-top:14px}
+.reduced-norm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.reduced-norm-metric,.green-series,.green-data{background:#ffffff08;padding:14px;border-radius:12px}
+.reduced-norm-title{font-size:20px;font-weight:600;letter-spacing:-.03em}
+.reduced-norm-card:is(.locked,.standard) .reduced-norm-badge{background:var(--smoke);color:#fff}
+.promo-admission{justify-content:start}
+.promo-admission[data-state=approved] .promo-minus,.promo-admission:not([data-state=approved]) .promo-check{display:none}
+#promo-blocked{border:1px solid #ffffff8c;padding:8px 14px;border-radius:12px}
+.help-rating-layout>:nth-child(2){flex:1}
+.help-rating-value{margin:0}.help-rating-level{display:grid;text-align:right}
+.complaint-toggle{border:none;background:none;text-align:left;padding:0;width:100%;border-radius:12px;opacity:1}
+.complaint-heading{font-size:17px}
+#complaints-summary{display:block;color:#aaa;font-size:13px;margin-top:5px}
+#complaints-list{margin-block:14px}
+@media(max-width:740px){
+  #stats-hero,.dashboard,.green-benefits{grid-template-columns:minmax(0,1fr)}
+  .score-main{position:relative}
+  .stats-modes{position:absolute;bottom:0;right:0;flex-direction:column;border-radius:22px}
+  .stats-orb{margin-bottom:0;max-width:65%}
+  .stats-modes button{min-height:34px;padding:7px 12px;font-size:12px}
+  .readings,.reduced-norm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .performance-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .help-rating-layout{flex-wrap:wrap}
+  #stats-hero{gap:20px}
+  .score-more{gap:14px}
+  #reports-data strong{font-size:13px}
+  .card-label{font-size:13px}
+}

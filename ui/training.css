@@ -1,0 +1,85 @@
+[data-page=training-center] .workspace-main{padding-bottom:calc(110px + var(--safe))}
+.academy-head,.progress-row,.lesson,.material,.row,.student,.student-main,.article-main,.article-block,.list-item,.item,.test-section-head,.report-head,.report-bubble-head,.report-queue-head,.report-queue-row,.report-player-stat,.media-series-nav,.series-editor-row,.case-question,.case-question-toolbar,.review-feedback-title,.practical-feedback-actions,.lesson-control,.access-note,.support-status,.panel-heading,.report-topbar,.settings-row,.distribution-row,.reading-breakdown,.metric-member,.report-tabs-row,.report-quick,.decision,.course-estimate,.lesson-control-actions,.progress-controls,.block-actions,.article-order,.series-editor-actions,.case-question-actions,.progress-facts{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap
+}
+.academy-head{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.academy-head h1{flex:1;font-size:clamp(22px,3vw,32px)}
+.brand-logo{width:125px;height:auto;margin-right:8px}
+.academy-body{margin-top:20px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.nav{position:fixed;z-index:20;bottom:calc(14px + var(--safe));left:50%;translate:-50% 0;display:flex;gap:4px;padding:6px;border-radius:999px;background:#191919ed;border:1px solid #fff3;backdrop-filter:blur(18px);width:min(490px,calc(100% - 24px))}
+.nav button{flex:1;flex-direction:column;gap:3px;padding:8px 4px;min-height:50px;font-size:12px}
+.nav button:not(.active){border:0;background:none;color:#bbb}
+#modal{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:#000b;backdrop-filter:blur(8px);padding:12px}
+.modal-card{width:min(760px,100%)}
+.academy-body section,.lessons,.grid,.dashboard-grid,.lesson-control-list,.article-list,.question,.test-case-questions,.report-queue-list,.practical-feedback,.series-editor,.case-questions,.metric-members,.report-player-body,.review,.report-decision-options,.standalone-questions,.report-scene,.report-player-stats,.report-templates,.test-section,.support-chat,.article,.review-case,.review-question,.report-workspace,.report-compose,.support-compose,.support-hero{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-content:start
+}
+.academy-body .metrics{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#courseView .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#courseView .metric{padding:12px}
+.grid,.dashboard-grid,.report-workspace,.progress-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.progress-card{grid-template-columns:150px 1fr;align-items:center}
+.grid>*{max-width:100%}
+.academy-body .section-head,.academy-body .toolbar,.progress-card,.panel-heading{margin-bottom:0}
+.academy-body .section-head{margin-top:14px}
+.hero h2,.topic,.support-hero h2,.progress-copy h2{font-size:clamp(25px,3.8vw,40px);max-width:28ch}
+.hero p,.summary,.reading-meta,.progress-fact,.reading-details,.material-type,.builder-note,.report-status,.report-counter,.report-queue-preview,.report-queue-wait,.report-event,.report-scene-line,.support-note,.test-case-description,.lesson-average,.student-score,.lesson-progress,.audit,.upload-note,.media-series-hint,.table-editor-note,.case-branch-settings,.practical-feedback-hint,.support-sources,.question-branch-note,.review-watermark{color:#aaa;font-size:13px}
+.lesson,.material,.article-block,.list-item,.lesson-control,.test-case,.review-question,.question,.report-sim,.review-case,.report-queue-row,.report-info-card,.report-decision,.report-player,.report-main,.report-queue,.result-entry,.practical-intro,.case-question,.series-editor-row,.metric,.support-hero,.support-chat,.article,.settings-row,.metric-member,.student,.test-section,.review-feedback,.review-feedback-item{
+  width:100%;padding:18px;border:1px solid var(--line);border-top-color:var(--edge);background:var(--matte);border-radius:18px;text-align:left
+}
+.lesson,.material,.student,.lesson-control,.series-editor-row,.list-item,.report-queue-row{flex-wrap:nowrap;justify-content:start}
+.lesson>span:nth-child(2),.article-main,.list-main,.student-main,.lesson-control-copy,.case-question-main,.series-editor-name,.report-heading,.report-queue-main,.material>div,.settings-row>div,.metric-member>div,.report-input-wrap{flex:1}
+.lesson b,.title,.list-main b,.student-main b,.question h3,.article-main b,.report-player-title,.report-queue-title,.material b,.lesson-control-copy b{display:block;font-size:16px;letter-spacing:-.02em}
+.lesson small,.material small,.lesson-control-copy small,.list-item small,.student small{display:block;margin-top:5px}
+.lesson-num,.logo,.series-editor-number,.lesson-control-order,.case-question-number,.report-avatar,.metric-icon,.report-player-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;border:1px solid var(--edge);background:#fff1}
+.lesson.passed .chip,.result.passed,.support-status.active{background:white;color:black}
+.metric{font-size:13px}
+.metric :is(strong,b),.progress-value,.big,.score,.support-quota b,.course-ring-value b{display:block;font-size:30px;font-weight:600;letter-spacing:-.05em}
+.course-ring,.course-ring-value{width:145px;height:145px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(white calc(var(--progress) * 1%),#333 0)}
+.course-ring-value{width:128px;height:128px;background:#151515;align-content:center;font-size:12px;color:#ccc}
+.progress-facts,.student-progress,.progress-controls,.lesson-control-actions,.reading-breakdown,.review-reject-comment,.lesson-control-list,.distribution-row,.panel-heading,.panel>.list,.support-compose,.support-quick,.support-note,.test-case-questions,.series-editor,.case-questions,.report-templates,.report-quick,.report-player-body,.report-events,.report-queue-list,.report-compose,.report-queue-pages,.report-decision,.report-scene,.report-workspace,.report-head,.practical-feedback{margin-top:14px}
+.article{font-size:16px;line-height:1.7}
+.article-block{display:block;background:none;padding:0;border:none}
+.article .article-divider{border:none;border-top:1px solid var(--line)}
+.article p,.answer,.criteria,.report-bubble,.support-message,.review-feedback-item,.report-scene-line,.review-question p{white-space:pre-wrap}
+.option{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.option:has(:checked),.report-template.active,.decision:has(input:checked){background:#ffffff1a;border-color:#aaa}
+.option input{margin:0}
+.wrong,.review-reject-comment,.report-error,.media-playback-error,.blocked{border:1px dashed #aaa;border-radius:12px;padding:12px}
+.report-workspace{grid-template-columns:minmax(0,1fr) 238px}
+.report-chat,.support-chat{display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:55vh;min-height:200px;padding:14px;margin-top:14px;background:#090909;border-radius:12px}
+.report-message{display:flex;align-items:start;gap:8px}
+.report-bubble,.support-message,.report-event,.answer,.criteria,.report-scene-line,.report-template,.report-queue-counters,.report-search{background:#ffffff0d;border-radius:12px;padding:12px}
+.report-bubble,.support-message{width:fit-content;max-width:88%}
+.report-message.admin,.support-message.user{align-self:flex-end;background:#ffffff10}
+.report-compose,.support-compose{grid-template-columns:1fr auto;align-items:end}
+.report-decision-options{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.report-player-actions,.report-queue-pages,.report-queue-counters,.support-escalate{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.protected-media,.review-media,.question-media{position:relative;text-align:center;background:#050505;border-radius:12px;overflow:hidden}
+:is(.protected-media,.review-media,.question-media) :is(img,video){max-height:68vh;max-width:100%;object-fit:contain}
+.protected-media video{display:block;width:100%}
+.media-watermark{position:absolute;top:14%;left:10%;color:#ffffff66;pointer-events:none;z-index:4;font-size:12px}
+.native-fullscreen-hitbox,.video-fullscreen-exit,.video-fullscreen-controls{position:absolute;z-index:8;top:12px;right:12px;background:#090909d9}
+.native-fullscreen-hitbox{width:42px;height:42px;padding:0}
+.video-fullscreen-exit,.video-fullscreen-controls,.media-series-slide:not(.active),.protected-media video::-webkit-media-controls-fullscreen-button{display:none}
+.native-video-open{overflow:hidden}
+.protected-media.native-video-fallback{position:fixed;inset:0;z-index:99;width:100vw;height:100dvh;background:black;border:none;border-radius:0}
+.native-video-fallback video{position:absolute;inset:0;height:100%;max-height:none;object-fit:contain}
+.native-video-fallback .native-fullscreen-hitbox,.native-video-fallback .first-watch-detail{display:none}
+.native-video-fallback .video-fullscreen-exit{display:flex;top:max(12px,env(safe-area-inset-top))}
+.native-video-fallback .video-fullscreen-controls{display:grid;grid-template-columns:36px minmax(100px,1fr) 36px;gap:10px;align-items:center;padding:12px;inset:auto 12px max(14px,var(--safe));border-radius:18px}
+.video-fullscreen-track{height:6px;background:#ffffff35;border-radius:999px}
+.video-fullscreen-track i{height:100%;display:block;background:white;width:var(--video-progress,0%)}
+.native-video-fallback .first-watch-note{position:absolute;left:8px;right:8px;bottom:calc(88px + var(--safe));pointer-events:none}
+.video-controls-hidden .video-fullscreen-controls,.video-controls-hidden .first-watch-note{opacity:0;pointer-events:none}
+@media(max-width:720px){
+  .grid,.dashboard-grid,.report-workspace,.support-compose,.report-compose,.progress-card{grid-template-columns:minmax(0,1fr)}
+  .report-player{order:-1}.report-player-stats{grid-template-columns:repeat(2,1fr)}
+  .report-chat{height:300px}
+  .lesson,.material,.student,.report-sim,.test-section,.question,.test-case,.report-main,.report-queue,.review-case,.review-question{padding:12px;gap:9px}
+  .brand-logo{width:86px}.academy-head .role{font-size:12px;color:#bbb}
+  .lesson-control,.list-item,.item,.series-editor-row,.student,.report-queue-row{flex-wrap:wrap}
+  .lesson-control-copy,.list-main,.student-main,.report-queue-main{flex-basis:60%}
+  .course-ring{margin:auto}
+}

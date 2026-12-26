@@ -1,72 +1,147 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="module">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08080a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Аналитический центр кадров · Admin Control BOT</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <style>
-    :root{--bg:var(--ac-bg);--surface:var(--ac-surface);--surface2:var(--ac-raised);--line:var(--ac-line);--soft:rgba(148,163,184,.1);--text:var(--ac-text);--sub:var(--ac-muted);--blue:#38bdf8;--green:#34d399;--yellow:#fbbf24;--red:#fb7185}
-    *{box-sizing:border-box}body{min-height:100vh;margin:0;color:var(--text);background-color:var(--bg);background-image:linear-gradient(rgba(119,140,163,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(119,140,163,.055) 1px,transparent 1px),radial-gradient(900px 420px at 100% -120px,rgba(216, 14, 14, 0.12),transparent 65%);background-size:28px 28px,28px 28px,auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-    button,input{font:inherit}button{-webkit-tap-highlight-color:transparent}main{width:min(980px,100%);margin:0 auto;padding:16px}.hero,.panel,.kpi,.candidate,.empty,.error{border:1px solid var(--line);background:linear-gradient(135deg,rgba(40, 39, 41, 0.96),rgba(30, 29, 31, 0.98));border-radius:18px}.hero{position:relative;overflow:hidden;padding:20px;margin-bottom:14px}.hero:after{position:absolute;top:-55px;right:-38px;width:170px;height:170px;border:1px solid rgba(255, 133, 133, 0.18);border-radius:50%;box-shadow:0 0 0 27px rgba(255, 133, 133, 0.045),0 0 0 54px rgba(255, 133, 133, 0.03);content:""}.eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}h1{margin:8px 0 0;font-size:25px;line-height:1.08}.subtitle{max-width:680px;margin:9px 0 0;color:var(--sub);font-size:13px;line-height:1.48}.updated{margin-top:14px;color:var(--sub);font-size:10px}
-    .periods{display:flex;gap:7px;overflow-x:auto;padding:1px 0 12px;scrollbar-width:none}.periods::-webkit-scrollbar{display:none}.period,.apply{flex:none;min-height:36px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:var(--sub);background:var(--surface);cursor:pointer;font-size:12px}.period.active,.apply{color:var(--blue);border-color:rgba(255, 133, 133, 0.72);background:rgba(216, 14, 14, 0.08)}.custom{display:none;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:13px}.custom.visible{display:grid}.custom input{min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--surface);color-scheme:dark}
-    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}.kpi{min-width:0;padding:13px}.label{color:var(--sub);font-size:10px;line-height:1.35}.value{margin-top:5px;font-size:24px;font-weight:850;letter-spacing:-.04em}.note{margin-top:4px;color:var(--sub);font-size:10px;line-height:1.35}.blue .value{color:var(--blue)}.green .value{color:var(--green)}.yellow .value{color:var(--yellow)}
-    .application-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.application-stat{min-width:0;padding:12px;border:1px solid var(--soft);border-radius:12px;background:rgba(23, 22, 24, 0.28)}.application-stat.primary{border-color:rgba(255, 133, 133, 0.28);background:rgba(216, 14, 14, 0.06)}.application-stat strong{display:block;margin-top:5px;font-size:22px;overflow-wrap:anywhere}.application-stat.primary strong{color:var(--blue);font-size:25px}.application-stat.approved strong{color:var(--green)}.application-stat.rejected strong{color:var(--red)}.application-range{margin:12px 0 0;padding:10px;border:1px solid var(--soft);border-radius:10px;color:var(--sub);background:rgba(23, 22, 24, 0.2);font-size:10px;line-height:1.5}
-    .outcome-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.outcome-card{min-width:0;padding:12px;border:1px solid var(--soft);border-radius:12px;background:rgba(23, 22, 24, 0.28)}.outcome-card strong{display:block;margin:6px 0 3px;font-size:23px}.outcome-card.total strong{color:var(--blue)}.outcome-card.admin strong,.outcome-card.active strong{color:var(--green)}.outcome-card.removed{border-color:rgba(251,113,133,.25);background:rgba(251,113,133,.045)}.outcome-card.removed strong{color:var(--red)}.outcome-note{margin-top:11px;padding:10px;border:1px solid var(--soft);border-radius:10px;color:var(--sub);background:rgba(23, 22, 24, 0.22);font-size:10px;line-height:1.5}.outcome-note b{color:var(--text)}.outcome-reasons{display:grid;gap:7px;margin-top:10px}.outcome-reason{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:9px 10px;border:1px solid rgba(251,113,133,.16);border-radius:9px;background:rgba(251,113,133,.035);font-size:10px}.outcome-reason span:last-child{color:var(--red);font-weight:800}
-    .layout{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;margin-bottom:14px}.panel{min-width:0;padding:16px;margin-bottom:14px}.layout .panel{margin-bottom:0}.panel-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-title h2{margin:0;font-size:16px}.panel-title span{color:var(--sub);font-size:10px;text-align:right}
-    .funnel{display:grid;gap:11px}.funnel-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.funnel-row b{font-size:12px}.track{grid-column:1/-1;height:8px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.16)}.track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b20e0e,#d80e0e)}.conversion{grid-column:1/-1;color:var(--sub);font-size:9px}.alert{margin:13px 0 0;padding:10px;border:1px solid rgba(251,191,36,.23);border-radius:10px;color:var(--yellow);background:rgba(251,191,36,.06);font-size:11px;line-height:1.4}
-    .timing{display:grid;gap:0}.time{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:10px 0;border-bottom:1px solid var(--soft)}.time:last-child{border-bottom:0}.time-name{font-size:12px}.time strong{color:var(--blue);font-size:12px}.time-meta{grid-column:1/-1;color:var(--sub);font-size:9px}.archive{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.archive div{padding:10px;border:1px solid var(--soft);border-radius:10px;background:rgba(23, 22, 24, 0.27)}.archive b{display:block;margin-top:4px;font-size:13px}
-    .comparison{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cohort{padding:13px;border:1px solid var(--soft);border-radius:13px;background:rgba(23, 22, 24, 0.28)}.cohort.current{border-color:rgba(255, 133, 133, 0.34);background:rgba(216, 14, 14, 0.055)}.cohort-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px}.cohort-head b{font-size:13px}.cohort-date{color:var(--sub);font-size:9px}.cohort-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cohort-metric{padding:9px;border-radius:9px;background:rgba(23, 22, 24, 0.36)}.cohort-metric strong{display:block;margin-top:4px;font-size:17px}.compare-lines{display:grid;gap:7px;margin-top:10px}.compare-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 10px;border:1px solid var(--soft);border-radius:9px;color:var(--sub);font-size:10px}.delta{font-weight:800}.delta.up{color:var(--green)}.delta.down{color:var(--red)}.delta.neutral{color:var(--sub)}.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}.insight{padding:10px;border:1px solid rgba(255, 133, 133, 0.18);border-radius:10px;color:var(--sub);background:rgba(216, 14, 14, 0.045);font-size:10px;line-height:1.45}.insight b{display:block;margin-bottom:4px;color:var(--text);font-size:11px}
-    .source-list,.rejection-list{display:grid;gap:9px}.source-row,.rejection-row{padding:11px;border:1px solid var(--soft);border-radius:11px;background:rgba(23, 22, 24, 0.24)}.source-top,.rejection-top{display:flex;justify-content:space-between;gap:12px}.source-name,.rejection-name{font-size:12px;font-weight:750;line-height:1.35}.source-rate{flex:none;color:var(--green);font-size:13px;font-weight:850}.source-meta,.rejection-meta{margin-top:5px;color:var(--sub);font-size:9px;line-height:1.45}.mini-track{height:6px;margin-top:8px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.14)}.mini-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b20e0e,#34d399)}.coverage{margin-bottom:11px;padding:10px;border:1px solid var(--soft);border-radius:10px;color:var(--sub);background:rgba(23, 22, 24, 0.22);font-size:10px;line-height:1.45}.retention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.retention-card{padding:13px;border:1px solid var(--soft);border-radius:12px;background:rgba(23, 22, 24, 0.28)}.retention-days{color:var(--blue);font-size:11px;font-weight:800}.retention-value{margin-top:7px;color:var(--green);font-size:22px;font-weight:850}.retention-note{margin-top:5px;color:var(--sub);font-size:9px;line-height:1.4}.rejection-row .mini-track i{background:linear-gradient(90deg,#f59e0b,#fb7185)}
-    .search{width:100%;margin-bottom:11px;padding:12px 13px;border:1px solid var(--line);outline:none;border-radius:11px;color:var(--text);background:var(--surface);font-size:13px}.candidates{display:grid;gap:9px}.candidate{overflow:hidden}.candidate button{width:100%;padding:13px;border:0;color:inherit;background:transparent;text-align:left;cursor:pointer}.candidate-top{display:flex;justify-content:space-between;gap:12px}.candidate-name{font-size:14px;font-weight:800;overflow-wrap:anywhere}.candidate-sub{margin-top:4px;color:var(--sub);font-size:10px}.badge{flex:none;padding:5px 7px;border:1px solid rgba(255, 133, 133, 0.28);border-radius:999px;color:var(--blue);background:rgba(216, 14, 14, 0.08);font-size:9px;font-weight:760}.badge.red{color:var(--red);border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08)}.details{display:none;padding:0 13px 13px;border-top:1px solid var(--soft)}.candidate.expanded .details{display:block}.timeline{display:grid;gap:7px;margin-top:11px}.step{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px}.step i{width:8px;height:8px;border-radius:50%;background:var(--green)}.step.pending i{background:#64748b}.step span:last-child{color:var(--sub);font-size:10px}.reason{margin-top:10px;padding:9px;border-radius:9px;color:var(--red);background:rgba(251,113,133,.07);font-size:10px}.hint{margin-top:9px;color:var(--blue);font-size:10px}.empty,.error{padding:25px 17px;color:var(--sub);line-height:1.45;text-align:center}.error strong{display:block;margin-bottom:7px;color:var(--red)}.retry{margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--surface2);cursor:pointer}#loading{padding:54px 20px;color:var(--sub);font-size:14px;text-align:center}.ui-block-disabled{display:none!important}
-    @media(max-width:650px){main{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.application-summary,.outcome-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.layout,.comparison{grid-template-columns:1fr}.insights{grid-template-columns:1fr}.custom{grid-template-columns:1fr 1fr}.custom .apply{grid-column:1/-1}.archive{grid-template-columns:1fr}.hero{padding:18px}}
-    .review-batches{margin-top:16px;padding-top:15px;border-top:1px solid var(--soft)}
-    .review-batches-head{display:flex;gap:5px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:9px}
-    .review-batches-head h3{margin:0;font-size:14px}.review-batches-head span{color:var(--sub);font-size:11px}
-    .review-chart{--review-plot:130px;--review-label-space:24px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;padding:9px 10px 8px;border:1px solid var(--soft);border-radius:12px;background:rgba(23,22,24,.44)}
-    .review-axis{display:flex;flex-direction:column;justify-content:space-between;height:calc(var(--review-plot) + 14px);margin-top:calc(var(--review-label-space) - 7px);color:var(--sub);text-align:right;font-size:11px;line-height:14px;font-variant-numeric:tabular-nums}
-    .review-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--ac-line) transparent;border-radius:5px}
-    .review-scroll:focus-visible{outline:2px solid var(--ac-red-light);outline-offset:2px}
-    .review-series{position:relative;display:grid;grid-template-columns:repeat(var(--review-days),minmax(0,1fr));min-width:max(100%,calc(var(--review-days) * 53px));padding:var(--review-label-space) 0 5px;margin:0;list-style:none}
-    .review-series::before{position:absolute;inset:var(--review-label-space) 0 auto;box-sizing:border-box;height:var(--review-plot);border-block:1px solid var(--ac-line);background:repeating-linear-gradient(to top,transparent 0,transparent calc(100% / var(--review-steps) - 1px),var(--soft) calc(100% / var(--review-steps) - 1px),var(--soft) calc(100% / var(--review-steps)));pointer-events:none;content:""}
-    .review-day{position:relative;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
-    .review-day-plot{position:relative;height:var(--review-plot)}
-    .review-day-bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:var(--review-height);width:min(37px,66%);border-radius:6px 6px 1px 1px;background:linear-gradient(180deg,#ef4a41,var(--ac-red))}
-    .review-day-value{position:absolute;bottom:calc(var(--review-height) + 4px);inset-inline:0;font-size:12px;line-height:15px}
-    .review-day time{display:block;padding-top:7px;color:var(--sub);font-size:11px;line-height:15px;white-space:nowrap}
-    .review-batches-total{margin:8px 0 0;color:var(--sub);font-size:11px}.review-batches-total b{color:var(--text)}
-  </style>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="admin-app-bridge.js?v=4"></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body>
-<main>
-  <div id="loading">Загружаю кадровую аналитику…</div>
-  <section id="content" hidden>
-    <header class="hero"><div class="eyebrow">Admin Control BOT</div><h1>Аналитический центр кадров</h1><p class="subtitle">Путь кандидата от заявки до назначения и удержания через 30, 60 и 90 дней. Связка выполняется по Telegram ID и NickName, с безопасным резервом по NickName.</p><div class="updated" id="updated"></div></header>
-    <nav class="periods"><button class="period" data-period="7">7 дней</button><button class="period active" data-period="30">30 дней</button><button class="period" data-period="month">Этот месяц</button><button class="period" data-period="90">90 дней</button><button class="period" data-period="custom">Выбрать даты</button></nav>
-    <div class="custom" id="custom"><input type="date" id="date-from"><input type="date" id="date-to"><button class="apply" id="apply">Применить</button></div>
-    <section class="cards" data-ui-block="overview"><article class="kpi blue"><div class="label">Подали заявку</div><div class="value" id="applied">0</div><div class="note" id="period-note"></div></article><article class="kpi yellow"><div class="label">Одобрено</div><div class="value" id="approved">0</div><div class="note" id="approval-note"></div></article><article class="kpi green"><div class="label">Стали администраторами</div><div class="value" id="admins">0</div><div class="note" id="admin-note"></div></article><article class="kpi green"><div class="label">Остались через 30 дней</div><div class="value" id="retained">—</div><div class="note" id="retention-note"></div></article></section>
-    <section class="panel" data-ui-block="applications">
-      <div class="panel-title"><h2>Период приёма заявок</h2><span>точное количество и даты учёта</span></div>
-      <div id="application-period"></div>
-      <div class="review-batches">
-        <div class="review-batches-head"><h3 id="review-batches-title">Проверенные заявки по дням</h3><span>По дате внесения результата · МСК</span></div>
-        <div id="review-batches-chart"></div>
+<body data-page="recruitment-analytics">
+  <main class="workspace-main">
+    <div id="loading" role="status">Загружаю кадровую аналитику…</div>
+    <section id="content" hidden class="module-body">
+      <header class="page-top">
+        <div class="page-title">
+          <h1>Аналитический центр кадров</h1>
+          <p>
+            Путь кандидата от заявки до назначения и удержания через 30, 60 и 90 дней. Связка выполняется по Telegram ID и
+            NickName, с безопасным резервом по NickName.
+          </p>
+        </div>
+        <div class="page-meta"><div class="updated" id="updated"></div></div>
+      </header>
+      <div class="query-region">
+        <nav class="periods module-nav">
+          <button class="period" data-period="7">7 дней</button>
+          <button class="period active" data-period="30">30 дней</button>
+          <button class="period" data-period="month">Этот месяц</button>
+          <button class="period" data-period="90">90 дней</button>
+          <button class="period" data-period="custom">Выбрать даты</button>
+        </nav>
+        <div class="custom" id="custom">
+          <input type="date" id="date-from" />
+          <input type="date" id="date-to" />
+          <button class="apply" id="apply">Применить</button>
+        </div>
       </div>
+
+      <section class="cards measures" data-ui-block="overview">
+        <article class="metric-tile">
+          <div class="label">Подали заявку</div>
+          <div class="value reading" id="applied">0</div>
+          <div class="note" id="period-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Одобрено</div>
+          <div class="value reading" id="approved">0</div>
+          <div class="note" id="approval-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Стали администраторами</div>
+          <div class="value reading" id="admins">0</div>
+          <div class="note" id="admin-note"></div>
+        </article>
+        <article class="metric-tile">
+          <div class="label">Остались через 30 дней</div>
+          <div class="value reading" id="retained">—</div>
+          <div class="note" id="retention-note"></div>
+        </article>
+      </section>
+      <section class="panel" data-ui-block="applications">
+        <header class="panel-head">
+          <h2>Период приёма заявок</h2>
+          <span>точное количество и даты учёта</span>
+        </header>
+        <div id="application-period"></div>
+        <div class="review-batches">
+          <div class="review-batches-head">
+            <h3 id="review-batches-title">Проверенные заявки по дням</h3>
+            <span>По дате внесения результата · МСК</span>
+          </div>
+          <div id="review-batches-chart"></div>
+        </div>
+      </section>
+      <section class="panel" data-ui-block="comparison">
+        <header class="panel-head">
+          <h2>Сравнение наборов</h2>
+          <span>выбранный период против предыдущего равного</span>
+        </header>
+        <div id="comparison"></div>
+        <div class="insights" id="insights"></div>
+      </section>
+      <div class="analysis-grid">
+        <section class="panel" data-ui-block="funnel">
+          <header class="panel-head">
+            <h2>Воронка кандидатов</h2>
+            <span>конверсия от предыдущего этапа</span>
+          </header>
+          <div class="funnel" id="funnel"></div>
+          <div class="alert" id="bottleneck"></div>
+        </section>
+        <section class="panel" data-ui-block="timing">
+          <header class="panel-head">
+            <h2>Скорость прохождения</h2>
+            <span>среднее · медиана · выборка</span>
+          </header>
+          <div class="timing" id="timing"></div>
+          <div class="archive" id="archive"></div>
+        </section>
+      </div>
+      <section class="panel" data-ui-block="support_outcomes">
+        <header class="panel-head">
+          <h2>Исход этапа подготовки</h2>
+          <span>что произошло с принятыми агентами поддержки</span>
+        </header>
+        <div id="support-outcomes"></div>
+      </section>
+      <section class="panel" data-ui-block="sources">
+        <header class="panel-head">
+          <h2>Качество источников</h2>
+          <span>сколько дошли до администрации</span>
+        </header>
+        <div id="sources"></div>
+      </section>
+      <div class="analysis-grid">
+        <section class="panel" data-ui-block="retention">
+          <header class="panel-head">
+            <h2>Удержание кадров</h2>
+            <span>30 · 60 · 90 дней</span>
+          </header>
+          <div class="retention-grid" id="retention-grid"></div>
+        </section>
+        <section class="panel" data-ui-block="rejections">
+          <header class="panel-head">
+            <h2>Причины отказов</h2>
+            <span>доля от всех отказов</span>
+          </header>
+          <div class="rejection-list" id="rejections"></div>
+        </section>
+      </div>
+      <section class="panel" data-ui-block="candidates">
+        <header class="panel-head">
+          <h2>Путь конкретного кандидата</h2>
+          <span id="candidate-count"></span>
+        </header>
+        <input class="search" id="search" type="search" placeholder="Поиск по NickName или Telegram ID" aria-label="Поиск по NickName или Telegram ID" />
+        <div class="candidates" id="candidates"></div>
+      </section>
     </section>
-    <section class="panel" data-ui-block="comparison"><div class="panel-title"><h2>Сравнение наборов</h2><span>выбранный период против предыдущего равного</span></div><div id="comparison"></div><div class="insights" id="insights"></div></section>
-    <div class="layout"><section class="panel" data-ui-block="funnel"><div class="panel-title"><h2>Воронка кандидатов</h2><span>конверсия от предыдущего этапа</span></div><div class="funnel" id="funnel"></div><div class="alert" id="bottleneck"></div></section><section class="panel" data-ui-block="timing"><div class="panel-title"><h2>Скорость прохождения</h2><span>среднее · медиана · выборка</span></div><div class="timing" id="timing"></div><div class="archive" id="archive"></div></section></div>
-    <section class="panel" data-ui-block="support_outcomes"><div class="panel-title"><h2>Исход этапа подготовки</h2><span>что произошло с принятыми агентами поддержки</span></div><div id="support-outcomes"></div></section>
-    <section class="panel" data-ui-block="sources"><div class="panel-title"><h2>Качество источников</h2><span>сколько дошли до администрации</span></div><div id="sources"></div></section>
-    <div class="layout"><section class="panel" data-ui-block="retention"><div class="panel-title"><h2>Удержание кадров</h2><span>30 · 60 · 90 дней</span></div><div class="retention-grid" id="retention-grid"></div></section><section class="panel" data-ui-block="rejections"><div class="panel-title"><h2>Причины отказов</h2><span>доля от всех отказов</span></div><div class="rejection-list" id="rejections"></div></section></div>
-    <section class="panel" data-ui-block="candidates"><div class="panel-title"><h2>Путь конкретного кандидата</h2><span id="candidate-count"></span></div><input class="search" id="search" type="search" placeholder="Поиск по NickName или Telegram ID"><div class="candidates" id="candidates"></div></section>
-  </section>
-</main>
+  </main>
 <script>
 'use strict';
 const API_URL='https://tg-admin-bot-1k1g.onrender.com/api/recruitment/analytics';

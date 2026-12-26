@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname,'../admin-task-marketplace.html'),'utf8');
 const source = fs.readFileSync(path.join(__dirname,'../admin-task-marketplace.js'),'utf8');
-const policyCss = fs.readFileSync(path.join(__dirname,'../admin-task-marketplace-policy.css'),'utf8');
+const policyCss = fs.readFileSync(path.join(__dirname,'../admin-task-marketplace.css'),'utf8');
 
 function fixture() {
   return {viewer:{user_id:900,is_master:true,is_leader:true},wallet:{report_balance:1400,index_bonus_total:4,weekly_limit:1000,weekly_used:800,weekly_remaining:200,weekly_reset_at:'2026-11-08T21:00:00+00:00'},task_profile:{title:'Новичок',xp:80,next_level:{title:'Активный'},xp_to_next:20},templates:[],all_templates:[],assignments:[],own_assignments:[],evidence:[],level_settings:[],review_history:[],progress_events:[]};
@@ -24,7 +24,7 @@ function app(fetcher = async action => action === 'bootstrap' ? fixture() : {}) 
   };
   const window = {Telegram:{WebApp:{initData:'signed-telegram-data',ready(){},expand(){}}}};
   const context = {window,document,Intl,Date,AbortController,CSS:{escape:s=>s},queueMicrotask,crypto:{randomUUID:()=>`uuid-${calls.length}`},sessionStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},setTimeout:()=>0,clearTimeout(){},fetch:async(_url, options)=>{const body=JSON.parse(options.body);calls.push({body,headers:options.headers});const data=await fetcher(body.action,body);return {ok:true,json:async()=>({status:'success',data})};}};
-  const testSource = source.replace('  reload();\n})();', '  window.testApp = {state,reload,render,renderAdmin,renderLeader,renderCatalog,renderTaskFocus,renderLeaderboard,loadLeaderboard,templateCard,catalogRewards,takeTask,nightFields,effortPayload,policyBlock,memberAction,openTemplateEditor,moscowInput,askDecision,openWithdrawDialog,submitWithdrawal};\n})();');
+  const testSource = source.replace(/\r\n/g,'\n').replace('  reload();\n})();', '  window.testApp = {state,reload,render,renderAdmin,renderLeader,renderCatalog,renderTaskFocus,renderLeaderboard,loadLeaderboard,templateCard,catalogRewards,takeTask,nightFields,effortPayload,policyBlock,memberAction,openTemplateEditor,moscowInput,askDecision,openWithdrawDialog,submitWithdrawal};\n})();');
   vm.runInNewContext(testSource,context);
   window.testApp.state.data=fixture();
   return {...window.testApp,node,calls,stored,dialogs,documentEvents};
@@ -200,7 +200,7 @@ test('catalog shows meaningful rewards for index-only and hourly tasks and escap
   assert.match(page.catalogRewards({reward_steps:[150,250,350],reward_multiplier:1.25,reward_index:2}),/до \+940/);
   const card=page.templateCard({template_id:'<tag>',title:'<img src=x>',description:'<script>bad</script>',instructions:'one\ntwo',reward_reports:100},new Set());
   assert.doesNotMatch(card,/<img|<script>/);assert.match(card,/&lt;img/);
-  assert.match(html,/admin-task-marketplace-catalog\.css\?v=20261119-1/);
+  assert.match(html,/admin-task-marketplace\.css\?v=1/);
 });
 
 test('bank shows only active capped index bonus, never the lifetime total',()=>{
@@ -303,7 +303,7 @@ test('reviewers and authors see escaped multiline comments on submissions, witho
 test('long confirmation rules scroll inside the viewport and load the updated style',()=>{
   assert.match(policyCss,/#decision-dialog\s*\{[^}]*max-height:\s*calc\(100dvh - 24px\)/);
   assert.match(policyCss,/#decision-dialog\s*\{[^}]*overflow:\s*auto/);
-  assert.match(html,/admin-task-marketplace-policy\.css\?v=20261119-1/);
+  assert.match(html,/admin-task-marketplace\.css\?v=1/);
 });
 
 test('wallet renders stored bank separately from this week available amount',()=>{

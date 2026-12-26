@@ -30,14 +30,14 @@
       .screen-watermark.hidden { display: none !important; }
       .screen-watermark span {
         max-width: 200px;
-        color: #b9ddf5;
+        color: #ffffff;
         font-size: 9px;
         font-weight: 800;
         letter-spacing: .045em;
         line-height: 1.35;
         text-align: center;
         white-space: nowrap;
-        text-shadow: 0 1px 8px rgba(56, 189, 248, .28);
+        text-shadow: 0 1px 8px rgba(255,255,255,.18);
       }
     `;
     document.head.appendChild(style);

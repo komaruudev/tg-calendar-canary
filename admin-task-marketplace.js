@@ -273,7 +273,7 @@
   function renderTaskFocus(active) {
     const item = active[0];
     if (!item) {
-      $('#task-focus').innerHTML = '<div class="focus-ring focus-free"><span>01</span></div><div class="focus-copy"><p class="eyebrow">Один шаг за раз</p><h2>Место для нового задания</h2><p>Выберите задание, завершите его и получите награду.</p></div><button class="button secondary" data-open-task-tab="available">Выбрать задание <span aria-hidden="true">↗</span></button>';
+      $('#task-focus').innerHTML = '<div class="focus-copy"><h2>Место для нового задания</h2></div><button class="button secondary" data-open-task-tab="available">Выбрать задание <span aria-hidden="true">↓</span></button>';
       return;
     }
     const pending = item.status === 'pending_review';
@@ -379,7 +379,7 @@
     const deadline = item.status === 'pending_review'
       ? `Ожидание проверки не расходует срок выполнения. Проверка до ${dateText(item.review_due_at)}.`
       : item.status === 'in_progress' ? `${item.revision_count ? 'Доработать' : 'Выполнить'} до ${dateText(item.deadline_at)}.` : '';
-    return `<article class="task-card"><div class="task-top"><span class="task-icon">${item.verification_mode === 'leadership_counter' ? '⚡' : '✓'}</span><div class="task-copy"><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p></div><span class="status ${statusClass(item.status)}">${statusLabel(item.status)}</span></div>${urgentAssignmentDetails(item)}${submissionComment(item)}${timeRuleBlock(item, true)}${rulesBlock(item)}${reward(item)}${progressBlock(item)}${deadline ? `<p class="decision-details">${esc(deadline)}</p>` : ''}${evidenceList}${upload}${nightFields(item)}<div class="actions">${canSubmit ? `<button class="button primary" data-submit="${esc(item.assignment_id)}">${item.is_urgent ? 'Отправить отчёт' : 'Задание выполнено'}</button>` : ''}${canCancel ? `<button class="button ghost" data-cancel-assignment="${esc(item.assignment_id)}">Отказаться от задания</button>` : ''}</div>${item.decision_reason ? `<div class="meta-row"><span class="meta">${esc(item.decision_reason)}</span></div>` : ''}</article>`;
+    return `<article class="task-card"><div class="task-top"><span class="task-icon">${item.verification_mode === 'leadership_counter' ? '↗' : '✓'}</span><div class="task-copy"><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p></div><span class="status ${statusClass(item.status)}">${statusLabel(item.status)}</span></div>${urgentAssignmentDetails(item)}${submissionComment(item)}${timeRuleBlock(item, true)}${rulesBlock(item)}${reward(item)}${progressBlock(item)}${deadline ? `<p class="decision-details">${esc(deadline)}</p>` : ''}${evidenceList}${upload}${nightFields(item)}<div class="actions">${canSubmit ? `<button class="button primary" data-submit="${esc(item.assignment_id)}">${item.is_urgent ? 'Отправить отчёт' : 'Задание выполнено'}</button>` : ''}${canCancel ? `<button class="button ghost" data-cancel-assignment="${esc(item.assignment_id)}">Отказаться от задания</button>` : ''}</div>${item.decision_reason ? `<div class="meta-row"><span class="meta">${esc(item.decision_reason)}</span></div>` : ''}</article>`;
   }
 
   function renderAdmin() {

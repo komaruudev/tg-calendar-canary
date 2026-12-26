@@ -1,0 +1,1478 @@
+{
+  "admin-app-bridge.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [
+      "host.navigate",
+      "host.navigate",
+      "host?.getContext",
+      "target.offEvent",
+      "target.onEvent"
+    ],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": []
+  },
+  "admin-app-model.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "81fe2f2bd02d0938b36c24aad5d708296295918da8fa233ff9815075fa8c13da",
+    "ids": []
+  },
+  "admin-app-viewport.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [
+      "tg.exitFullscreen",
+      "tg.onEvent",
+      "tg.requestFullscreen",
+      "tg?.offEvent"
+    ],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": []
+  },
+  "admin-app.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/app"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData||''},body:JSON.stringify({action,...payload}),signal:controller.signal,cache:'no-store'})",
+      "api('bootstrap',{},controller.signal)",
+      "api('save_preferences',{preferences:changes})"
+    ],
+    "bindings": [
+      "action",
+      "body:JSON.stringify({action,...payload})",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData||''}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [
+      "state.frame?.contentWindow?.AdminControlEmbed?.getLeaveState",
+      "tg?.onEvent"
+    ],
+    "responseFields": "7807fb0048964d573d05e203e91e34b493f7aaafab5a83d3e9df377c37c5c9b2",
+    "ids": []
+  },
+  "admin-overview.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/admin/overview"
+    ],
+    "calls": [
+      "AdminStats.request(API_URL)"
+    ],
+    "bindings": [],
+    "protocol": [
+      "AdminStats.navigate",
+      "AdminStats.navigate"
+    ],
+    "responseFields": "c611e9d898102cfc8096fe460f5b9df7657b5015d142d3ed43bb487c614a4395",
+    "ids": [
+      "admin-task-marketplace-entry",
+      "admins",
+      "analytics",
+      "attention",
+      "average-stability",
+      "content",
+      "loading",
+      "overview",
+      "people",
+      "pulse",
+      "red-count",
+      "reduced-count-filter",
+      "result",
+      "search",
+      "team-metrics",
+      "total",
+      "updated",
+      "yellow-count",
+      "zone-strip"
+    ]
+  },
+  "admin-stats-runtime.js": {
+    "urls": [],
+    "calls": [
+      "fetch(url, {\n          method, headers: {'X-Telegram-Init-Data': tg.initData},\n          cache: 'no-store', signal: controller.signal,\n        })"
+    ],
+    "bindings": [
+      "cache: 'no-store'",
+      "headers: {'X-Telegram-Init-Data': tg.initData}",
+      "method",
+      "signal: controller.signal"
+    ],
+    "protocol": [
+      "window.AdminControlEmbed.navigate"
+    ],
+    "responseFields": "1dd99430098e1ae415ff37d2be65cb8cda581564b5fc8873232647d8e2241534",
+    "ids": []
+  },
+  "admin-task-marketplace.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "active-count",
+      "active-list",
+      "admin-tabs",
+      "admin-view",
+      "app",
+      "available-count",
+      "available-list",
+      "catalog-lock",
+      "catalog-search",
+      "catalog-slot",
+      "catalog-sort",
+      "catalog-tools",
+      "closed-gate",
+      "closed-message",
+      "comment-wrap",
+      "create-close",
+      "create-deadline",
+      "create-description",
+      "create-dialog",
+      "create-form",
+      "create-global-limit",
+      "create-global-limit-hint",
+      "create-hot-details",
+      "create-hour-1",
+      "create-hour-2",
+      "create-hour-3",
+      "create-index",
+      "create-instructions",
+      "create-limit",
+      "create-limit-period",
+      "create-min-level",
+      "create-mode",
+      "create-night-settings",
+      "create-player",
+      "create-private-details",
+      "create-publish-from",
+      "create-publish-until",
+      "create-reports",
+      "create-review-hours",
+      "create-revision-hours",
+      "create-stepped",
+      "create-target",
+      "create-title",
+      "create-urgent",
+      "create-urgent-wrap",
+      "create-xp",
+      "decision-dialog",
+      "decision-form",
+      "decisions-list",
+      "deck-bank",
+      "deck-counter",
+      "deck-level",
+      "dialog-comment",
+      "dialog-confirm",
+      "dialog-eyebrow",
+      "dialog-reason",
+      "dialog-reason-label",
+      "dialog-text",
+      "dialog-title",
+      "find-members",
+      "history-count",
+      "history-list",
+      "leader-view",
+      "level-approved",
+      "level-multiplier",
+      "level-next",
+      "level-progress",
+      "level-title",
+      "level-up-confirm",
+      "level-up-dialog",
+      "level-up-from",
+      "level-up-message",
+      "level-up-multiplier",
+      "level-up-title",
+      "level-up-to",
+      "level-up-xp",
+      "level-xp",
+      "levels-list",
+      "load-member",
+      "loading-gate",
+      "member-id",
+      "member-level",
+      "member-name",
+      "member-profile",
+      "member-query",
+      "member-select",
+      "member-stats",
+      "members-list",
+      "overdue-summary",
+      "queue-count",
+      "ranking-list",
+      "reason-wrap",
+      "review-count",
+      "review-history",
+      "review-queue-list",
+      "role-switch",
+      "save-wallet-settings",
+      "settings-role",
+      "settings-tabs",
+      "settings-view",
+      "task-access-badge",
+      "task-analytics-list",
+      "task-analytics-period",
+      "task-analytics-refresh",
+      "task-analytics-result",
+      "task-analytics-status",
+      "task-analytics-tab",
+      "task-focus",
+      "task-hint",
+      "task-stage",
+      "template-dialog-eyebrow",
+      "template-dialog-title",
+      "template-id",
+      "template-submit",
+      "templates-list",
+      "toast",
+      "wallet-debt",
+      "wallet-index",
+      "wallet-index-rule",
+      "wallet-reports",
+      "wallet-settings-list",
+      "wallet-week-label",
+      "wallet-week-progress",
+      "wallet-week-remaining",
+      "wallet-week-reset",
+      "weekly-withdrawal-limit",
+      "withdraw-amount",
+      "withdraw-available",
+      "withdraw-button",
+      "withdraw-cancel",
+      "withdraw-close",
+      "withdraw-confirm",
+      "withdraw-dialog",
+      "withdraw-error",
+      "withdraw-form",
+      "withdraw-title"
+    ]
+  },
+  "admin-task-marketplace.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/admin/tasks"
+    ],
+    "calls": [
+      "fetch(API_URL, {\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/json',\n        'X-Telegram-Init-Data': tg?.initData || ''\n      },\n      body: JSON.stringify({ action, ...payload }),\n      signal\n    })",
+      "api('bootstrap')",
+      "api('leaderboard', {period,offset})",
+      "api('members',{query:$('#member-query').value.trim()})",
+      "api('member_profile',{admin_id:id})",
+      "api(action,{...payload,operation_id:operation.id})",
+      "api('task_analytics', {period}, {signal:controller.signal})",
+      "api('take_task', {template_id:templateId})",
+      "api('ack_level_up', {assignment_id:event.assignment_id})",
+      "api('create_evidence_upload', {\n        assignment_id: assignmentId, file_name: prepared.name, mime_type: prepared.type\n      })",
+      "fetch(reservation.upload_url, {\n        method: 'PUT', headers: {'Content-Type': prepared.type}, body: prepared.blob\n      })",
+      "api('confirm_evidence_upload', { evidence_id: reservation.evidence_id })",
+      "api('wallet_settings')",
+      "api('save_wallet_settings',{weekly_withdrawal_limit:Number($('#weekly-withdrawal-limit').value)})",
+      "api('cancel',{assignment_id:cancel.dataset.cancelAssignment})",
+      "api('revoke_approval',{assignment_id:revoke.dataset.revokeApproval,reason})",
+      "api('moderation_history',{before:state.data.review_history_next_cursor})",
+      "api('history', {before:state.data.history_next_cursor})",
+      "api('submit', {\n          assignment_id:assignmentId, ...effortPayload(assignmentId), submission_comment:accepted.comment,\n          ...(urgent ? {urgent_report:accepted.reason} : {}),\n        })",
+      "api('mark_progress', {assignment_id:mark.dataset.mark,source_key:sourceKey})",
+      "api('undo_progress',{assignment_id:undo.dataset.undo,reason})",
+      "api('review',{assignment_id:review.dataset.id,decision,reason,...(decision === 'approve' ? effortPayload(review.dataset.id) : {})})",
+      "api('save_level_settings', {levels})",
+      "api('set_template_enabled', {template_id:toggleTemplate.dataset.toggleTemplate,enabled})",
+      "api('withdraw',{amount,operation_id:operationId},{signal:controller.signal})",
+      "api(action, {\n        template_id:templateId,title:$('#create-title').value.trim(),description:$('#create-description').value.trim(),instructions:$('#create-instructions').value.trim(),verification_mode:$('#create-mode').value,\n        target_count:Number($('#create-target').value),deadline_hours:Number($('#create-deadline').value),reward_reports:$('#create-stepped').checked ? Number($('#create-hour-1').value) : Number($('#create-reports').value),reward_index:Number($('#create-index').value),reward_xp:Number($('#create-xp').value),completion_limit:Number($('#create-limit').value),limit_period:$('#create-limit-period').value,\n        global_limit:Number($('#create-global-limit').value),min_level_key:$('#create-min-level').value,publish_from:$('#create-publish-from').value,publish_until:$('#create-publish-until').value,review_hours:Number($('#create-review-hours').value),revision_hours:Number($('#create-revision-hours').value),reward_steps:$('#create-stepped').checked ? [1,2,3].map(hour => Number($(`#create-hour-${hour}`).value)) : [],\n        ...(state.data.supports_urgent_tasks ? {is_urgent:urgent,player_nickname:urgent ? $('#create-player').value.trim() : '',\n          private_details:urgent ? $('#create-private-details').value.trim() : ''} : {}),\n      })"
+    ],
+    "bindings": [
+      "action",
+      "body: JSON.stringify({ action, ...payload })",
+      "body: prepared.blob",
+      "headers: {\n        'Content-Type': 'application/json',\n        'X-Telegram-Init-Data': tg?.initData || ''\n      }",
+      "headers: {'Content-Type': prepared.type}",
+      "method: 'POST'",
+      "method: 'PUT'",
+      "signal",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "b993154504b9b2f31f27bd33aa766efd673c714019a93b37d44a77040f640aba",
+    "ids": []
+  },
+  "app.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "access-dialog",
+      "access-reason",
+      "access-title",
+      "admin-app",
+      "app-gate",
+      "app-main",
+      "app-toast",
+      "cancel-leave",
+      "close-access",
+      "confirm-access",
+      "confirm-leave",
+      "gate-message",
+      "leave-dialog",
+      "module-back",
+      "module-container",
+      "module-expand",
+      "module-loading",
+      "module-menu",
+      "module-reload",
+      "module-server",
+      "module-subtitle",
+      "module-title",
+      "module-view",
+      "retry-bootstrap",
+      "server-label"
+    ]
+  },
+  "calls-calendar.html": {
+    "urls": [],
+    "calls": [
+      "tg.sendData(JSON.stringify({ call_datetime: value }))"
+    ],
+    "bindings": [],
+    "protocol": [
+      "tg.onEvent",
+      "tg.sendData"
+    ],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "callDateTime",
+      "preview"
+    ]
+  },
+  "calls-statistics.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/calls/statistics"
+    ],
+    "calls": [
+      "fetch(API_URL + (requestedDay ? `?day=${encodeURIComponent(requestedDay)}` : ''), {\n          method: 'POST',\n          headers: { 'X-Telegram-Init-Data': tg.initData },\n          signal: controller.signal\n        })"
+    ],
+    "bindings": [
+      "headers: { 'X-Telegram-Init-Data': tg.initData }",
+      "method: 'POST'",
+      "signal: controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "b55992439c67718a0d280e78f44a38491aff37072db86bf046ed65968daa9ca2",
+    "ids": [
+      "attendance-note",
+      "calls",
+      "conductors",
+      "confirmed",
+      "confirmed-note",
+      "content",
+      "loading",
+      "master-attended",
+      "pass-note",
+      "pass-rate",
+      "platform-strip",
+      "platforms",
+      "report-day",
+      "result",
+      "roles",
+      "search",
+      "source-content",
+      "source-tabs",
+      "total",
+      "total-note",
+      "updated"
+    ]
+  },
+  "candidate-center.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/candidates"
+    ],
+    "calls": [
+      "fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(payload),cache:'no-store',signal:controller.signal})",
+      "api({action:'snapshot'})",
+      "api({action:'remove',application_id:selected.application_id,candidate_telegram_id:selected.candidate_telegram_id,candidate_nick:selected.candidate_nick,stage:selected.stage,stage_label:selected.stage_label,reason_code:reasonCode,reason_text:reasonText,request_id:requestIdFor(selected.application_id)})"
+    ],
+    "bindings": [
+      "action:'remove'",
+      "action:'snapshot'",
+      "body:JSON.stringify(payload)",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "be758a80692ed6cb88e146517e4e4fb26c2f24cbaac6adfcd93ab6f47819c638",
+    "ids": [
+      "cancel-remove",
+      "confirm-remove",
+      "filters",
+      "list",
+      "metric-appointed",
+      "metric-call",
+      "metric-progress",
+      "metric-removed",
+      "reason",
+      "reason-text",
+      "reason-text-wrap",
+      "remove-form",
+      "remove-modal",
+      "remove-title",
+      "summary",
+      "sync",
+      "toast"
+    ]
+  },
+  "complaints.html": {
+    "urls": [
+      "${BACKEND_URL}/api/complaints/statistics",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "fetch(`${BACKEND_URL}/api/complaints/statistics`, {\n          method: 'POST',\n          headers: {\n            'Content-Type': 'application/json',\n            'X-Telegram-Init-Data': tg.initData,\n          },\n          body: JSON.stringify({ date_from: dateFrom, date_to: dateTo }),\n          signal: controller.signal,\n          cache: 'no-store',\n        })"
+    ],
+    "bindings": [
+      "body: JSON.stringify({ date_from: dateFrom, date_to: dateTo })",
+      "cache: 'no-store'",
+      "headers: {\n            'Content-Type': 'application/json',\n            'X-Telegram-Init-Data': tg.initData,\n          }",
+      "method: 'POST'",
+      "signal: controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "883d1f43c0a6b4deeb758fd6f5139c8200e7c08fe4828471163073445509bec1",
+    "ids": [
+      "admins-total",
+      "apply-period",
+      "compare",
+      "content",
+      "date-from",
+      "date-to",
+      "levels-content",
+      "levels-heading",
+      "list",
+      "list-title",
+      "loading",
+      "period-dates",
+      "period-error",
+      "period-heading",
+      "red-total",
+      "search",
+      "similar-percent",
+      "similar-total",
+      "total",
+      "updated",
+      "week-problem",
+      "week-problem-correct-action",
+      "week-problem-heading",
+      "week-problem-management-action",
+      "week-problem-meta",
+      "week-problem-period",
+      "week-problem-summary",
+      "week-problem-title",
+      "yellow-total"
+    ]
+  },
+  "dashboard.html": {
+    "urls": [
+      "${BACKEND_URL}/api/admin/dashboard/${selectedAdminId}",
+      "${BACKEND_URL}/api/dashboard/${userId}",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "AdminStats.request(targetUrl, {method: isAdminView ? 'POST' : 'GET'})"
+    ],
+    "bindings": [
+      "method: isAdminView ? 'POST' : 'GET'"
+    ],
+    "protocol": [
+      "AdminStats.navigate",
+      "AdminStats.navigate"
+    ],
+    "responseFields": "dd6db7d81ad994bdaebd69146ff3b501c670b4e5498612f710ebf21b78506b49",
+    "ids": [
+      "activity-coef",
+      "admin-task-marketplace-entry",
+      "back-to-admin-overview",
+      "complaints-all",
+      "complaints-filters",
+      "complaints-list",
+      "complaints-more",
+      "complaints-panel",
+      "complaints-percent",
+      "complaints-repeated",
+      "complaints-summary",
+      "complaints-title",
+      "complaints-toggle",
+      "content",
+      "daily-norm-values",
+      "days-left",
+      "days-on-role",
+      "days-without-norm",
+      "green-benefits",
+      "green-description",
+      "green-left",
+      "green-multiplier",
+      "green-progress",
+      "green-reward",
+      "green-streak",
+      "green-threshold",
+      "green-used",
+      "help-rating-fill",
+      "help-rating-level",
+      "help-rating-value",
+      "loading",
+      "meeting-percent",
+      "nickname",
+      "performance-card",
+      "performance-fill-discipline",
+      "performance-fill-meetings",
+      "performance-fill-norm",
+      "performance-fill-rating",
+      "performance-fill-violations",
+      "performance-points-discipline",
+      "performance-points-meetings",
+      "performance-points-norm",
+      "performance-points-rating",
+      "performance-points-violations",
+      "performance-task-note",
+      "performance-value",
+      "performance-zone-badge",
+      "promo-admission",
+      "promo-admission-label",
+      "promo-blocked",
+      "promo-fill",
+      "promo-percent",
+      "punishments",
+      "reduced-events",
+      "reduced-minutes",
+      "reduced-norm-badge",
+      "reduced-norm-caption",
+      "reduced-norm-card",
+      "reduced-norm-category",
+      "reduced-norm-title",
+      "reduced-reactions",
+      "reduced-reports",
+      "reports-left",
+      "reports-week",
+      "reportsChart",
+      "role",
+      "stats-avatar",
+      "stats-byline",
+      "stats-details",
+      "stats-hero",
+      "stats-tasks",
+      "stats-zone",
+      "tests-average",
+      "tests-latest",
+      "tests-levels",
+      "transfer-reports",
+      "transfer-reports-card"
+    ]
+  },
+  "duties.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/duties/statistics"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({date_from:currentDates.from,date_to:currentDates.to}),cache:'no-store',signal:controller.signal})"
+    ],
+    "bindings": [
+      "body:JSON.stringify({date_from:currentDates.from,date_to:currentDates.to})",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "f4dead39c215c477bbfeaa11b0f57a12823fc46670d33d4b96b6a2fc58daf096",
+    "ids": [
+      "actual",
+      "apply-period",
+      "content",
+      "current",
+      "custom",
+      "custom-toggle",
+      "date-from",
+      "date-to",
+      "days",
+      "error",
+      "loading",
+      "online",
+      "planned",
+      "range",
+      "staff",
+      "uncovered",
+      "updated"
+    ]
+  },
+  "inactive-calendar.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/webapp/inactive-calendar"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'})",
+      "tg.sendData(JSON.stringify(payload))"
+    ],
+    "bindings": [
+      "body:JSON.stringify(payload)",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [
+      "tg.sendData",
+      "tg?.offEvent",
+      "tg?.onEvent"
+    ],
+    "responseFields": "a93624a150f0518140edfdef73a1da3dc9766802b65bafd30f7b1f9368a3d6e6",
+    "ids": []
+  },
+  "inactive-overview.html": {
+    "urls": [
+      "${BACKEND_URL}/api/inactive/overview",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "AdminStats.request(`${BACKEND_URL}/api/inactive/overview`)"
+    ],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "c6dc97f412e2a89e93f1982eb6cbb866313e919d23a080c7efc984b6f72c264e",
+    "ids": [
+      "admins",
+      "analytics",
+      "analytics-summary",
+      "applications-week",
+      "attention",
+      "average-duration",
+      "chart",
+      "close",
+      "content",
+      "current-absent",
+      "current-breakdown",
+      "drawer",
+      "drawer-name",
+      "drawer-subtitle",
+      "ending-today",
+      "history",
+      "loading",
+      "overview",
+      "people",
+      "result",
+      "schedule",
+      "search",
+      "updated"
+    ]
+  },
+  "index.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "calendar-container",
+      "dates-val",
+      "days-val",
+      "summary"
+    ]
+  },
+  "leadership-task-marks.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "03444fecd30ca39f6b577120ff4fc5018572929d874e9abfd71d8e718bedc029",
+    "ids": []
+  },
+  "leadership-tasks-master-preview.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "avatar",
+      "board-count",
+      "board-overdue",
+      "board-period",
+      "board-progress-bar",
+      "board-progress-count",
+      "board-progress-legend",
+      "board-refresh",
+      "board-role",
+      "board-week-summary",
+      "chart-title",
+      "confirm-revoke-completion",
+      "date-strip",
+      "delete-task",
+      "duplicate-task",
+      "edit-task-date",
+      "edit-task-description",
+      "edit-task-due",
+      "edit-task-heading-icon",
+      "edit-task-history",
+      "edit-task-icon-picker",
+      "edit-task-icon-sample",
+      "edit-task-minutes",
+      "edit-task-priority",
+      "edit-task-repeat-note",
+      "edit-task-role",
+      "edit-task-rotation",
+      "edit-task-rotation-field",
+      "edit-task-status",
+      "edit-task-title",
+      "identity-name",
+      "identity-role",
+      "leader-list",
+      "master-priority-filter",
+      "master-registry",
+      "master-role-filter",
+      "master-search-filter",
+      "master-status-filter",
+      "master-task-form",
+      "master-task-modal",
+      "master-task-modal-title",
+      "master-week-filter",
+      "personal-overdue",
+      "personal-week-all",
+      "progress-chart",
+      "registry-count",
+      "revoke-completion-modal",
+      "revoke-completion-reason",
+      "revoke-completion-task",
+      "revoke-completion-title",
+      "revoke-task-completion",
+      "role-select",
+      "save-task",
+      "sync-errors",
+      "sync-journal",
+      "sync-last",
+      "sync-refresh",
+      "sync-state",
+      "sync-unsaved",
+      "task-day",
+      "task-day-field",
+      "task-description",
+      "task-due",
+      "task-icon-picker",
+      "task-icon-sample",
+      "task-minutes",
+      "task-priority",
+      "task-repeat",
+      "task-repeat-note",
+      "task-role",
+      "task-rotation",
+      "task-rotation-field",
+      "task-title",
+      "tasks-heading",
+      "tasks-list",
+      "tasks-note",
+      "team-done",
+      "team-risk",
+      "team-total",
+      "toast",
+      "tracker-board",
+      "tracker-date-caption",
+      "tracker-mark-error",
+      "tracker-mark-state",
+      "tracker-period",
+      "tracker-personal-kpi",
+      "tracker-progress-bar",
+      "tracker-progress-count",
+      "tracker-progress-legend",
+      "view-board",
+      "view-create",
+      "view-personal",
+      "view-progress",
+      "view-registry",
+      "weekly-kpi"
+    ]
+  },
+  "leadership-tasks-preview.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": []
+  },
+  "leadership-tasks-preview.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/leadership/tasks"
+    ],
+    "calls": [
+      "fetch(API_URL, {\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/json',\n        'X-Telegram-Init-Data': tg ? (tg.initData || '') : ''\n      },\n        body: JSON.stringify({ action, ...payload }),\n        signal: controller.signal\n      })"
+    ],
+    "bindings": [
+      "action",
+      "body: JSON.stringify({ action, ...payload })",
+      "headers: {\n        'Content-Type': 'application/json',\n        'X-Telegram-Init-Data': tg ? (tg.initData || '') : ''\n      }",
+      "method: 'POST'",
+      "signal: controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "331899409e6ec58728ee14d12608fa36beba2564d9a39dbf0ffeb101b2121919",
+    "ids": []
+  },
+  "leadership-tasks-team-preview.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "avatar",
+      "confirm-failure",
+      "date-strip",
+      "day-detail-list",
+      "day-detail-modal",
+      "day-detail-title",
+      "detail-done",
+      "detail-fail",
+      "detail-reopen",
+      "failure-comment",
+      "failure-modal",
+      "failure-reason",
+      "failure-title",
+      "ga-preview-note",
+      "identity-name",
+      "identity-role",
+      "personal-overdue",
+      "personal-week-all",
+      "plan-current",
+      "plan-next",
+      "plan-scope",
+      "portal-back-link",
+      "role-select",
+      "rotation-list",
+      "task-detail-deadline",
+      "task-detail-description",
+      "task-detail-grid",
+      "task-detail-icon",
+      "task-detail-modal",
+      "task-detail-tags",
+      "task-detail-title",
+      "tasks-heading",
+      "tasks-list",
+      "tasks-note",
+      "toast",
+      "tracker-date-caption",
+      "tracker-mark-error",
+      "tracker-mark-state",
+      "tracker-period",
+      "tracker-personal-kpi",
+      "tracker-progress-bar",
+      "tracker-progress-count",
+      "tracker-progress-legend",
+      "view-personal",
+      "view-plan",
+      "week-board"
+    ]
+  },
+  "logs.html": {
+    "urls": [
+      "${BACKEND_URL}/api/logs/interactions",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "fetch(`${BACKEND_URL}/api/logs/interactions`, { method:'POST', headers:{'X-Telegram-Init-Data':tg.initData} })"
+    ],
+    "bindings": [
+      "headers:{'X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'"
+    ],
+    "protocol": [],
+    "responseFields": "316a4bd0cbd5c94c815220c068da2cf1becc046b5b953809380ba4ca91c094fc",
+    "ids": [
+      "content",
+      "count-all",
+      "count-calls",
+      "count-commands",
+      "count-complaints",
+      "count-requests",
+      "count-settings",
+      "count-speed",
+      "count-starts",
+      "list",
+      "loading",
+      "result-title",
+      "search",
+      "total"
+    ]
+  },
+  "norm-check-lifecycle.js": {
+    "urls": [],
+    "calls": [
+      "fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body,signal:controller.signal,cache:'no-store'})"
+    ],
+    "bindings": [
+      "body",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [
+      "window.AdminControlEmbed?.setLeaveState"
+    ],
+    "responseFields": "37a19f9d83f9139fd0aaaeeb0d323b78ff77e2ef6b6e86901083d7ccc5f65230",
+    "ids": []
+  },
+  "norm-check-model.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [
+      "action:'submit_daily'"
+    ],
+    "protocol": [],
+    "responseFields": "8a89c4be312bbb9dca2431e138769735946434cf1f9c89eb342b64712018255d",
+    "ids": []
+  },
+  "norm-check.html": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ids": [
+      "hero",
+      "modal",
+      "notice",
+      "space",
+      "toast",
+      "tools"
+    ]
+  },
+  "norm-check.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/norms"
+    ],
+    "calls": [
+      "NormLifecycle.request(API,{action:'bootstrap',mode:'curator',check_date:date})",
+      "NormLifecycle.request(API,NormModel.submission(a,day))",
+      "NormLifecycle.request(API,{action:'reset_daily',entry_id:a.saved.entry_id,check_date:day,telegram_id:a.id})"
+    ],
+    "bindings": [
+      "action:'bootstrap'",
+      "action:'reset_daily'"
+    ],
+    "protocol": [],
+    "responseFields": "478b3ee4ede8acb7a047a8f217a7099b8a9985f6d7eee2e48868bc9a7e0e5a6f",
+    "ids": []
+  },
+  "norm-settings.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/norms"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(payload)})",
+      "request({action:'deactivate_personal',override_id:button.dataset.remove})",
+      "request({action:'save_green_settings',green_settings:settings})",
+      "request({action:'bootstrap',mode:'settings'})",
+      "request({action:'save_rules',rules:payload})",
+      "request({action:'save_bonus_settings',bonus_settings:payload})",
+      "request({action:'create_personal',telegram_id:Number($('person').value),reports:whole($('p-report').value),minutes:whole($('p-minutes').value),events:whole($('p-events').value),reactions:whole($('p-reactions').value),active_from:$('p-from').value,active_to:$('p-to').value,reason:$('p-reason').value})"
+    ],
+    "bindings": [
+      "action:'bootstrap'",
+      "action:'create_personal'",
+      "action:'deactivate_personal'",
+      "action:'save_bonus_settings'",
+      "action:'save_green_settings'",
+      "action:'save_rules'",
+      "body:JSON.stringify(payload)",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'"
+    ],
+    "protocol": [],
+    "responseFields": "74733498975ce1011b90c77a00b7374ebf1d8a835ce500387e4727b11bf129e2",
+    "ids": [
+      "add-personal",
+      "bonus-panel",
+      "content",
+      "event-bonus",
+      "event-start",
+      "green-base",
+      "green-discount",
+      "green-extra",
+      "green-factor",
+      "green-form",
+      "green-panel",
+      "green-preview",
+      "green-weeks",
+      "loading",
+      "over-bonus",
+      "over-reports",
+      "p-events",
+      "p-from",
+      "p-minutes",
+      "p-reactions",
+      "p-reason",
+      "p-report",
+      "p-to",
+      "person",
+      "personal-list",
+      "personal-panel",
+      "rules",
+      "rules-panel",
+      "save-bonus",
+      "save-green",
+      "save-rules",
+      "toast"
+    ]
+  },
+  "recruitment-analytics.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/recruitment/analytics"
+    ],
+    "calls": [
+      "fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({date_from:from,date_to:to}),signal:controller.signal,cache:'no-store'})"
+    ],
+    "bindings": [
+      "body:JSON.stringify({date_from:from,date_to:to})",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "269e4f7c44b1e7b716dbde956783cb6e2f86a0075a73a516254f6bfd094705e4",
+    "ids": [
+      "admin-note",
+      "admins",
+      "application-period",
+      "applied",
+      "apply",
+      "approval-note",
+      "approved",
+      "archive",
+      "bottleneck",
+      "candidate-count",
+      "candidates",
+      "comparison",
+      "content",
+      "custom",
+      "date-from",
+      "date-to",
+      "funnel",
+      "insights",
+      "loading",
+      "period-note",
+      "rejections",
+      "retained",
+      "retention-grid",
+      "retention-note",
+      "review-batches-chart",
+      "review-batches-title",
+      "search",
+      "sources",
+      "support-outcomes",
+      "timing",
+      "updated"
+    ]
+  },
+  "supervisor-payouts.js": {
+    "urls": [],
+    "calls": [
+      "fetch(api, {\n        method:'POST', headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData || ''},\n        body:JSON.stringify(payload), cache:'no-store', signal:controller.signal,\n      })",
+      "request({action:'payout_status'})",
+      "request({action:'rollback_payout', payout_id:payoutId, reason})",
+      "request({action:'queue_payout', assignment_id:id, request_id:draft.requestId, amount:count})"
+    ],
+    "bindings": [
+      "action:'payout_status'",
+      "action:'queue_payout'",
+      "action:'rollback_payout'",
+      "body:JSON.stringify(payload)",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData || ''}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "f5cd8199ff8664633f92258a50ea9df57d8913a251503c3c7d6157cb5512b9db",
+    "ids": []
+  },
+  "supervisors.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/supervisors"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({...payload,date_from:currentDates.from,date_to:currentDates.to}),cache:'no-store',signal:controller.signal})",
+      "api()",
+      "api(payload)"
+    ],
+    "bindings": [
+      "action:'decide_application'",
+      "action:'remove_assignment'",
+      "action:'set_capacity'",
+      "body:JSON.stringify({...payload,date_from:currentDates.from,date_to:currentDates.to})",
+      "cache:'no-store'",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'",
+      "signal:controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "0814908396c6f6511f1a963e8ea6a3cbe8d41df51e71f1785f0578a8916f21f3",
+    "ids": [
+      "application-filters",
+      "application-search",
+      "applications",
+      "apply-period",
+      "assignments",
+      "available",
+      "capacity",
+      "content",
+      "custom",
+      "custom-toggle",
+      "date-from",
+      "date-to",
+      "decision-time",
+      "directions",
+      "error",
+      "history",
+      "loading",
+      "occupied",
+      "payout-amount",
+      "payout-banner",
+      "payout-cancel",
+      "payout-dialog",
+      "payout-error",
+      "payout-feedback",
+      "payout-form",
+      "payout-nick",
+      "payout-position",
+      "payout-refresh",
+      "payout-rollback-amount",
+      "payout-rollback-cancel",
+      "payout-rollback-dialog",
+      "payout-rollback-error",
+      "payout-rollback-form",
+      "payout-rollback-nick",
+      "payout-rollback-note",
+      "payout-rollback-reason",
+      "payout-rollback-submit",
+      "payout-rollback-title",
+      "payout-submit",
+      "payout-title",
+      "payout-zero-hint",
+      "pending",
+      "period-approved",
+      "period-label",
+      "period-rejected",
+      "period-total",
+      "tabs",
+      "updated",
+      "vacancies"
+    ]
+  },
+  "training-api.js": {
+    "urls": [],
+    "calls": [
+      "fetch(`${base}${path}`, {\n          method: 'POST',\n          headers: {...(isForm ? {} : {'Content-Type': 'application/json'}),\n            'X-Telegram-Init-Data': typeof options.initData === 'function' ? options.initData() : (options.initData || '')},\n          body: payload, signal: controller.signal, keepalive: Boolean(options.keepalive),\n        })",
+      "perform(base, path, body, options)",
+      "perform(base, path, body, options)"
+    ],
+    "bindings": [
+      "body: payload",
+      "headers: {...(isForm ? {} : {'Content-Type': 'application/json'}),\n            'X-Telegram-Init-Data': typeof options.initData === 'function' ? options.initData() : (options.initData || '')}",
+      "keepalive: Boolean(options.keepalive)",
+      "method: 'POST'",
+      "signal: controller.signal"
+    ],
+    "protocol": [],
+    "responseFields": "fbd51756a300674d175fdd216e849534794ab675133aa9ff15776a8d3a5dcc50",
+    "ids": []
+  },
+  "training-case-branch.js": {
+    "urls": [],
+    "calls": [],
+    "bindings": [],
+    "protocol": [],
+    "responseFields": "56c669983c7e47747994afddad9b2f606cd4f529e500a69556eba19362abfcd1",
+    "ids": []
+  },
+  "training-center.html": {
+    "urls": [
+      "${BACKEND}/api/training/question/${encodeURIComponent(box.dataset.questionMedia)}/media",
+      "/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/close",
+      "/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/start",
+      "/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/step",
+      "/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/submit",
+      "/api/training/bootstrap",
+      "/api/training/lesson/${encodeURIComponent(id)}",
+      "/api/training/lesson/${encodeURIComponent(lessonId)}/reading-progress",
+      "/api/training/material/${encodeURIComponent(materialId)}/download-link",
+      "/api/training/media/${encodeURIComponent(mediaId)}/progress",
+      "/api/training/media/${encodeURIComponent(mediaId)}/view-link",
+      "/api/training/support/escalate",
+      "/api/training/support/message",
+      "/api/training/test/${encodeURIComponent(bankId)}/start",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "TrainingApi.request(BACKEND,path,body,{initData:()=>tg?.initData||''})",
+      "api('/api/training/bootstrap')",
+      "api('/api/training/support/message',{message})",
+      "api('/api/training/support/escalate',{message,assistant_answer:draft?'':lastSupportAnswer})",
+      "TrainingApi.request(BACKEND,path,body,{initData:()=>tg?.initData||'',keepalive,retries:0})",
+      "api(`/api/training/media/${encodeURIComponent(mediaId)}/progress`,{current_time:video.currentTime||0,max_watched_seconds:furthest,duration:Number.isFinite(video.duration)?video.duration:0,completed})",
+      "api(`/api/training/media/${encodeURIComponent(mediaId)}/view-link`)",
+      "api(`/api/training/material/${encodeURIComponent(materialId)}/download-link`)",
+      "api(`/api/training/lesson/${encodeURIComponent(id)}`)",
+      "api(`/api/training/media/${encodeURIComponent(mediaId)}/view-link`)",
+      "fetch(`${BACKEND}/api/training/question/${encodeURIComponent(box.dataset.questionMedia)}/media`,{method:'POST',headers:{'X-Telegram-Init-Data':tg?.initData||''}})",
+      "api(`/api/training/test/${encodeURIComponent(bankId)}/start`)",
+      "api(`/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/start`)",
+      "api(`/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/step`,{action,message,choice_id:choiceId})",
+      "api(`/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/dialogue/close`)",
+      "api(`/api/training/attempt/${encodeURIComponent(currentAttempt.attempt_id)}/submit`,{answers})",
+      "api('/api/training/bootstrap')"
+    ],
+    "bindings": [
+      "action",
+      "action:'choice'",
+      "action:'take'",
+      "action:body.action",
+      "headers:{'X-Telegram-Init-Data':tg?.initData||''}",
+      "keepalive",
+      "method:'POST'"
+    ],
+    "protocol": [
+      "tg.requestFullscreen",
+      "tg?.exitFullscreen"
+    ],
+    "responseFields": "5fef8541d045b0e635a3085a1ad2b2955ebc7f1cd90ca75b5ada147ccedf7010",
+    "ids": [
+      "app",
+      "avatar",
+      "courseView",
+      "lessonView",
+      "loading",
+      "nav",
+      "resultsView",
+      "screenWatermark",
+      "supportView"
+    ]
+  },
+  "training-curator.html": {
+    "urls": [
+      "/api/training/curator/access/assign",
+      "/api/training/curator/access/course",
+      "/api/training/curator/access/grant",
+      "/api/training/curator/access/revoke",
+      "/api/training/curator/access/sync",
+      "/api/training/curator/bootstrap",
+      "/api/training/curator/progress/lesson",
+      "/api/training/curator/review/${encodeURIComponent(form.dataset.reviewForm)}",
+      "/api/training/curator/reviews",
+      "/api/training/curator/settings/save",
+      "/api/training/curator/system/action",
+      "/api/training/media/${encodeURIComponent(box.dataset.reviewMedia)}/view-link",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "TrainingApi.request(BACKEND,path,body,{initData:()=>telegramInitData||resolveTelegramInitData()})",
+      "api('/api/training/curator/access/course',{telegram_id:telegramId,target_type:targetType,target_id:targetId,state:courseAccess,reason})",
+      "api('/api/training/curator/progress/lesson',{telegram_id:button.dataset.telegramId,lesson_id:button.dataset.lessonId,action,reason:$('lessonProgressReason')?.value||''})",
+      "api(`/api/training/media/${encodeURIComponent(box.dataset.reviewMedia)}/view-link`)",
+      "api('/api/training/curator/reviews')",
+      "api(`/api/training/curator/review/${encodeURIComponent(form.dataset.reviewForm)}`,{decisions,comment:data.get('comment')||''})",
+      "api('/api/training/curator/access/grant',data)",
+      "api('/api/training/curator/access/revoke',{telegram_id:button.dataset.revoke})",
+      "api('/api/training/curator/access/assign',data)",
+      "api('/api/training/curator/access/sync')",
+      "api('/api/training/curator/settings/save',{key:event.currentTarget.dataset.setting,value:new FormData(event.currentTarget).get('value')})",
+      "api('/api/training/curator/system/action',{action,...values})",
+      "api('/api/training/curator/bootstrap')"
+    ],
+    "bindings": [
+      "action",
+      "action:'access.grant'",
+      "action:body.action"
+    ],
+    "protocol": [],
+    "responseFields": "8f97745465854a0225962864b2154c263c960a0b6bd7347ee29fc95859cbf996",
+    "ids": [
+      "app",
+      "content",
+      "loading",
+      "modal",
+      "reviewBadge",
+      "role",
+      "tabs"
+    ]
+  },
+  "training-editor.html": {
+    "urls": [
+      "/api/training/editor/bank/${encodeURIComponent(id)}",
+      "/api/training/editor/bank/save",
+      "/api/training/editor/block/${encodeURIComponent(button.dataset.blockRemove)}/toggle",
+      "/api/training/editor/block/reorder",
+      "/api/training/editor/block/save",
+      "/api/training/editor/bootstrap",
+      "/api/training/editor/case/${encodeURIComponent(button.dataset.caseToggle)}/toggle",
+      "/api/training/editor/case/save",
+      "/api/training/editor/lesson/${encodeURIComponent(id)}",
+      "/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}",
+      "/api/training/editor/lesson/save",
+      "/api/training/editor/material/${encodeURIComponent(button.dataset.materialToggle)}/toggle",
+      "/api/training/editor/material/save",
+      "/api/training/editor/media/${encodeURIComponent(media.media_id)}/transcribe",
+      "/api/training/editor/media/${encodeURIComponent(mediaId)}/transcript",
+      "/api/training/editor/media/${encodeURIComponent(mediaId)}/transcript/status",
+      "/api/training/editor/media/${encodeURIComponent(prepared.media_id)}/complete",
+      "/api/training/editor/media/upload-url",
+      "/api/training/editor/question/${encodeURIComponent(button.dataset.questionToggle)}/toggle",
+      "/api/training/editor/question/${encodeURIComponent(id)}/delete",
+      "/api/training/editor/question/save",
+      "/api/training/editor/review/${encodeURIComponent(form.dataset.reviewForm)}",
+      "/api/training/editor/reviews",
+      "/api/training/media/${encodeURIComponent(box.dataset.reviewMedia)}/view-link",
+      "https://tg-admin-bot-1k1g.onrender.com"
+    ],
+    "calls": [
+      "TrainingApi.request(BACKEND,path,body,{initData:()=>tg?.initData||''})",
+      "api(path,body)",
+      "api('/api/training/editor/lesson/save',data)",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(id)}`)",
+      "api(`/api/training/editor/media/${encodeURIComponent(mediaId)}/transcript`,{transcript:data.get('transcript'),verified:data.get('verified')==='on'})",
+      "api(`/api/training/editor/media/${encodeURIComponent(mediaId)}/transcript/status`,{})",
+      "api(`/api/training/editor/media/${encodeURIComponent(media.media_id)}/transcribe`,{})",
+      "retryApi('/api/training/editor/media/upload-url',{\n          filename:file.name,\n          mime_type:file.type||'application/octet-stream',\n          size:file.size\n        })",
+      "fetch(prepared.upload_url,{\n          method:'PUT',\n          headers:prepared.headers||{},\n          body:file\n        })",
+      "retryApi(\n          `/api/training/editor/media/${encodeURIComponent(prepared.media_id)}/complete`\n        )",
+      "api('/api/training/editor/block/save',payload)",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}`)",
+      "api('/api/training/editor/block/reorder',{lesson_id:selectedLessonId,block_ids:items.map(item=>item.block_id)})",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}`)",
+      "api(`/api/training/editor/block/${encodeURIComponent(button.dataset.blockRemove)}/toggle`,{active:false})",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}`)",
+      "api('/api/training/editor/material/save',data)",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}`)",
+      "api(`/api/training/editor/material/${encodeURIComponent(button.dataset.materialToggle)}/toggle`,{active:button.dataset.active!=='true'})",
+      "api(`/api/training/editor/lesson/${encodeURIComponent(selectedLessonId)}`)",
+      "api(`/api/training/editor/bank/${encodeURIComponent(id)}`)",
+      "api('/api/training/editor/bank/save',data)",
+      "api('/api/training/editor/case/save',Object.fromEntries(data))",
+      "api(`/api/training/editor/case/${encodeURIComponent(button.dataset.caseToggle)}/toggle`,{active:button.dataset.active!=='true'})",
+      "api('/api/training/editor/question/save',data)",
+      "api(`/api/training/editor/question/${encodeURIComponent(button.dataset.questionToggle)}/toggle`,{active:button.dataset.active!=='true'})",
+      "api(`/api/training/editor/question/${encodeURIComponent(id)}/delete`)",
+      "api(`/api/training/media/${encodeURIComponent(box.dataset.reviewMedia)}/view-link`)",
+      "api('/api/training/editor/reviews')",
+      "api(`/api/training/editor/review/${encodeURIComponent(form.dataset.reviewForm)}`,{decisions,comment:data.get('comment')||''})",
+      "api('/api/training/editor/bootstrap')"
+    ],
+    "bindings": [
+      "body:file",
+      "headers",
+      "headers:[]",
+      "headers:prepared.headers||{}",
+      "method:'PUT'"
+    ],
+    "protocol": [],
+    "responseFields": "2f7e672063bbf846a387db416bf4ea22034af120277feca2f9e29760c4ba6b35",
+    "ids": [
+      "app",
+      "content",
+      "loading",
+      "modal",
+      "reviewBadge",
+      "role"
+    ]
+  },
+  "violations.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/violations/statistics"
+    ],
+    "calls": [
+      "fetch(API,{method:'POST',headers:{'X-Telegram-Init-Data':tg.initData,'Content-Type':'application/json'},body:JSON.stringify({date_from:dateFrom,date_to:dateTo})})"
+    ],
+    "bindings": [
+      "body:JSON.stringify({date_from:dateFrom,date_to:dateTo})",
+      "headers:{'X-Telegram-Init-Data':tg.initData,'Content-Type':'application/json'}",
+      "method:'POST'"
+    ],
+    "protocol": [],
+    "responseFields": "9f65e9003128092f399f97cb00601e34d3e22a2de3da1d253ef0d2b80300fcb3",
+    "ids": [
+      "active",
+      "admins",
+      "affected",
+      "apply-period",
+      "compare",
+      "content",
+      "count",
+      "date-from",
+      "date-to",
+      "error",
+      "level-lead",
+      "levels",
+      "medium",
+      "minor",
+      "recent",
+      "repeated",
+      "search",
+      "serious",
+      "total",
+      "updated"
+    ]
+  },
+  "webapp-settings.html": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/webapp/settings"
+    ],
+    "calls": [
+      "fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify(payload)})",
+      "request(payload)",
+      "request()"
+    ],
+    "bindings": [
+      "action:'reset_all'",
+      "action:'set_block'",
+      "action:'set_page'",
+      "body:JSON.stringify(payload)",
+      "headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData}",
+      "method:'POST'"
+    ],
+    "protocol": [],
+    "responseFields": "37547bcaee92eb629a848c17881f8cfb45d70e8d58b0936645d4b2e19375345e",
+    "ids": [
+      "content",
+      "disabled-count",
+      "enabled-count",
+      "loading",
+      "pages",
+      "pages-count",
+      "reset",
+      "search",
+      "toast"
+    ]
+  },
+  "webapp-watermark.js": {
+    "urls": [
+      "https://tg-admin-bot-1k1g.onrender.com/api/webapp/viewer"
+    ],
+    "calls": [
+      "fetch(VIEWER_API, {\n        method: \"POST\",\n        headers: { \"X-Telegram-Init-Data\": telegram.initData },\n        cache: \"no-store\",\n      })"
+    ],
+    "bindings": [
+      "cache: \"no-store\"",
+      "headers: { \"X-Telegram-Init-Data\": telegram.initData }",
+      "method: \"POST\""
+    ],
+    "protocol": [],
+    "responseFields": "9bd150b403ebbaa6cf483791738f1aced5aaf42b0cfc2270de47fdcff529c22b",
+    "ids": []
+  }
+}

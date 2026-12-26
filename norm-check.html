@@ -1,32 +1,31 @@
 <!doctype html>
-<html lang="ru" data-ac-theme="paper">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08080a">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
   <title>Проверка нормативов · Admin Control BOT</title>
+  <link rel="stylesheet" href="ui/system.css?v=1">
+  <link rel="stylesheet" href="ui/modules.css?v=1">
+  <link rel="stylesheet" href="norm-check.css?v=1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="admin-app-bridge.js?v=20261119-1"></script>
+  <script src="admin-app-bridge.js?v=4"></script>
   <script src="norm-check-lifecycle.js?v=20261215-1"></script>
-  <script src="webapp-watermark.js" defer></script>
-  <link rel="stylesheet" href="yaroslavl-theme.css?v=20261119-1">
-  <link rel="stylesheet" href="yaroslavl-winter.css?v=20261129-2">
-  <link rel="stylesheet" href="norm-check.css?v=20261215-1">
-  <script src="yaroslavl-winter.js?v=20261129-2" defer></script>
+  <script src="webapp-watermark.js?v=2" defer></script>
 </head>
-<body class="new">
-  <main class="wrap">
-    <div class="titleline">
+<body data-page="norm-check">
+  <main class="workspace-main">
+    <header class="titleline">
       <h1>Проверка нормативов</h1>
-      <div class="tools" id="tools"></div>
-    </div>
-    <div id="notice" role="status" hidden></div>
-    <section class="hero" id="hero" aria-label="Итоги за день" hidden></section>
-    <div id="space"></div>
+      <nav class="tools" id="tools" aria-label="Режим проверки"></nav>
+    </header>
+    <aside id="notice" role="status" hidden></aside>
+    <section id="hero" aria-label="Итоги за день" hidden></section>
+    <section id="space"></section>
   </main>
   <dialog id="modal" aria-label="Администрация"></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
-  <script src="norm-check-model.js?v=20261216-1"></script>
-  <script src="norm-check.js?v=20261216-1"></script>
+<script src="norm-check-model.js?v=20261216-1"></script>
+<script src="norm-check.js?v=4"></script>
 </body>
 </html>

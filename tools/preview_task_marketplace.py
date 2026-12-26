@@ -69,7 +69,7 @@ def main():
             path = urlsplit(self.path).path
             if path == "/__fixture/mobile":
                 page = "/app.html?section=additional-tasks" if args.unified else "/admin-task-marketplace.html"
-                self.send(200, '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Мобильный макет · 390 px</title><body style="margin:0;background:#030b17;display:grid;place-items:center;min-height:100vh"><iframe title="Тестовый мобильный экран" src="' + page + '" style="display:block;width:390px;height:860px;max-width:100vw;border:1px solid #29405f;border-radius:20px"></iframe></body></html>', "text/html; charset=utf-8")
+                self.send(200, '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Мобильный макет · 390 px</title><body style="margin:0;background:#050505;display:grid;place-items:center;min-height:100vh"><iframe title="Тестовый мобильный экран" src="' + page + '" style="display:block;width:390px;height:860px;max-width:100vw;border:1px solid #525252;border-radius:20px"></iframe></body></html>', "text/html; charset=utf-8")
                 return
             if path == "/__fixture/telegram.js":
                 init_data = "location.pathname.endsWith('/app.html')?'local-fixture':''" if args.unified else "'local-fixture'"
